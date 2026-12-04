@@ -17,7 +17,8 @@ const config: NextConfig = {
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
-    remotePatterns: [],
+    // Photos libres de droits Unsplash (vignettes de catégories).
+    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
   },
   // L'API est servie sous la même origine : cookies httpOnly first-party, pas de CORS côté navigateur.
   async rewrites() {

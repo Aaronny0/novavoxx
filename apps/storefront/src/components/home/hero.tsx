@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { cx } from '@/lib/format';
+import { ChevronLeft, ChevronRight, PauseIcon, PlayIcon } from '@/components/ui/icons';
 
 export interface HeroCampaign {
   id: string;
@@ -17,49 +18,84 @@ export interface HeroCampaign {
   secondaryHref: string | null;
 }
 
-/** Hero éditorial administrable : navigation entre campagnes (boutons + clavier), défilement auto stoppable. */
+/** Hero éditorial administrable, en carte arrondie : précédent / suivant / pause, points de navigation, défilement auto. */
 export function Hero({ campaigns }: { campaigns: HeroCampaign[] }) {
   const t = useTranslations('home');
   const [i, setI] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [hovered, setHovered] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const n = campaigns.length;
+
   useEffect(() => {
-    if (campaigns.length < 2 || paused) return;
-    const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduce) return;
-    const id = setInterval(() => setI((x) => (x + 1) % campaigns.length), 8000);
+    if (n < 2 || hovered || stopped) return;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const id = setInterval(() => setI((x) => (x + 1) % n), 8000);
     return () => clearInterval(id);
-  }, [campaigns.length, paused]);
-  if (!campaigns.length) return null;
+  }, [n, hovered, stopped]);
+
+  if (!n) return null;
+  const go = (d: number) => setI((x) => (x + d + n) % n);
+  const control = 'flex size-10 items-center justify-center rounded-full bg-white text-black shadow-md transition-colors hover:bg-snow focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-black/40';
+
   return (
-    <section aria-roledescription="carousel" aria-label={t('heroNav')} className="relative overflow-hidden bg-navy text-white" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocusCapture={() => setPaused(true)}>
-      {campaigns.map((c, idx) => (
-        <div key={c.id} role="group" aria-roledescription="slide" aria-label={`${idx + 1} / ${campaigns.length}`} hidden={idx !== i} className="relative">
-          <div className="absolute inset-0">
-            {c.imageUrl ? <Image src={c.imageUrl} alt={c.imageAlt ?? ''} fill priority={idx === 0} sizes="100vw" className="object-cover opacity-90" /> : null}
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(16_27_45/0.92)_0%,rgb(16_27_45/0.7)_45%,rgb(16_27_45/0.05)_100%)]" />
-          </div>
-          <div className="container-page relative flex min-h-[460px] items-center py-16 sm:min-h-[520px] lg:min-h-[560px]">
-            <div className="max-w-xl animate-fade-up">
-              {c.eyebrow ? <p className="font-display text-xs font-semibold uppercase tracking-[0.24em] text-gold">{c.eyebrow}</p> : null}
-              <h1 className="mt-4 font-display text-4xl font-bold leading-[1.08] text-white sm:text-5xl lg:text-[56px]">{c.title}</h1>
-              {c.description ? <p className="mt-5 max-w-md text-base leading-7 text-white/80">{c.description}</p> : null}
-              <div className="mt-8 flex flex-wrap gap-3">
-                {c.primaryHref && c.primaryLabel ? <a href={c.primaryHref} className="btn bg-white text-navy hover:bg-glacier">{c.primaryLabel}</a> : null}
-                {c.secondaryHref && c.secondaryLabel ? <a href={c.secondaryHref} className="btn text-white ring-1 ring-white/40 hover:bg-white/10">{c.secondaryLabel}</a> : null}
+    <div className="container-page pt-5 lg:pt-6">
+      <section
+        aria-roledescription="carousel"
+        aria-label={t('heroNav')}
+        className="relative overflow-hidden rounded-3xl bg-carbon text-white sm:rounded-panel"
+        onMouseEnter={() => setHovered(true)}
+        onMouseLeave={() => setHovered(false)}
+      >
+        {campaigns.map((c, idx) => (
+          <div key={c.id} role="group" aria-roledescription="slide" aria-label={`${idx + 1} / ${n}`} hidden={idx !== i} className="relative">
+            <div className="absolute inset-0">
+              {c.imageUrl ? <Image src={c.imageUrl} alt={c.imageAlt ?? ''} fill priority={idx === 0} sizes="(min-width: 1360px) 1320px, 100vw" className="object-cover" /> : null}
+              <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(18_18_18/0.82)_0%,rgb(18_18_18/0.55)_42%,rgb(18_18_18/0)_75%)]" />
+            </div>
+            <div className="relative flex min-h-[360px] items-center px-7 pb-20 pt-12 sm:min-h-[400px] sm:px-12 lg:min-h-[420px] lg:px-16">
+              <div className="max-w-lg animate-fade-up">
+                {c.eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/75">{c.eyebrow}</p> : null}
+                <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-[44px]">{c.title}</h1>
+                {c.description ? <p className="mt-4 max-w-md text-[15px] leading-7 text-white/85">{c.description}</p> : null}
+                <div className="mt-7 flex flex-wrap items-center gap-3">
+                  {c.primaryHref && c.primaryLabel ? (
+                    <a href={c.primaryHref} className="inline-flex h-11 items-center rounded-full bg-white px-6 text-[15px] font-semibold text-black transition-colors hover:bg-snow">
+                      {c.primaryLabel}
+                    </a>
+                  ) : null}
+                  {c.secondaryHref && c.secondaryLabel ? (
+                    <a href={c.secondaryHref} className="inline-flex h-11 items-center rounded-full px-6 text-[15px] font-semibold text-white ring-1 ring-white/50 transition-colors hover:bg-white/10">
+                      {c.secondaryLabel}
+                    </a>
+                  ) : null}
+                </div>
               </div>
             </div>
           </div>
-        </div>
-      ))}
-      {campaigns.length > 1 ? (
-        <div className="container-page absolute inset-x-0 bottom-6 flex gap-2">
-          {campaigns.map((c, idx) => (
-            <button key={c.id} type="button" onClick={() => setI(idx)} aria-label={t('goToCampaign', { index: idx + 1 })} aria-current={idx === i} className="group flex h-6 items-center">
-              <span className={cx('h-[3px] rounded-full transition-all duration-300', idx === i ? 'w-10 bg-gold' : 'w-6 bg-white/40 group-hover:bg-white/70')} />
-            </button>
-          ))}
-        </div>
-      ) : null}
-    </section>
+        ))}
+        {n > 1 ? (
+          <>
+            <div className="absolute inset-x-0 bottom-6 flex justify-start gap-2 pl-6 sm:justify-center sm:pl-0">
+              {campaigns.map((c, idx) => (
+                <button key={c.id} type="button" onClick={() => setI(idx)} aria-label={t('goToCampaign', { index: idx + 1 })} aria-current={idx === i} className="flex size-5 items-center justify-center">
+                  <span className={cx('rounded-full transition-all duration-300', idx === i ? 'size-2.5 bg-white' : 'size-2 bg-white/45 hover:bg-white/75')} />
+                </button>
+              ))}
+            </div>
+            <div className="absolute bottom-4 right-4 flex gap-2 sm:bottom-5 sm:right-6">
+              <button type="button" onClick={() => go(-1)} aria-label={t('heroPrev')} className={control}>
+                <ChevronLeft size={18} />
+              </button>
+              <button type="button" onClick={() => go(1)} aria-label={t('heroNext')} className={control}>
+                <ChevronRight size={18} />
+              </button>
+              <button type="button" onClick={() => setStopped((s) => !s)} aria-label={stopped ? t('heroPlay') : t('heroPause')} aria-pressed={stopped} className={control}>
+                {stopped ? <PlayIcon size={16} /> : <PauseIcon size={16} />}
+              </button>
+            </div>
+          </>
+        ) : null}
+      </section>
+    </div>
   );
 }

@@ -10,23 +10,74 @@ import { Prisma } from '../../generated/prisma/client';
 
 type L = { fr: string; es: string };
 
-const CATEGORIES: Array<{ code: string; parent?: string; name: L; desc?: L; icon?: string; home?: boolean; img?: string; pos: number }> = [
+/**
+ * Vignettes des catégories : photos libres de droits Unsplash (licence Unsplash, usage commercial autorisé),
+ * servies depuis leur CDN comme le recommande Unsplash. Recadrage carré pour les vignettes rondes.
+ */
+const CATEGORY_PHOTOS: Record<string, string> = {
+  electronics: 'photo-1640958900125-69a904aae43d',
+  computing: 'photo-1629131726692-1accd0c53ce0',
+  phones: 'photo-1691256676376-357c3aa66c89',
+  audio: 'photo-1638803782506-d975a6809f43',
+  fashion: 'photo-1789110520302-3df8ce0410f0',
+  outerwear: 'photo-1591047139829-d91aecb6caea',
+  knitwear: 'photo-1601379327928-bedfaf9da2d0',
+  shoes: 'photo-1789110519431-0a9bf0af5074',
+  home: 'photo-1629949009765-40fc74c9ec21',
+  decor: 'photo-1526198049595-f32cde2a219d',
+  kitchen: 'photo-1571552879083-e93b6ea70d1d',
+  beauty: 'photo-1584013544071-caee786e105b',
+  sports: 'photo-1615343303847-443dd6167322',
+};
+const unsplash = (id: string, w: number, h: number) => `https://images.unsplash.com/${id}?w=${w}&h=${h}&fit=crop&auto=format&q=80`;
+const categoryPhoto = (code: string) => (CATEGORY_PHOTOS[code] ? unsplash(CATEGORY_PHOTOS[code], 400, 400) : null);
+
+/** Photos produits (2 vues par type d'article, format 4:5 des fiches) — Unsplash, sans marque lisible. */
+const PRODUCT_PHOTOS: Record<string, [string, string]> = {
+  laptop: ['photo-1543145223-1f9043516739', 'photo-1650265424401-9d34eecae180'],
+  monitor: ['photo-1551739440-5dd934d3a94a', 'photo-1575318633968-0383e7d07ca0'],
+  mouse: ['photo-1794485973921-52caa81a336c', 'photo-1703052399541-34d3bfa12e9c'],
+  keyboard: ['photo-1617096819670-6de2869bbd2e', 'photo-1599356170802-dea0583b7cea'],
+  phone: ['photo-1634403665481-74948d815f03', 'photo-1740721610016-ce8577141b78'],
+  charger: ['photo-1583142485083-291557266e6a', 'photo-1770417999831-1c070eb628e6'],
+  headphones: ['photo-1618366712010-f4ae9c647dcb', 'photo-1641048930621-ab5d225ae5b0'],
+  speaker: ['photo-1520860100614-a714deb4805f', 'photo-1761384409444-2f8359d67a69'],
+  coat: ['photo-1769689387719-f11faac08cbe', 'photo-1769689388217-c3c8fec7099d'],
+  sweater: ['photo-1601379327928-bedfaf9da2d0', 'photo-1773747310662-e7cc9e681226'],
+  boot: ['photo-1608256246200-53e635b5b65f', 'photo-1613673720017-56e42d90fee4'],
+  vase: ['photo-1643569556871-91ec60671ed7', 'photo-1631125915902-d8abe9225ff2'],
+  lamp: ['photo-1773895314378-61929a946fcc', 'photo-1667312939978-64cf31718a6e'],
+  pan: ['photo-1606744478773-03f64191a0ea', 'photo-1579805625996-db7b60587362'],
+  kettle: ['photo-1738520420636-a1591b84723e', 'photo-1748408082799-94daff13e792'],
+  jar: ['photo-1768235146463-328c98e7234d', 'photo-1768235146491-a74a2d9ccea4'],
+  bottle: ['photo-1602143407151-7111542de6e8', 'photo-1683383277379-644816d886e2'],
+  ski: ['photo-1614358606268-aa86853578b4', 'photo-1760373899533-dcfe3baa5be0'],
+};
+const productPhoto = (art: string, i: number) => (PRODUCT_PHOTOS[art] ? unsplash(PRODUCT_PHOTOS[art][i], 800, 1000) : `/demo/${art}-${i + 1}.svg`);
+
+/** Bannières de l'accueil (format large). */
+const HERO_PHOTOS = {
+  winter: unsplash('photo-1637370428718-8538273bded4', 2000, 900),
+  tech: unsplash('photo-1758640920659-0bb864175983', 2000, 900),
+};
+
+const CATEGORIES: Array<{ code: string; parent?: string; name: L; desc?: L; icon?: string; home?: boolean; pos: number }> = [
   { code: 'electronics', name: { fr: 'Électronique', es: 'Electrónica' }, desc: { fr: 'Informatique, téléphonie et audio.', es: 'Informática, telefonía y audio.' }, icon: 'cpu', home: true, pos: 1 },
-  { code: 'computing', parent: 'electronics', name: { fr: 'Informatique', es: 'Informática' }, img: 'laptop-1', pos: 1 },
-  { code: 'laptops', parent: 'computing', name: { fr: 'Ordinateurs portables', es: 'Portátiles' }, img: 'laptop-2', pos: 1 },
-  { code: 'monitors', parent: 'computing', name: { fr: 'Écrans', es: 'Monitores' }, img: 'monitor-1', pos: 2 },
-  { code: 'peripherals', parent: 'computing', name: { fr: 'Périphériques', es: 'Periféricos' }, img: 'mouse-1', pos: 3 },
-  { code: 'phones', parent: 'electronics', name: { fr: 'Téléphonie', es: 'Telefonía' }, img: 'phone-1', pos: 2 },
-  { code: 'smartphones', parent: 'phones', name: { fr: 'Smartphones', es: 'Smartphones' }, img: 'phone-2', pos: 1 },
-  { code: 'phone-accessories', parent: 'phones', name: { fr: 'Accessoires', es: 'Accesorios' }, img: 'charger-1', pos: 2 },
-  { code: 'audio', parent: 'electronics', name: { fr: 'Audio', es: 'Audio' }, img: 'headphones-1', pos: 3 },
+  { code: 'computing', parent: 'electronics', name: { fr: 'Informatique', es: 'Informática' }, pos: 1 },
+  { code: 'laptops', parent: 'computing', name: { fr: 'Ordinateurs portables', es: 'Portátiles' }, pos: 1 },
+  { code: 'monitors', parent: 'computing', name: { fr: 'Écrans', es: 'Monitores' }, pos: 2 },
+  { code: 'peripherals', parent: 'computing', name: { fr: 'Périphériques', es: 'Periféricos' }, pos: 3 },
+  { code: 'phones', parent: 'electronics', name: { fr: 'Téléphonie', es: 'Telefonía' }, pos: 2 },
+  { code: 'smartphones', parent: 'phones', name: { fr: 'Smartphones', es: 'Smartphones' }, pos: 1 },
+  { code: 'phone-accessories', parent: 'phones', name: { fr: 'Accessoires', es: 'Accesorios' }, pos: 2 },
+  { code: 'audio', parent: 'electronics', name: { fr: 'Audio', es: 'Audio' }, pos: 3 },
   { code: 'fashion', name: { fr: 'Mode', es: 'Moda' }, desc: { fr: 'Vêtements et chaussures de saison.', es: 'Ropa y calzado de temporada.' }, icon: 'shirt', home: true, pos: 2 },
-  { code: 'outerwear', parent: 'fashion', name: { fr: 'Manteaux & vestes', es: 'Abrigos y chaquetas' }, img: 'coat-1', pos: 1 },
-  { code: 'knitwear', parent: 'fashion', name: { fr: 'Mailles', es: 'Punto' }, img: 'sweater-1', pos: 2 },
-  { code: 'shoes', parent: 'fashion', name: { fr: 'Chaussures', es: 'Calzado' }, img: 'boot-1', pos: 3 },
+  { code: 'outerwear', parent: 'fashion', name: { fr: 'Manteaux & vestes', es: 'Abrigos y chaquetas' }, pos: 1 },
+  { code: 'knitwear', parent: 'fashion', name: { fr: 'Mailles', es: 'Punto' }, pos: 2 },
+  { code: 'shoes', parent: 'fashion', name: { fr: 'Chaussures', es: 'Calzado' }, pos: 3 },
   { code: 'home', name: { fr: 'Maison', es: 'Hogar' }, desc: { fr: 'Décoration, cuisine et art de vivre.', es: 'Decoración, cocina y estilo de vida.' }, icon: 'home', home: true, pos: 3 },
-  { code: 'decor', parent: 'home', name: { fr: 'Décoration', es: 'Decoración' }, img: 'vase-1', pos: 1 },
-  { code: 'kitchen', parent: 'home', name: { fr: 'Cuisine', es: 'Cocina' }, img: 'pan-1', pos: 2 },
+  { code: 'decor', parent: 'home', name: { fr: 'Décoration', es: 'Decoración' }, pos: 1 },
+  { code: 'kitchen', parent: 'home', name: { fr: 'Cuisine', es: 'Cocina' }, pos: 2 },
   { code: 'beauty', name: { fr: 'Beauté & soins', es: 'Belleza y cuidado' }, icon: 'sparkles', home: true, pos: 4 },
   { code: 'sports', name: { fr: 'Sports & loisirs', es: 'Deportes y ocio' }, icon: 'mountain', home: true, pos: 5 },
 ];
@@ -223,11 +274,12 @@ export async function seedDemo() {
   for (const c of CATEGORIES) {
     const cat = await prisma.category.upsert({
       where: { code: c.code },
-      create: { code: c.code, parentId: c.parent ? catIds.get(c.parent) : null, icon: c.icon, position: c.pos, showOnHome: !!c.home, imageUrl: c.home ? `/demo/category-${c.code}.svg` : c.img ? `/demo/${c.img}.svg` : null },
+      create: { code: c.code, parentId: c.parent ? catIds.get(c.parent) : null, icon: c.icon, position: c.pos, showOnHome: !!c.home, imageUrl: categoryPhoto(c.code) },
       update: {},
     });
-    // Vignette de la grille d'accueil : ajoutée sur une base déjà semée, sans écraser une image choisie dans l'admin.
-    if (!cat.imageUrl && c.img) await prisma.category.update({ where: { id: cat.id }, data: { imageUrl: `/demo/${c.img}.svg` } });
+    // Base déjà semée : remplace seulement une vignette vide ou une illustration de démo (/demo/…), jamais une image choisie dans l'admin.
+    const photo = categoryPhoto(c.code);
+    if (photo && (!cat.imageUrl || cat.imageUrl.startsWith('/demo/'))) await prisma.category.update({ where: { id: cat.id }, data: { imageUrl: photo } });
     catIds.set(c.code, cat.id);
     for (const locale of ['fr', 'es'] as const) {
       await prisma.categoryTranslation.upsert({
@@ -269,13 +321,21 @@ export async function seedDemo() {
 
   // ── Produits ──
   for (const def of P) {
-    if (await prisma.product.findUnique({ where: { reference: def.ref } })) continue;
+    const existing = await prisma.product.findUnique({ where: { reference: def.ref }, select: { id: true } });
+    if (existing) {
+      // Base déjà semée : remplace les illustrations de démo (/demo/…) par les photos, sans toucher aux images ajoutées dans l'admin.
+      for (const img of await prisma.productImage.findMany({ where: { productId: existing.id, url: { startsWith: '/demo/' } } })) {
+        const i = img.position === 1 ? 1 : 0;
+        await prisma.productImage.update({ where: { id: img.id }, data: { url: productPhoto(def.art, i) } });
+      }
+      continue;
+    }
     const publishedAt = new Date(Date.now() - def.daysAgo * 86_400_000);
     const product = await prisma.product.create({
       data: {
         reference: def.ref, categoryId: catIds.get(def.cat)!, brandId: brandIds.get(def.brand), status: 'PUBLISHED', publishedAt, isDemo: true, fulfillmentMode: def.mode ?? 'STOCKED',
         translations: { create: (['fr', 'es'] as const).map((locale) => ({ locale, name: def.name[locale], slug: slugify(def.name[locale]), shortDescription: def.short[locale], description: def.desc[locale], seoTitle: `${def.name[locale]} | NOVAVOX`.slice(0, 70), seoDescription: def.short[locale].slice(0, 160) })) },
-        images: { create: [0, 1].map((i) => ({ url: `/demo/${def.art}-${i + 1}.svg`, position: i, alt: json({ fr: `${def.name.fr} — visuel de démonstration`, es: `${def.name.es} — imagen de demostración` }) })) },
+        images: { create: [0, 1].map((i) => ({ url: productPhoto(def.art, i), position: i, alt: json({ fr: `${def.name.fr} — visuel de démonstration`, es: `${def.name.es} — imagen de demostración` }) })) },
       },
     });
     // Caractéristiques produit
@@ -336,10 +396,10 @@ export async function seedDemo() {
   await prisma.campaign.upsert({
     where: { key: 'winter_arctic' },
     create: {
-      key: 'winter_arctic', season: 'winter', theme: 'arctic', status: 'ACTIVE', position: 0, imageUrl: '/demo/hero-winter.svg', primaryUrl: '/categorie/mode', secondaryUrl: '/promotions',
+      key: 'winter_arctic', season: 'winter', theme: 'arctic', status: 'ACTIVE', position: 0, imageUrl: HERO_PHOTOS.winter, primaryUrl: '/categorie/mode', secondaryUrl: '/promotions',
       translations: json({
-        fr: { eyebrow: 'Collection Hiver', title: 'L’excellence du shopping, à portée de main.', description: 'Une sélection pensée pour la saison froide : matières nobles, technologie discrète, livraison suivie.', primaryLabel: 'Découvrir la mode', secondaryLabel: 'Voir les offres', imageAlt: 'Paysage hivernal stylisé aux tons glacier' },
-        es: { eyebrow: 'Colección Invierno', title: 'La excelencia de comprar, al alcance de la mano.', description: 'Una selección pensada para la temporada fría: materiales nobles, tecnología discreta, envío con seguimiento.', primaryLabel: 'Descubrir la moda', secondaryLabel: 'Ver ofertas', imageAlt: 'Paisaje invernal estilizado en tonos glaciar' },
+        fr: { eyebrow: 'Collection Hiver', title: 'L’excellence du shopping, à portée de main.', description: 'Une sélection pensée pour la saison froide : matières nobles, technologie discrète, livraison suivie.', primaryLabel: 'Découvrir la mode', secondaryLabel: 'Voir les offres', imageAlt: 'Personne en tenue d’hiver dans un paysage enneigé' },
+        es: { eyebrow: 'Colección Invierno', title: 'La excelencia de comprar, al alcance de la mano.', description: 'Una selección pensada para la temporada fría: materiales nobles, tecnología discreta, envío con seguimiento.', primaryLabel: 'Descubrir la moda', secondaryLabel: 'Ver ofertas', imageAlt: 'Persona con ropa de invierno en un paisaje nevado' },
       }),
     },
     update: {},
@@ -347,10 +407,10 @@ export async function seedDemo() {
   await prisma.campaign.upsert({
     where: { key: 'tech_essentials' },
     create: {
-      key: 'tech_essentials', season: 'winter', theme: 'arctic', status: 'ACTIVE', position: 1, imageUrl: '/demo/hero-tech.svg', primaryUrl: '/categorie/electronique',
+      key: 'tech_essentials', season: 'winter', theme: 'arctic', status: 'ACTIVE', position: 1, imageUrl: HERO_PHOTOS.tech, primaryUrl: '/categorie/electronique',
       translations: json({
-        fr: { eyebrow: 'Technologie', title: 'Des outils précis, pensés pour durer.', description: 'Ordinateurs, audio et accessoires sélectionnés pour leur fiabilité.', primaryLabel: 'Explorer l’électronique', imageAlt: 'Composition graphique d’objets technologiques' },
-        es: { eyebrow: 'Tecnología', title: 'Herramientas precisas, pensadas para durar.', description: 'Ordenadores, audio y accesorios seleccionados por su fiabilidad.', primaryLabel: 'Explorar la electrónica', imageAlt: 'Composición gráfica de objetos tecnológicos' },
+        fr: { eyebrow: 'Technologie', title: 'Des outils précis, pensés pour durer.', description: 'Ordinateurs, audio et accessoires sélectionnés pour leur fiabilité.', primaryLabel: 'Explorer l’électronique', imageAlt: 'Bureau équipé d’un ordinateur portable et d’accessoires' },
+        es: { eyebrow: 'Tecnología', title: 'Herramientas precisas, pensadas para durar.', description: 'Ordenadores, audio y accesorios seleccionados por su fiabilidad.', primaryLabel: 'Explorar la electrónica', imageAlt: 'Escritorio con un portátil y accesorios' },
       }),
     },
     update: {},
@@ -359,7 +419,21 @@ export async function seedDemo() {
   let coll = await prisma.collection.findUnique({ where: { slug: 'grand-froid' } });
   if (!coll) {
     const ids = (await prisma.product.findMany({ where: { reference: { in: ['NV-OW-001', 'NV-KN-001', 'NV-SH-001', 'NV-BT-002', 'NV-SP-102', 'NV-AU-001'] } }, select: { id: true } })).map((p) => p.id);
-    coll = await prisma.collection.create({ data: { slug: 'grand-froid', imageUrl: '/demo/hero-winter.svg', translations: json({ fr: { name: 'Grand froid', description: 'L’essentiel pour affronter l’hiver.' }, es: { name: 'Frío intenso', description: 'Lo esencial para afrontar el invierno.' } }), products: { create: ids.map((productId, position) => ({ productId, position })) } } });
+    coll = await prisma.collection.create({ data: { slug: 'grand-froid', imageUrl: HERO_PHOTOS.winter, translations: json({ fr: { name: 'Grand froid', description: 'L’essentiel pour affronter l’hiver.' }, es: { name: 'Frío intenso', description: 'Lo esencial para afrontar el invierno.' } }), products: { create: ids.map((productId, position) => ({ productId, position })) } } });
+  } else if (coll.imageUrl?.startsWith('/demo/')) {
+    coll = await prisma.collection.update({ where: { id: coll.id }, data: { imageUrl: HERO_PHOTOS.winter } });
+  }
+
+  // Base déjà semée : bannières encore en illustration de démo → photos (texte alternatif mis à jour).
+  const heroAlt: Record<string, { url: string; fr: string; es: string }> = {
+    winter_arctic: { url: HERO_PHOTOS.winter, fr: 'Personne en tenue d’hiver dans un paysage enneigé', es: 'Persona con ropa de invierno en un paisaje nevado' },
+    tech_essentials: { url: HERO_PHOTOS.tech, fr: 'Bureau équipé d’un ordinateur portable et d’accessoires', es: 'Escritorio con un portátil y accesorios' },
+  };
+  for (const [key, h] of Object.entries(heroAlt)) {
+    const c = await prisma.campaign.findUnique({ where: { key } });
+    if (!c?.imageUrl.startsWith('/demo/')) continue;
+    const tr = c.translations as Record<'fr' | 'es', Record<string, string>>;
+    await prisma.campaign.update({ where: { key }, data: { imageUrl: h.url, translations: json({ fr: { ...tr.fr, imageAlt: h.fr }, es: { ...tr.es, imageAlt: h.es } }) } });
   }
 
   const sections: Array<{ key: string; source: 'NEW_ARRIVALS' | 'PROMOTIONS' | 'BEST_SELLERS' | 'TRENDING' | 'TOP_RATED' | 'COLLECTION'; fr: string; es: string; pos: number; collectionId?: string }> = [

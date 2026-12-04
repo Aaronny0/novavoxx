@@ -4,7 +4,7 @@ import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import type { CategoryNode } from '@novavox/shared';
 import { Link, usePathname } from '@/i18n/navigation';
-import { ChevronDown, ChevronRight, MenuIcon } from '@/components/ui/icons';
+import { ChevronDown, ChevronRight } from '@/components/ui/icons';
 
 /** Mega-menu (desktop) alimenté par l'arborescence du backend : ouverture au survol ou au clic, Échap pour fermer. */
 export function MegaMenu({ categories, label }: { categories: CategoryNode[]; label: string }) {
@@ -42,10 +42,10 @@ export function MegaMenu({ categories, label }: { categories: CategoryNode[]; la
 
   return (
     <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-md bg-navy px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate">
-        <MenuIcon size={18} /> {label} <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex max-w-[118px] items-center gap-1 rounded-md py-1 text-left text-[13px] leading-[1.15] text-stone transition-colors hover:text-black">
+        <span>{label}</span> <ChevronDown size={16} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      <div id={id} hidden={!open} className="absolute left-0 top-[calc(100%+12px)] z-50 w-[min(1080px,calc(100vw-4rem))] animate-fade-up overflow-hidden rounded-lg bg-white shadow-pop ring-1 ring-line">
+      <div id={id} hidden={!open} className="absolute left-0 top-[calc(100%+18px)] z-50 w-[min(1080px,calc(100vw-4rem))] animate-fade-up overflow-hidden rounded-lg bg-white shadow-pop ring-1 ring-line">
         <div className="grid grid-cols-[260px_1fr_240px]">
           <ul className="border-r border-line bg-snow py-3">
             {categories.map((c, i) => (

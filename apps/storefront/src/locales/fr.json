@@ -1,5 +1,9 @@
 {
-  "soon": {"eyebrow":"Ouverture prochaine","title":"Notre catalogue arrive bientôt.","body":"La boutique NOVAVOX est en cours de mise en service. Les produits, le panier et les comptes clients ne sont pas encore disponibles."},
+  "soon": {
+    "eyebrow": "Ouverture prochaine",
+    "title": "Notre catalogue arrive bientôt.",
+    "body": "La boutique NOVAVOX est en cours de mise en service. Les produits, le panier et les comptes clients ne sont pas encore disponibles."
+  },
   "meta": {
     "siteName": "NOVAVOX",
     "defaultTitle": "NOVAVOX — L’excellence du shopping, à portée de main",
@@ -66,7 +70,10 @@
     "language": "Langue",
     "marketDialog": "Destination et langue",
     "marketHint": "Les prix, taxes et modes de livraison dépendent de la destination.",
-    "apply": "Appliquer"
+    "apply": "Appliquer",
+    "shopByCategory": "Acheter par catégorie",
+    "searchButton": "Rechercher",
+    "searchIn": "Rechercher dans"
   },
   "nav": {
     "allCategories": "Toutes les catégories",
@@ -79,7 +86,10 @@
     "seeCategory": "Tout {name}",
     "openMenu": "Ouvrir le menu",
     "closeMenu": "Fermer le menu",
-    "categories": "Catégories"
+    "categories": "Catégories",
+    "menu": "Menu",
+    "back": "Retour",
+    "shortcuts": "Raccourcis"
   },
   "footer": {
     "discover": "Découvrir NOVAVOX",
@@ -123,7 +133,11 @@
     "trustReturnsText": "{days} jours pour changer d’avis.",
     "trustSupport": "Assistance",
     "trustTestMode": "mode test",
-    "trustDemoNote": "Conditions de démonstration — à confirmer par NOVAVOX."
+    "trustDemoNote": "Conditions de démonstration — à confirmer par NOVAVOX.",
+    "heroPrev": "Campagne précédente",
+    "heroNext": "Campagne suivante",
+    "heroPause": "Mettre le défilement en pause",
+    "heroPlay": "Reprendre le défilement"
   },
   "catalog": {
     "filters": "Filtres",
@@ -461,7 +475,15 @@
     "marketing": "Je souhaite recevoir les offres NOVAVOX par e-mail.",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
-    "invalidLink": "Ce lien est incomplet."
+    "invalidLink": "Ce lien est incomplet.",
+    "loginIntro": "Ravi de vous revoir. Connectez-vous pour retrouver vos commandes et vos favoris.",
+    "asideEyebrow": "Espace client NOVAVOX",
+    "asideTitle": "Tout votre shopping, au même endroit.",
+    "perkOrders": "Suivi de vos commandes et de vos retours",
+    "perkWishlist": "Vos favoris enregistrés dans votre compte",
+    "perkCheckout": "Commande plus rapide avec vos adresses",
+    "or": "ou",
+    "newHere": "Nouveau sur NOVAVOX ?"
   },
   "account": {
     "title": "Mon compte",

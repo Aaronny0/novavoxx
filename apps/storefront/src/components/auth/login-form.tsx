@@ -22,21 +22,32 @@ export function LoginForm() {
   const m = useMutation({ mutationFn: (v: LoginInput) => api<SessionUser>('POST', '/auth/login', { body: v }), onSuccess: (u) => done(u, next) });
   const e = form.formState.errors;
   return (
-    <AuthCard title={t('loginTitle')}>
-      <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-4">
+    <AuthCard title={t('loginTitle')} intro={t('loginIntro')}>
+      <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-5">
         <Field label={t('email')} id="email" error={e.email}>
           <input id="email" type="email" autoComplete="email" className="field" aria-invalid={!!e.email} {...form.register('email')} />
         </Field>
         <Field label={t('password')} id="password" error={e.password}>
           <PasswordInput id="password" autoComplete="current-password" aria-invalid={!!e.password} {...form.register('password')} />
         </Field>
-        <div className="text-right text-sm"><Link href="/forgot-password" className="link">{t('forgot')}</Link></div>
-        {m.isError ? <p role="alert" className="rounded-md bg-danger-soft/10 px-3 py-2 text-sm text-danger">{errorMessage(m.error)}</p> : null}
+        <div className="-mt-1 text-right text-[13px]">
+          <Link href="/forgot-password" className="font-medium text-stone underline-offset-4 hover:text-black hover:underline">{t('forgot')}</Link>
+        </div>
+        {m.isError ? <p role="alert" className="rounded-2xl bg-danger-soft/10 px-4 py-2.5 text-sm text-danger">{errorMessage(m.error)}</p> : null}
         <button type="submit" disabled={m.isPending} className="btn-primary w-full">{t('login')}</button>
       </form>
-      <p className="mt-6 text-center text-sm text-muted">
-        {t('noAccount')} <Link href={{ pathname: '/register', query: next ? { next } : {} }} className="link">{t('register')}</Link>
-      </p>
+      <div className="my-7 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-stone" aria-hidden>
+        <span className="h-px flex-1 bg-black/10" />
+        {t('or')}
+        <span className="h-px flex-1 bg-black/10" />
+      </div>
+      <p className="mb-3 text-center text-[13px] text-stone">{t('newHere')}</p>
+      <Link
+        href={{ pathname: '/register', query: next ? { next } : {} }}
+        className="flex h-12 w-full items-center justify-center rounded-full text-[15px] font-semibold text-black ring-1 ring-black/15 transition-colors hover:bg-snow hover:ring-black/30"
+      >
+        {t('register')}
+      </Link>
     </AuthCard>
   );
 }

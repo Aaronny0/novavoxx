@@ -11,11 +11,12 @@ import { MarketSelector } from './market-selector';
 import { Logo } from './logo';
 
 export async function Header({ locale }: { locale: Locale }) {
-  const [categories, markets, market, t] = await Promise.all([
+  const [categories, markets, market, t, th] = await Promise.all([
     getCategories(locale).catch(() => []),
     getMarkets(locale).catch(() => []),
     currentMarket(),
     getTranslations('nav'),
+    getTranslations('header'),
   ]);
   const active = markets.find((m) => m.code === market) ?? markets.find((m) => m.isDefault) ?? markets[0];
   const nav = [
@@ -24,15 +25,22 @@ export async function Header({ locale }: { locale: Locale }) {
     { href: '/promotions' as const, label: t('promotions') },
     { href: '/compare' as const, label: t('compare') },
   ];
+  const scopes = categories.map((c) => ({ slug: c.slug, name: c.name }));
+  const link = 'whitespace-nowrap py-1 text-[13px] text-ink transition-colors hover:text-black hover:underline underline-offset-4';
+
   return (
-    <header className="sticky top-0 z-50 border-b border-line bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/85">
-      <div className="container-page flex h-16 items-center gap-3 lg:h-[72px] lg:gap-6">
+    <header className="sticky top-0 z-50 border-b border-line bg-white">
+      {/* Ligne principale : marque, catégories, recherche, actions */}
+      <div className="container-page flex h-16 items-center gap-3 lg:h-[84px] lg:gap-6">
         <MobileMenu categories={categories} nav={nav} />
         <Logo />
-        <div className="hidden flex-1 md:block">
-          <HeaderSearch />
+        <div className="hidden lg:block">
+          <MegaMenu categories={categories} label={th('shopByCategory')} />
         </div>
-        <div className="ml-auto flex items-center gap-1 sm:gap-2">
+        <div className="hidden min-w-0 flex-1 md:block">
+          <HeaderSearch categories={scopes} />
+        </div>
+        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
           {active ? <MarketSelector markets={markets} activeCode={active.code} /> : null}
           <HeaderActions />
         </div>
@@ -40,21 +48,24 @@ export async function Header({ locale }: { locale: Locale }) {
       <div className="container-page pb-3 md:hidden">
         <HeaderSearch />
       </div>
-      <nav aria-label={t('categories')} className="hidden border-t border-line lg:block">
-        <div className="container-page flex h-12 items-center gap-1 overflow-hidden">
-          <MegaMenu categories={categories} label={t('allCategories')} />
-          {categories.slice(0, 5).map((c) => (
-            <Link key={c.id} href={{ pathname: '/category/[slug]', params: { slug: c.slug } }} className="whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium text-ink hover:bg-frost hover:text-navy">
-              {c.name}
-            </Link>
+      {/* Ligne secondaire : liens centrés */}
+      <nav aria-label={t('categories')} className="hidden lg:block">
+        <ul className="container-page flex h-11 items-center justify-center gap-x-7 overflow-hidden">
+          {categories.slice(0, 7).map((c) => (
+            <li key={c.id}>
+              <Link href={{ pathname: '/category/[slug]', params: { slug: c.slug } }} className={link}>
+                {c.name}
+              </Link>
+            </li>
           ))}
-          <span aria-hidden className="mx-2 h-5 w-px bg-line" />
           {nav.map((n) => (
-            <Link key={n.href} href={n.href} className={`whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium hover:bg-frost ${n.href === '/promotions' ? 'text-danger' : 'text-ink hover:text-navy'}`}>
-              {n.label}
-            </Link>
+            <li key={n.href}>
+              <Link href={n.href} className={n.href === '/promotions' ? `${link} font-semibold !text-danger` : link}>
+                {n.label}
+              </Link>
+            </li>
           ))}
-        </div>
+        </ul>
       </nav>
     </header>
   );

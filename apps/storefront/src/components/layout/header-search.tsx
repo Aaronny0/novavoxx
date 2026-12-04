@@ -7,7 +7,7 @@ import type { CategoryNode, ProductCardView, Locale } from '@novavox/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { money } from '@/lib/format';
-import { SearchIcon } from '@/components/ui/icons';
+import { ChevronDown, SearchIcon } from '@/components/ui/icons';
 
 interface Suggest {
   products: ProductCardView[];
@@ -18,12 +18,14 @@ interface Suggest {
 }
 
 /** Recherche instantanée (combobox ARIA) : suggestions produits / catégories / marques, requêtes populaires. */
-export function HeaderSearch() {
+export function HeaderSearch({ categories: scopes = [] }: { categories?: Array<{ slug: string; name: string }> }) {
   const t = useTranslations('search');
   const th = useTranslations('header');
+  const tn = useTranslations('nav');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const [q, setQ] = useState('');
+  const [scope, setScope] = useState('');
   const [debounced, setDebounced] = useState('');
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(-1);
@@ -66,7 +68,7 @@ export function HeaderSearch() {
     const v = value.trim();
     if (!v) return;
     setOpen(false);
-    router.push({ pathname: '/search', query: { q: v } });
+    router.push({ pathname: '/search', query: scope ? { q: v, category: scope } : { q: v } });
   }
 
   function onKey(e: React.KeyboardEvent) {
@@ -92,9 +94,10 @@ export function HeaderSearch() {
   const showPanel = open && (options.length > 0 || debounced.length >= 2);
 
   return (
-    <div ref={box} className="relative mx-auto w-full max-w-2xl">
+    <div ref={box} className="relative w-full">
       <form
         role="search"
+        className="flex items-center gap-2.5"
         onSubmit={(e) => {
           e.preventDefault();
           submit();
@@ -103,8 +106,8 @@ export function HeaderSearch() {
         <label htmlFor={`${listId}-input`} className="sr-only">
           {th('searchLabel')}
         </label>
-        <div className="relative">
-          <SearchIcon className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-muted" />
+        <div className="relative flex h-11 min-w-0 flex-1 items-center rounded-full border-2 border-carbon bg-white transition-shadow focus-within:shadow-[0_0_0_3px_var(--color-glacier)] lg:h-12">
+          <SearchIcon className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-stone" />
           <input
             id={`${listId}-input`}
             type="search"
@@ -123,9 +126,34 @@ export function HeaderSearch() {
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? optId(active) : undefined}
-            className="h-11 w-full rounded-md border border-line-strong bg-snow pl-11 pr-4 text-[15px] placeholder:text-muted focus:border-slate focus:bg-white focus:outline-none focus:ring-2 focus:ring-glacier"
+            className="h-full min-w-0 flex-1 rounded-full bg-transparent pl-12 pr-4 text-[15px] text-black placeholder:text-stone focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
+          {scopes.length ? (
+            <div className="relative hidden h-full shrink-0 items-center border-l border-black/10 2xl:flex">
+              <label htmlFor={`${listId}-scope`} className="sr-only">
+                {th('searchIn')}
+              </label>
+              <select
+                id={`${listId}-scope`}
+                value={scope}
+                onChange={(e) => setScope(e.target.value)}
+                className="h-full max-w-[190px] cursor-pointer appearance-none truncate rounded-r-full bg-transparent pl-4 pr-10 text-[13px] text-ink focus:outline-none"
+              >
+                <option value="">{tn('allCategories')}</option>
+                {scopes.map((c) => (
+                  <option key={c.slug} value={c.slug}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
+              <ChevronDown size={16} className="pointer-events-none absolute right-4 text-stone" />
+            </div>
+          ) : null}
         </div>
+        <button type="submit" aria-label={th('searchButton')} className="flex h-11 shrink-0 items-center justify-center rounded-full bg-navy px-4 text-[15px] font-semibold text-white transition-colors hover:bg-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glacier focus-visible:ring-offset-2 lg:h-12 lg:px-8">
+          <SearchIcon size={18} className="sm:hidden" />
+          <span className="hidden sm:inline">{th('searchButton')}</span>
+        </button>
       </form>
       {showPanel ? (
         <div id={listId} role="listbox" aria-label={t('suggestions')} className="absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[70vh] animate-fade-up overflow-auto rounded-lg bg-white p-2 shadow-pop ring-1 ring-line">
