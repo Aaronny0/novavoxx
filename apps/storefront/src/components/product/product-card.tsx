@@ -81,12 +81,12 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               type="button"
               disabled={add.isPending}
               onClick={() => add.mutate({ variantId: p.defaultVariantId!, quantity: 1 }, { onSuccess: openCart })}
-              className="btn-primary btn-sm flex-1"
+              className="btn-primary btn-sm flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!"
             >
-              <BagIcon size={16} /> {t('addToCart')}
+              <BagIcon size={16} className="hidden min-[400px]:block" /> {t('addToCart')}
             </button>
           ) : (
-            <Link href={href} className={cx('btn-secondary btn-sm flex-1', unavailable && 'pointer-events-none opacity-50')} aria-disabled={unavailable || undefined}>
+            <Link href={href} className={cx('btn-secondary btn-sm flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!', unavailable && 'pointer-events-none opacity-50')} aria-disabled={unavailable || undefined}>
               {t('chooseOptions')}
             </Link>
           )}
@@ -97,7 +97,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               const r = toggleCompare(p.id, max);
               if (r === 'full') notify('info', tcmp('limit', { max }));
             }}
-            className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
+            className={cx('hidden size-9 shrink-0 sm:inline-flex items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
             aria-label={`${inCompare ? t('inCompare') : t('addToCompare')} — ${p.name}`}
           >
             <CompareIcon size={16} />

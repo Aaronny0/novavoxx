@@ -33,8 +33,8 @@ export async function Footer({ locale }: { locale: Locale }) {
   ];
 
   return (
-    <footer className="mt-24 bg-carbon px-4 py-16 md:px-8">
-      <div className="mx-auto w-full max-w-[1171px] rounded-panel border border-snow bg-white p-8 text-black shadow-[0_20px_50px_rgba(0,0,0,0.05)] md:p-12">
+    <footer className="mt-16 bg-carbon px-3 py-10 sm:mt-24 sm:px-4 sm:py-16 md:px-8">
+      <div className="mx-auto w-full max-w-[1171px] rounded-3xl border border-snow bg-white p-6 text-black shadow-[0_20px_50px_rgba(0,0,0,0.05)] sm:rounded-panel sm:p-8 md:p-12">
         {/* Marque + langue */}
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
@@ -62,14 +62,14 @@ export async function Footer({ locale }: { locale: Locale }) {
         </div>
 
         {/* Liens */}
-        <div className="mt-10 grid grid-cols-2 gap-x-6 gap-y-8 border-t border-black/[0.06] pt-10 md:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 border-t sm:gap-x-6 border-black/[0.06] pt-10 md:grid-cols-4">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h2 className={heading}>{col.title}</h2>
               <ul className="space-y-2.5">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    {'mail' in l ? <a className={`${link} break-all`} href={`mailto:${l.mail}`}>{l.label}</a> : <Link className={link} href={l.href}>{l.label}</Link>}
+                    {'mail' in l ? <a className={`${link} break-all text-[12px] sm:text-[13px]`} href={`mailto:${l.mail}`}>{l.label}</a> : <Link className={link} href={l.href}>{l.label}</Link>}
                   </li>
                 ))}
               </ul>

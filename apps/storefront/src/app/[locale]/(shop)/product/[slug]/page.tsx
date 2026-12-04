@@ -49,7 +49,7 @@ export default async function ProductPage({ params }: Props) {
   const header = (
     <div className="mb-6">
       {p.brand ? <p className="eyebrow">{p.brand.name}</p> : null}
-      <h1 className="mt-2 text-3xl font-bold leading-tight sm:text-[34px]">{p.name}</h1>
+      <h1 className="mt-2 text-[26px] font-bold leading-tight sm:text-[34px]">{p.name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
         <span>{t('reference', { ref: p.reference })}</span>
         {p.rating.count ? (

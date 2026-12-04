@@ -43,7 +43,7 @@ export function ContactForm() {
   const reg = (k: keyof ContactInput) => ({ 'aria-invalid': !!e[k], 'aria-describedby': e[k] ? `c-${k}-error` : undefined, required: true, ...form.register(k) });
 
   return (
-    <div className="rounded-panel-lg bg-graphite p-8 text-white shadow-2xl md:p-12 lg:p-16">
+    <div className="rounded-3xl bg-graphite p-6 text-white shadow-2xl sm:rounded-panel-lg sm:p-8 md:p-12 lg:p-16">
       <div className="mb-6">
         <h2 className="mb-4 font-sans text-[22px] font-semibold uppercase leading-none tracking-normal text-white sm:text-[25px]">{t('formTitle')}</h2>
         <p className="max-w-[396px] text-[13px] leading-[1.4] text-fog">{t('formIntro')}</p>

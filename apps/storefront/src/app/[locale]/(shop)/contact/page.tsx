@@ -14,7 +14,7 @@ export default async function Page({ params }: PageProps<'/[locale]/contact'>) {
   setRequestLocale(locale);
   const t = await getTranslations('contact');
   return (
-    <section className="bg-white py-16">
+    <section className="bg-white py-8 sm:py-16">
       <div className="container-page max-w-[958px]">
         <h1 className="mb-16 text-center font-sans text-[12px] font-medium leading-none tracking-[0.5em] text-black">{t('title')}</h1>
         <ContactForm />

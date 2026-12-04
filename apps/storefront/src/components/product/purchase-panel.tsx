@@ -128,18 +128,18 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
           {add.isPending ? t('adding') : t('addToCart')}
         </button>
       </div>
-      <div className="flex flex-wrap gap-2">
-        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('checkout')} className="btn-gold flex-1">
+      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('checkout')} className="btn-gold col-span-2 sm:flex-1">
           {t('buyNow')}
         </button>
-        <button type="button" onClick={() => wish.toggle(p.id)} aria-pressed={inWish} className="btn-secondary">
+        <button type="button" onClick={() => wish.toggle(p.id)} aria-pressed={inWish} className="btn-secondary whitespace-nowrap px-3! text-[13px]! sm:px-5! sm:text-sm!">
           <HeartIcon size={18} filled={inWish} className={inWish ? 'text-danger-soft' : ''} /> {inWish ? t('wishlistRemove') : t('wishlistAdd')}
         </button>
         <button
           type="button"
           aria-pressed={inCompare}
           onClick={() => toggleCompare(p.id, max) === 'full' && notify('info', tcmp('limit', { max }))}
-          className={cx('btn-secondary', inCompare && 'ring-navy')}
+          className={cx('btn-secondary whitespace-nowrap px-3! text-[13px]! sm:px-5! sm:text-sm!', inCompare && 'ring-navy')}
         >
           <CompareIcon size={18} /> {inCompare ? tcard('inCompare') : tcard('addToCompare')}
         </button>
