@@ -4,6 +4,8 @@ import createNextIntlPlugin from 'next-intl/plugin';
 const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/api/v1';
 
 const config: NextConfig = {
+  // Netlify sans API configurée : la boutique affiche « catalogue bientôt disponible » au lieu d'une erreur.
+  env: { NOVAVOX_API_MISSING: process.env.NETLIFY && !process.env.API_INTERNAL_URL ? '1' : '' },
   reactStrictMode: true,
   poweredByHeader: false,
   transpilePackages: ['@novavox/shared'],

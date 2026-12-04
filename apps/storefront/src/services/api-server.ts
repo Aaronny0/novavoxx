@@ -2,6 +2,7 @@ import 'server-only';
 import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { ApiError, toApiError } from './api-error';
+import { API_MISSING } from '@/lib/api-availability';
 
 const BASE = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/api/v1';
 
@@ -41,6 +42,7 @@ export async function apiGet<T>(path: string, opts: ServerFetchOptions): Promise
 
 /** Variante qui renvoie `null` sur 404 (pour `notFound()`). */
 export async function apiGetOrNull<T>(path: string, opts: ServerFetchOptions): Promise<T | null> {
+  if (API_MISSING) return null;
   try {
     return await apiGet<T>(path, opts);
   } catch (e) {
