@@ -1,5 +1,5 @@
 import { Injectable, Logger, OnModuleDestroy, OnModuleInit } from '@nestjs/common';
-import type { Locale, OrderStatus } from '@nivora/shared';
+import type { Locale, OrderStatus } from '@novavox/shared';
 import { PrismaService, type Tx } from '../../database';
 import { AppError, Forbidden, NotFound } from '../../common/errors';
 import { sha256, safeEqual } from '../../common/crypto';

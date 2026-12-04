@@ -2,7 +2,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
-import type { CategoryNode } from '@nivora/shared';
+import type { CategoryNode } from '@novavox/shared';
 import { Link, usePathname } from '@/i18n/navigation';
 import { ChevronDown, ChevronRight, MenuIcon } from '@/components/ui/icons';
 

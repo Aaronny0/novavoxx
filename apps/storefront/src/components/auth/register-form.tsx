@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import { z } from 'zod';
-import { registerSchema, type SessionUser } from '@nivora/shared';
+import { registerSchema, type SessionUser } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useErrorMessage } from '@/hooks/use-error-message';

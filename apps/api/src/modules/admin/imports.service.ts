@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { parse } from 'csv-parse/sync';
-import { slugify } from '@nivora/shared';
+import { slugify } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { AppError, NotFound } from '../../common/errors';
 import { AuditService } from '../audit/audit.service';

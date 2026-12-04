@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { useErrorMessage } from '@/hooks/use-error-message';
 import { money } from '@/lib/format';

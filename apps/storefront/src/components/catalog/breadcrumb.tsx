@@ -1,5 +1,5 @@
 import { getTranslations } from 'next-intl/server';
-import type { BreadcrumbItem } from '@nivora/shared';
+import type { BreadcrumbItem } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { JsonLd } from '@/components/seo/json-ld';
 import { SITE_URL } from '@/lib/paths';

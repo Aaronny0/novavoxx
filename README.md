@@ -1,4 +1,4 @@
-# NIVORA
+# NOVAVOX
 
 Boutique en ligne internationale, à vendeur unique (spécification v2.0 « Arctic Prestige »).
 
@@ -34,8 +34,8 @@ Le seed crée un compte propriétaire. Si `SEED_OWNER_PASSWORD` n'est pas défin
 ```powershell
 npm run typecheck
 npm test                                  # tests unitaires (API + storefront)
-npm run test:integration -w @nivora/api   # tests d'intégration API (base requise)
-npm run e2e -w @nivora/storefront         # Playwright, desktop + mobile
+npm run test:integration -w @novavox/api   # tests d'intégration API (base requise)
+npm run e2e -w @novavox/storefront         # Playwright, desktop + mobile
 ```
 
 Les tests e2e utilisent le navigateur Edge déjà installé (`PW_CHANNEL=chrome` pour Chrome). Ils réutilisent les serveurs déjà lancés, ou les démarrent eux-mêmes. Attention : ils passent de vraies commandes de test dans la base courante, avec des e-mails `e2e…@test.local`.

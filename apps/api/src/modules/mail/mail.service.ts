@@ -1,5 +1,5 @@
 import { Global, Injectable, Logger, Module } from '@nestjs/common';
-import { ROUTE_SEGMENTS, type Locale, type RouteKey } from '@nivora/shared';
+import { ROUTE_SEGMENTS, type Locale, type RouteKey } from '@novavox/shared';
 import { env } from '../../config/env';
 
 type Template = 'verify_email' | 'reset_password' | 'order_received' | 'order_confirmation' | 'order_status' | 'contact';

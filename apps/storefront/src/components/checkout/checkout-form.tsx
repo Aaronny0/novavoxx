@@ -5,7 +5,7 @@ import { useQuery } from '@tanstack/react-query';
 import { useForm, useWatch, type FieldError, type UseFormRegister, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { addressSchema, type Locale, type ShippingOptionView } from '@nivora/shared';
+import { addressSchema, type Locale, type ShippingOptionView } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useCart } from '@/hooks/use-cart';

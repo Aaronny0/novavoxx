@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import type { CategoryNode } from '@nivora/shared';
+import type { CategoryNode } from '@novavox/shared';
 import { Link, usePathname } from '@/i18n/navigation';
 import { ChevronDown, CloseIcon, MenuIcon } from '@/components/ui/icons';
 import { Dialog } from '@/components/ui/dialog';

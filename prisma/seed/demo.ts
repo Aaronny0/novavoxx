@@ -230,7 +230,7 @@ export async function seedDemo() {
     for (const locale of ['fr', 'es'] as const) {
       await prisma.categoryTranslation.upsert({
         where: { categoryId_locale: { categoryId: cat.id, locale } },
-        create: { categoryId: cat.id, locale, name: c.name[locale], slug: slugify(c.name[locale]), description: c.desc?.[locale], seoTitle: `${c.name[locale]} | NIVORA` },
+        create: { categoryId: cat.id, locale, name: c.name[locale], slug: slugify(c.name[locale]), description: c.desc?.[locale], seoTitle: `${c.name[locale]} | NOVAVOX` },
         update: {},
       });
     }
@@ -272,7 +272,7 @@ export async function seedDemo() {
     const product = await prisma.product.create({
       data: {
         reference: def.ref, categoryId: catIds.get(def.cat)!, brandId: brandIds.get(def.brand), status: 'PUBLISHED', publishedAt, isDemo: true, fulfillmentMode: def.mode ?? 'STOCKED',
-        translations: { create: (['fr', 'es'] as const).map((locale) => ({ locale, name: def.name[locale], slug: slugify(def.name[locale]), shortDescription: def.short[locale], description: def.desc[locale], seoTitle: `${def.name[locale]} | NIVORA`.slice(0, 70), seoDescription: def.short[locale].slice(0, 160) })) },
+        translations: { create: (['fr', 'es'] as const).map((locale) => ({ locale, name: def.name[locale], slug: slugify(def.name[locale]), shortDescription: def.short[locale], description: def.desc[locale], seoTitle: `${def.name[locale]} | NOVAVOX`.slice(0, 70), seoDescription: def.short[locale].slice(0, 160) })) },
         images: { create: [0, 1].map((i) => ({ url: `/demo/${def.art}-${i + 1}.svg`, position: i, alt: json({ fr: `${def.name.fr} — visuel de démonstration`, es: `${def.name.es} — imagen de demostración` }) })) },
       },
     });
@@ -378,9 +378,9 @@ export async function seedDemo() {
   }
 
   // ── Pages éditoriales (contenus à faire valider — voir QUESTIONS.md) ──
-  const todo = { fr: '> **À compléter** : ce contenu doit être rédigé et validé par NIVORA (informations légales réelles).', es: '> **Por completar**: este contenido debe ser redactado y validado por NIVORA.' };
+  const todo = { fr: '> **À compléter** : ce contenu doit être rédigé et validé par NOVAVOX (informations légales réelles).', es: '> **Por completar**: este contenido debe ser redactado y validado por NOVAVOX.' };
   const pages = [
-    { key: 'about', fr: ['a-propos', 'À propos'], es: ['sobre-nosotros', 'Sobre nosotros'], body: { fr: 'NIVORA sélectionne et vend directement un catalogue généraliste premium : électronique, mode, maison, beauté et loisirs.\n\n' + todo.fr, es: 'NIVORA selecciona y vende directamente un catálogo generalista premium.\n\n' + todo.es } },
+    { key: 'about', fr: ['a-propos', 'À propos'], es: ['sobre-nosotros', 'Sobre nosotros'], body: { fr: 'NOVAVOX sélectionne et vend directement un catalogue généraliste premium : électronique, mode, maison, beauté et loisirs.\n\n' + todo.fr, es: 'NOVAVOX selecciona y vende directamente un catálogo generalista premium.\n\n' + todo.es } },
     { key: 'faq', fr: ['faq', 'Questions fréquentes'], es: ['preguntas-frecuentes', 'Preguntas frecuentes'], body: { fr: '## Comment suivre ma commande ?\nDepuis votre espace client, rubrique Commandes.\n\n## Quels moyens de paiement ?\nCeux affichés lors du paiement pour votre pays.\n\n' + todo.fr, es: '## ¿Cómo sigo mi pedido?\nDesde su área de cliente, sección Pedidos.\n\n## ¿Qué medios de pago?\nLos mostrados durante el pago para su país.\n\n' + todo.es } },
     { key: 'legal', fr: ['mentions-legales', 'Mentions légales'], es: ['aviso-legal', 'Aviso legal'], body: todo },
     { key: 'terms', fr: ['conditions-generales-de-vente', 'Conditions générales de vente'], es: ['condiciones-generales-de-venta', 'Condiciones generales de venta'], body: todo },
@@ -393,12 +393,12 @@ export async function seedDemo() {
 
   await prisma.setting.upsert({ where: { key: 'returns.policy' }, create: { key: 'returns.policy', value: json({ days: 14, demo: true }) }, update: {} });
   await prisma.setting.upsert({ where: { key: 'payments.methods' }, create: { key: 'payments.methods', value: json([{ provider: 'test', method: 'card', label: { fr: 'Carte (paiement de test)', es: 'Tarjeta (pago de prueba)' }, testMode: true }]) }, update: {} });
-  await prisma.setting.upsert({ where: { key: 'support.contact' }, create: { key: 'support.contact', value: json({ email: 'support@nivora.local', hours: { fr: 'Lun–ven, 9 h–18 h (démo)', es: 'Lun–vie, 9–18 h (demo)' } }) }, update: {} });
+  await prisma.setting.upsert({ where: { key: 'support.contact' }, create: { key: 'support.contact', value: json({ email: 'support@novavox.local', hours: { fr: 'Lun–ven, 9 h–18 h (démo)', es: 'Lun–vie, 9–18 h (demo)' } }) }, update: {} });
 
   // Client de démonstration
-  if (!(await prisma.user.findUnique({ where: { email: 'client.demo@nivora.local' } }))) {
+  if (!(await prisma.user.findUnique({ where: { email: 'client.demo@novavox.local' } }))) {
     const argon2 = await import('argon2');
-    await prisma.user.create({ data: { email: 'client.demo@nivora.local', firstName: 'Camille', lastName: 'Démo', emailVerifiedAt: new Date(), passwordHash: await argon2.hash('ClientDemo2026', { type: argon2.argon2id }), wishlists: { create: { name: 'Mes favoris', isDefault: true } } } });
+    await prisma.user.create({ data: { email: 'client.demo@novavox.local', firstName: 'Camille', lastName: 'Démo', emailVerifiedAt: new Date(), passwordHash: await argon2.hash('ClientDemo2026', { type: argon2.argon2id }), wishlists: { create: { name: 'Mes favoris', isDefault: true } } } });
   }
   console.log('✓ Données de démonstration (isDemo)');
 }

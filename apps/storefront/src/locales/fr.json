@@ -1,7 +1,7 @@
 {
   "meta": {
-    "siteName": "NIVORA",
-    "defaultTitle": "NIVORA — L’excellence du shopping, à portée de main",
+    "siteName": "NOVAVOX",
+    "defaultTitle": "NOVAVOX — L’excellence du shopping, à portée de main",
     "defaultDescription": "Boutique en ligne premium : mode, électronique, maison. Prix et disponibilités vérifiés, livraison suivie.",
     "demoNotice": "Environnement de démonstration : produits fictifs, paiement de test."
   },
@@ -81,7 +81,7 @@
     "categories": "Catégories"
   },
   "footer": {
-    "discover": "Découvrir NIVORA",
+    "discover": "Découvrir NOVAVOX",
     "about": "À propos",
     "service": "Service client",
     "contact": "Nous contacter",
@@ -99,7 +99,7 @@
     "languagesMarkets": "Langues et marchés",
     "social": "Réseaux sociaux",
     "socialPending": "Comptes officiels à venir.",
-    "rights": "© {year} NIVORA. Tous droits réservés.",
+    "rights": "© {year} NOVAVOX. Tous droits réservés.",
     "payments": "Paiements acceptés"
   },
   "home": {
@@ -115,7 +115,7 @@
     "trustReturnsText": "{days} jours pour changer d’avis.",
     "trustSupport": "Assistance",
     "trustTestMode": "mode test",
-    "trustDemoNote": "Conditions de démonstration — à confirmer par NIVORA."
+    "trustDemoNote": "Conditions de démonstration — à confirmer par NOVAVOX."
   },
   "catalog": {
     "filters": "Filtres",
@@ -450,7 +450,7 @@
     "resend": "Renvoyer l’e-mail de vérification",
     "resent": "E-mail de vérification envoyé.",
     "acceptPrivacy": "J’ai lu la <privacy>politique de confidentialité</privacy>.",
-    "marketing": "Je souhaite recevoir les offres NIVORA par e-mail.",
+    "marketing": "Je souhaite recevoir les offres NOVAVOX par e-mail.",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
     "invalidLink": "Ce lien est incomplet."

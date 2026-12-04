@@ -1,6 +1,6 @@
 import 'server-only';
 import { cache } from 'react';
-import type { CategoryNode, MarketView, Money } from '@nivora/shared';
+import type { CategoryNode, MarketView, Money } from '@novavox/shared';
 import { apiGet } from './api-server';
 
 /** Requêtes serveur dédupliquées par rendu (React.cache) et mises en cache partagé (revalidate). */

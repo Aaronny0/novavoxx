@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useMemo, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
-import type { Locale, ProductDetailView } from '@nivora/shared';
+import type { Locale, ProductDetailView } from '@novavox/shared';
 import { useRouter } from '@/i18n/navigation';
 import { useCartMutations } from '@/hooks/use-cart';
 import { useWishlist } from '@/hooks/use-wishlist';

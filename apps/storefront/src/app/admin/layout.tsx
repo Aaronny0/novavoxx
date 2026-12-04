@@ -7,7 +7,7 @@ import { AdminShell } from '@/components/admin/shell';
 import '@/styles/globals.css';
 
 export const metadata: Metadata = {
-  title: { default: 'Administration', template: '%s · Admin NIVORA' },
+  title: { default: 'Administration', template: '%s · Admin NOVAVOX' },
   robots: { index: false, follow: false },
   icons: { icon: '/favicon.svg' },
 };

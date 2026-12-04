@@ -1,4 +1,4 @@
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { getAnnouncements } from '@/services/queries';
 import { localizeContentUrl } from '@/lib/paths';
 import { AnnouncementRotator } from './announcement-rotator';

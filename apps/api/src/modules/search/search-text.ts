@@ -1,4 +1,4 @@
-import { normalizeSearchText } from '@nivora/shared';
+import { normalizeSearchText } from '@novavox/shared';
 import type { Tx } from '../../database';
 import { PrismaService } from '../../database';
 

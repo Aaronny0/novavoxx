@@ -13,7 +13,7 @@ async function simpleProduct(request: APIRequestContext) {
 test.describe('boutique', () => {
   test('accueil, langue et 404', async ({ page }) => {
     await page.goto('/fr');
-    await expect(page).toHaveTitle(/NIVORA/);
+    await expect(page).toHaveTitle(/NOVAVOX/);
     await expect(page.locator('h1').first()).toBeVisible();
     await page.goto('/es');
     await expect(page.locator('html')).toHaveAttribute('lang', 'es');
@@ -70,7 +70,7 @@ test.describe('boutique', () => {
 test.describe('administration', () => {
   test('redirige un visiteur non connecté vers la connexion', async ({ page }) => {
     await page.goto('/admin');
-    await expect(page.getByRole('heading', { name: 'Administration NIVORA' })).toBeVisible();
+    await expect(page.getByRole('heading', { name: 'Administration NOVAVOX' })).toBeVisible();
     await expect(page.getByRole('link', { name: 'Se connecter' })).toHaveAttribute('href', /next=\/admin/);
   });
   test('l’API admin refuse un appel anonyme', async ({ request }) => {

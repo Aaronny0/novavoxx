@@ -1,7 +1,7 @@
 'use client';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useTranslations } from 'next-intl';
-import type { CartView } from '@nivora/shared';
+import type { CartView } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { useUi } from '@/stores/ui';
 import { useErrorMessage } from './use-error-message';

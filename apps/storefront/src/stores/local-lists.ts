@@ -38,6 +38,6 @@ export const useLocalLists = create<LocalLists>()(
       removeCompare: (id) => set((s) => ({ compare: s.compare.filter((x) => x !== id) })),
       clearCompare: () => set({ compare: [] }),
     }),
-    { name: 'nivora.lists', version: 1, storage: createJSONStorage(() => localStorage) },
+    { name: 'novavox.lists', version: 1, storage: createJSONStorage(() => localStorage) },
   ),
 );

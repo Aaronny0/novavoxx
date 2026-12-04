@@ -1,6 +1,6 @@
 'use client';
 import { useCallback, useState } from 'react';
-import type { ProductDetailView } from '@nivora/shared';
+import type { ProductDetailView } from '@novavox/shared';
 import { Gallery } from './gallery';
 import { PurchasePanel } from './purchase-panel';
 

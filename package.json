@@ -1,8 +1,8 @@
 {
-  "name": "nivora",
+  "name": "novavox",
   "private": true,
   "version": "0.1.0",
-  "description": "NIVORA — boutique e-commerce internationale à vendeur unique",
+  "description": "NOVAVOX — boutique e-commerce internationale à vendeur unique",
   "workspaces": [
     "apps/*",
     "packages/*"
@@ -16,9 +16,9 @@
     "db:migrate": "prisma migrate dev",
     "db:deploy": "prisma migrate deploy",
     "db:seed": "tsx prisma/seed/index.ts",
-    "dev:api": "npm run dev -w @nivora/api",
-    "dev:web": "npm run dev -w @nivora/storefront",
-    "build": "npm run build -w @nivora/shared && npm run build -w @nivora/api && npm run build -w @nivora/storefront",
+    "dev:api": "npm run dev -w @novavox/api",
+    "dev:web": "npm run dev -w @novavox/storefront",
+    "build": "npm run build -w @novavox/shared && npm run build -w @novavox/api && npm run build -w @novavox/storefront",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "test": "npm run test --workspaces --if-present",
     "db:seed:demo": "tsx prisma/seed/index.ts --demo"

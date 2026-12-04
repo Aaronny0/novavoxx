@@ -141,7 +141,7 @@ export class PaymentsService {
     const payment = await this.prisma.payment.findUnique({ where: { provider_providerReference: { provider: 'test', providerReference: reference } }, include: { order: { select: { orderNumber: true, locale: true } } } });
     if (!payment) throw NotFound('payment');
     const body = JSON.stringify({ id: `evt_${randomUUID()}`, type: `payment.${outcome.toLowerCase()}`, data: { reference, status: outcome, amount: payment.amount, currency: payment.currency, reason: outcome === 'FAILED' ? 'card_declined_test' : undefined } });
-    await this.handleWebhook('test', Buffer.from(body), { 'x-nivora-signature': provider.sign(body) });
+    await this.handleWebhook('test', Buffer.from(body), { 'x-novavox-signature': provider.sign(body) });
     return { orderNumber: payment.order.orderNumber, locale: payment.order.locale };
   }
 

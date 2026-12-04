@@ -1,4 +1,4 @@
-// NIVORA — schéma de données de référence.
+// NOVAVOX — schéma de données de référence.
 // Conventions :
 //  - Montants en unités mineures (centimes) dans des Int ; la devise est toujours stockée à côté.
 //  - Horodatages en timestamptz.

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { BreadcrumbItem, CategoryNode, Locale } from '@nivora/shared';
+import type { BreadcrumbItem, CategoryNode, Locale } from '@novavox/shared';
 import { PrismaService } from '../../database';
 
 interface Row {

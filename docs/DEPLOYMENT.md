@@ -5,7 +5,7 @@
 | Variable | Développement | Préproduction | Production |
 |---|---|---|---|
 | `NODE_ENV` | development | production | production |
-| `NIVORA_ENV` | development | staging (indexation interdite) | production |
+| `NOVAVOX_ENV` | development | staging (indexation interdite) | production |
 | `COOKIE_SECURE` | false | true | true (obligatoire, sinon l'API refuse de démarrer) |
 | `PAYMENT_PROVIDERS` | test | test autorisé seulement si `NODE_ENV≠production` | prestataire réel (le prestataire `test` est refusé) |
 | `JWT_ACCESS_SECRET` | valeur d'exemple | secret aléatoire de 32 caractères ou plus | secret aléatoire distinct |
@@ -20,8 +20,8 @@ npm run db:generate
 npm run db:deploy          # migrations (jamais `migrate dev` ni `reset` en production)
 npm run db:seed            # données de référence seulement (pas --demo en production)
 npm run build
-npm run start -w @nivora/api       # API (port API_PORT)
-npm run start -w @nivora/storefront   # Next.js (port 3000)
+npm run start -w @novavox/api       # API (port API_PORT)
+npm run start -w @novavox/storefront   # Next.js (port 3000)
 ```
 
 À prévoir :
@@ -36,13 +36,13 @@ npm run start -w @nivora/storefront   # Next.js (port 3000)
 Sauvegarde quotidienne, avec au minimum 30 jours de rétention et une copie hors site :
 
 ```powershell
-pg_dump --format=custom --no-owner --file=nivora-YYYYMMDD.dump "$env:DATABASE_URL"
+pg_dump --format=custom --no-owner --file=novavox-YYYYMMDD.dump "$env:DATABASE_URL"
 ```
 
 Restauration dans une base **vide**, après avoir arrêté l'API :
 
 ```powershell
-pg_restore --no-owner --clean --if-exists --dbname="$env:DATABASE_URL" nivora-YYYYMMDD.dump
+pg_restore --no-owner --clean --if-exists --dbname="$env:DATABASE_URL" novavox-YYYYMMDD.dump
 npm run db:deploy   # applique les migrations postérieures à la sauvegarde
 ```
 

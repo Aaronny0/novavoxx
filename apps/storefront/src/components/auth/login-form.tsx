@@ -4,7 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { loginSchema, type LoginInput, type SessionUser } from '@nivora/shared';
+import { loginSchema, type LoginInput, type SessionUser } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useErrorMessage } from '@/hooks/use-error-message';

@@ -50,7 +50,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       <main id="main" className="grid min-h-dvh place-items-center bg-snow p-6">
         <div className="card max-w-md p-8 text-center">
           <Logo />
-          <h1 className="mt-6 text-xl font-semibold">Administration NIVORA</h1>
+          <h1 className="mt-6 text-xl font-semibold">Administration NOVAVOX</h1>
           <p className="mt-2 text-sm text-muted">Connectez-vous avec un compte d’équipe.</p>
           <a href="/fr/connexion?next=/admin" className="btn-primary mt-6 inline-flex">Se connecter</a>
         </div>

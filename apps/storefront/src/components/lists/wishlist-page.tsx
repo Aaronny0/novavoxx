@@ -2,7 +2,7 @@
 import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import type { Locale, ProductCardView, ProductListView } from '@nivora/shared';
+import type { Locale, ProductCardView, ProductListView } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useSession } from '@/hooks/use-session';

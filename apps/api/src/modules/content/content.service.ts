@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { pickI18n, type Locale } from '@nivora/shared';
+import { pickI18n, type Locale } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { CategoryTreeService } from '../categories/category-tree.service';
 import { ProductsService } from '../catalog/products.service';

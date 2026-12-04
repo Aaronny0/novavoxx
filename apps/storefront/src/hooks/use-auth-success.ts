@@ -1,6 +1,6 @@
 'use client';
 import { useQueryClient } from '@tanstack/react-query';
-import type { SessionUser } from '@nivora/shared';
+import type { SessionUser } from '@novavox/shared';
 import { useRouter } from '@/i18n/navigation';
 import { routing, type AppPathname } from '@/i18n/routing';
 import { api } from '@/services/api-client';

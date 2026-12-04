@@ -1,7 +1,7 @@
 'use client';
 import { useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import type { Paginated } from '@nivora/shared';
+import type { Paginated } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { useUi } from '@/stores/ui';
 import { ALink, Box, FormDialog, Loading, MODE_OPTIONS, PageHeader, Pager, Pill, SearchBar, STATUS_OPTIONS, Table, errorText, fmtDate, fmtMoney, useAdminMutation, useAdminQuery } from '../kit';

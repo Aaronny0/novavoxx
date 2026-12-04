@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
 import Image from 'next/image';
-import type { CategoryNode, ProductCardView, Locale } from '@nivora/shared';
+import type { CategoryNode, ProductCardView, Locale } from '@novavox/shared';
 import { Link, useRouter } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { money } from '@/lib/format';

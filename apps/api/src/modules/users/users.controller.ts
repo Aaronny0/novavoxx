@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Put } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { addressSchema, profileSchema, paginationSchema, type Locale } from '@nivora/shared';
+import { addressSchema, profileSchema, paginationSchema, type Locale } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { CurrentUser, Lang, MarketCode, type AuthUser } from '../../common/request-context';
 import { ApiZodBody, ZBody, ZQuery } from '../../common/zod';

@@ -1,4 +1,4 @@
-import { ROUTE_SEGMENTS, type Locale } from '@nivora/shared';
+import { ROUTE_SEGMENTS, type Locale } from '@novavox/shared';
 
 /**
  * Les contenus administrables stockent des liens relatifs comme « /categorie/mode » ou « /promotions ».

@@ -19,8 +19,8 @@ export async function generateMetadata({ params }: LayoutProps<'/[locale]'>): Pr
     metadataBase: new URL(SITE_URL),
     title: { default: t('defaultTitle'), template: `%s | ${t('siteName')}` },
     description: t('defaultDescription'),
-    applicationName: 'NIVORA',
-    openGraph: { siteName: 'NIVORA', type: 'website', locale: locale === 'fr' ? 'fr_FR' : 'es_ES' },
+    applicationName: 'NOVAVOX',
+    openGraph: { siteName: 'NOVAVOX', type: 'website', locale: locale === 'fr' ? 'fr_FR' : 'es_ES' },
     alternates: { languages: Object.fromEntries(routing.locales.map((l) => [l, `/${l}`])) },
     icons: { icon: '/favicon.svg' },
   };

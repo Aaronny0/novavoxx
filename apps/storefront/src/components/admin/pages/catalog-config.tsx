@@ -1,6 +1,6 @@
 'use client';
 import { useState } from 'react';
-import type { Paginated } from '@nivora/shared';
+import type { Paginated } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { cx } from '@/lib/format';
 import { FormDialog, Loading, PageHeader, Pill, STATUS_OPTIONS, Table, arrToRecord, cleanI18n, i18nFields, recordToArr, useAdminMutation, useAdminQuery, type FieldDef } from '../kit';

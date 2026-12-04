@@ -1,4 +1,4 @@
-import type { Locale, PriceView } from '@nivora/shared';
+import type { Locale, PriceView } from '@novavox/shared';
 import { money, cx } from '@/lib/format';
 
 /** Prix calculé côté serveur : prix courant, ancien prix et remise réelle uniquement si une promotion s'applique. */

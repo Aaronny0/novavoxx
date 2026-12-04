@@ -1,6 +1,6 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import type { CartData } from '@/hooks/use-cart';
 import { money } from '@/lib/format';
 

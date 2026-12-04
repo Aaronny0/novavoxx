@@ -1,5 +1,5 @@
 import Image from 'next/image';
-import type { CategoryNode, Locale, ProductCardView } from '@nivora/shared';
+import type { CategoryNode, Locale, ProductCardView } from '@novavox/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { apiGet } from '@/services/api-server';
@@ -27,7 +27,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const [data, t, tc] = await Promise.all([apiGet<HomeData>('/content/home', { locale, revalidate: 60, tags: ['home'] }), getTranslations('home'), getTranslations('common')]);
   return (
     <>
-      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'NIVORA', url: `${SITE_URL}/${locale}`, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/${locale}/${locale === 'fr' ? 'recherche' : 'buscar'}?q={q}`, 'query-input': 'required name=q' } }} />
+      <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'NOVAVOX', url: `${SITE_URL}/${locale}`, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/${locale}/${locale === 'fr' ? 'recherche' : 'buscar'}?q={q}`, 'query-input': 'required name=q' } }} />
       <Hero
         campaigns={data.campaigns.map((c) => ({ ...c, primaryHref: localizeContentUrl(c.primaryUrl, locale), secondaryHref: localizeContentUrl(c.secondaryUrl, locale) }))}
       />

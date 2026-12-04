@@ -1,7 +1,7 @@
 'use client';
 import { useEffect, useId, useState } from 'react';
 import { useTranslations } from 'next-intl';
-import { minorUnits, type FacetView } from '@nivora/shared';
+import { minorUnits, type FacetView } from '@novavox/shared';
 import { useUrlParams } from '@/hooks/use-url-params';
 import { Dialog } from '@/components/ui/dialog';
 import { ChevronDown, CloseIcon, FilterIcon } from '@/components/ui/icons';

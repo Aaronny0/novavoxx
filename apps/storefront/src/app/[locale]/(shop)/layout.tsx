@@ -1,4 +1,4 @@
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { AnnouncementBar } from '@/components/layout/announcement-bar';
 import { Header } from '@/components/layout/header';

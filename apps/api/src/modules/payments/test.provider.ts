@@ -7,7 +7,7 @@ const TOLERANCE_SECONDS = 300;
 
 /**
  * Prestataire de TEST (développement / préproduction uniquement — refusé en production par la config).
- * Il redirige vers une page NIVORA clairement étiquetée « mode test » où l'on choisit le résultat ;
+ * Il redirige vers une page NOVAVOX clairement étiquetée « mode test » où l'on choisit le résultat ;
  * le résultat est ensuite transmis par un webhook signé HMAC, exactement comme un vrai prestataire.
  */
 export class TestPaymentProvider implements PaymentProvider {
@@ -30,7 +30,7 @@ export class TestPaymentProvider implements PaymentProvider {
   }
 
   parseWebhook(rawBody: Buffer, headers: Record<string, string | string[] | undefined>): ProviderEvent {
-    const header = String(headers['x-nivora-signature'] ?? '');
+    const header = String(headers['x-novavox-signature'] ?? '');
     const parts = Object.fromEntries(header.split(',').map((kv) => kv.split('=') as [string, string]));
     const t = Number(parts['t']);
     const v1 = parts['v1'] ?? '';

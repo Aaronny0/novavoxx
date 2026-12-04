@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, Header, HttpCode, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import type { z } from 'zod';
-import { slugify } from '@nivora/shared';
+import { slugify } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { CurrentUser, RequirePermissions, type AuthUser } from '../../common/request-context';
 import { ApiZodBody, ZBody, ZQuery } from '../../common/zod';
@@ -27,7 +27,7 @@ export class AdminCatalogController {
   @RequirePermissions('catalog.read')
   @Get('products/export.csv')
   @Header('Content-Type', 'text/csv; charset=utf-8')
-  @Header('Content-Disposition', 'attachment; filename="nivora-produits.csv"')
+  @Header('Content-Disposition', 'attachment; filename="novavox-produits.csv"')
   export() {
     return this.products.exportCsv();
   }

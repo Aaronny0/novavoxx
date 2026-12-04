@@ -1,4 +1,4 @@
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { getTranslations } from 'next-intl/server';
 import type { TrustView } from '@/services/queries';
 import { money } from '@/lib/format';

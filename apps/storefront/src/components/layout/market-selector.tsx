@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useParams } from 'next/navigation';
 import { useQueryClient } from '@tanstack/react-query';
-import type { MarketView, Locale } from '@nivora/shared';
+import type { MarketView, Locale } from '@novavox/shared';
 import { usePathname, useRouter } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { Dialog } from '@/components/ui/dialog';

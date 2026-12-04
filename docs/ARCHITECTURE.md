@@ -40,7 +40,7 @@ Conventions :
 - `services/api-client.ts` : appels depuis le navigateur. En cas de 401, la session est rafraîchie une seule fois, puis la requête est rejouée.
 - `components/admin/kit.tsx` : briques génériques du back-office (tableaux, formulaires, requêtes et mutations).
 - `src/proxy.ts` : détection de la langue (exclut `api`, `admin`, `_next`, `demo` et les fichiers).
-- SEO : `sitemap.ts` (URL par langue avec alternates hreflang), `robots.ts` (indexation autorisée seulement si `NIVORA_ENV=production`), JSON-LD sur les fiches produit.
+- SEO : `sitemap.ts` (URL par langue avec alternates hreflang), `robots.ts` (indexation autorisée seulement si `NOVAVOX_ENV=production`), JSON-LD sur les fiches produit.
 
 ## Données
 

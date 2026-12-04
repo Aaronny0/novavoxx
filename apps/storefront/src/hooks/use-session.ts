@@ -1,6 +1,6 @@
 'use client';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import type { SessionUser } from '@nivora/shared';
+import type { SessionUser } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { ApiError } from '@/services/api-error';
 

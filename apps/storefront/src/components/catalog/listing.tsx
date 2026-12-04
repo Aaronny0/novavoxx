@@ -1,4 +1,4 @@
-import type { Locale, ProductListView } from '@nivora/shared';
+import type { Locale, ProductListView } from '@novavox/shared';
 import { getTranslations } from 'next-intl/server';
 import { apiGet } from '@/services/api-server';
 import { ProductGrid } from '@/components/product/product-grid';

@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { BreadcrumbItem, CategoryNode, Locale } from '@nivora/shared';
+import type { BreadcrumbItem, CategoryNode, Locale } from '@novavox/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Link, redirect } from '@/i18n/navigation';
 import { apiGetOrNull } from '@/services/api-server';
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const c = await load(slug, locale);
   if (!c) return {};
-  return { title: c.seoTitle?.replace(/ \| NIVORA$/, '') ?? c.node.name, description: c.seoDescription ?? c.node.description, alternates: alternates('/category/[slug]', c.slugs, locale) };
+  return { title: c.seoTitle?.replace(/ \| NOVAVOX$/, '') ?? c.node.name, description: c.seoDescription ?? c.node.description, alternates: alternates('/category/[slug]', c.slugs, locale) };
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {

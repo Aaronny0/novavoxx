@@ -2,7 +2,7 @@
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import type { Locale, OrderStatus } from '@nivora/shared';
+import type { Locale, OrderStatus } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useErrorMessage } from '@/hooks/use-error-message';

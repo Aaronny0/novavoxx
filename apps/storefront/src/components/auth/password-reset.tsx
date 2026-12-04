@@ -5,7 +5,7 @@ import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
-import { forgotPasswordSchema, passwordSchema } from '@nivora/shared';
+import { forgotPasswordSchema, passwordSchema } from '@novavox/shared';
 import { z } from 'zod';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';

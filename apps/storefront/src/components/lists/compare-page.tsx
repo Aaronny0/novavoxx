@@ -3,7 +3,7 @@ import { useState } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
-import type { Locale, ProductCardView } from '@nivora/shared';
+import type { Locale, ProductCardView } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useLocalLists } from '@/stores/local-lists';

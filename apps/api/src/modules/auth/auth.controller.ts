@@ -5,7 +5,7 @@ import type { Response } from 'express';
 import { z } from 'zod';
 import {
   changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema,
-} from '@nivora/shared';
+} from '@novavox/shared';
 import { ApiZodBody, ZBody } from '../../common/zod';
 import { CurrentUser, Public, type AppRequest, type AuthUser } from '../../common/request-context';
 import { AuthService } from './auth.service';

@@ -1,4 +1,4 @@
-import type { ProductCardView } from '@nivora/shared';
+import type { ProductCardView } from '@novavox/shared';
 import { ProductCard } from './product-card';
 
 export function ProductGrid({ products, priorityCount = 0, cols = 'default' }: { products: ProductCardView[]; priorityCount?: number; cols?: 'default' | 'wide' }) {

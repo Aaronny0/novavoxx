@@ -1,7 +1,7 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
-import type { LoginInput, RegisterInput, SessionUser, Locale } from '@nivora/shared';
+import type { LoginInput, RegisterInput, SessionUser, Locale } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { AppError, Unauthorized } from '../../common/errors';
 import { randomToken, sha256 } from '../../common/crypto';
@@ -45,7 +45,7 @@ export class AuthService {
 
   async login(input: LoginInput, client: ClientInfo) {
     const user = await this.prisma.user.findUnique({ where: { email: input.email } });
-    dummyHash ??= await argon2.hash('nivora-dummy-password', ARGON);
+    dummyHash ??= await argon2.hash('novavox-dummy-password', ARGON);
     const ok = await argon2.verify(user?.passwordHash ?? dummyHash, input.password).catch(() => false);
     if (!user || !ok || !user.passwordHash) throw new AppError('auth.invalid_credentials', 'Email ou mot de passe incorrect', HttpStatus.UNAUTHORIZED);
     if (user.status !== 'ACTIVE') throw new AppError('auth.account_disabled', 'Compte désactivé', HttpStatus.FORBIDDEN);

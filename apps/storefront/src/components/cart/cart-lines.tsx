@@ -1,7 +1,7 @@
 'use client';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
-import type { CartLineView, Locale } from '@nivora/shared';
+import type { CartLineView, Locale } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { useCartMutations } from '@/hooks/use-cart';
 import { money } from '@/lib/format';

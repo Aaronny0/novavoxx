@@ -2,7 +2,7 @@ import { Controller, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } f
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { reviewSchema } from '@nivora/shared';
+import { reviewSchema } from '@novavox/shared';
 import { CurrentUser, Public, type AuthUser } from '../../common/request-context';
 import { ApiZodBody, ZBody, ZQuery } from '../../common/zod';
 import { ReviewsService } from './reviews.service';

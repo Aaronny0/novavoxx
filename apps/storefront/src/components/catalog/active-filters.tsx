@@ -1,6 +1,6 @@
 'use client';
 import { useLocale, useTranslations } from 'next-intl';
-import { formatMoney, type FacetView } from '@nivora/shared';
+import { formatMoney, type FacetView } from '@novavox/shared';
 import { useUrlParams } from '@/hooks/use-url-params';
 
 /** Filtres actifs sous forme de puces supprimables (libellés traduits issus des facettes serveur). */

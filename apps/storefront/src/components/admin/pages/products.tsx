@@ -1,7 +1,7 @@
 'use client';
 import { useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import type { Paginated } from '@nivora/shared';
+import type { Paginated } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { useUi } from '@/stores/ui';
 import { cx } from '@/lib/format';
@@ -43,7 +43,7 @@ export function AdminProducts() {
         title="Produits"
         intro="Un produit n’est visible en boutique qu’une fois publié, après contrôle des traductions, prix, images et attributs obligatoires."
         actions={<>
-          <button type="button" className="btn-secondary btn-sm" onClick={() => downloadCsv('/admin/products/export.csv', 'nivora-produits.csv').catch((e) => notify('error', errorText(e)))}>Exporter (CSV)</button>
+          <button type="button" className="btn-secondary btn-sm" onClick={() => downloadCsv('/admin/products/export.csv', 'novavox-produits.csv').catch((e) => notify('error', errorText(e)))}>Exporter (CSV)</button>
           <ALink href="/admin/imports" className="btn-secondary btn-sm no-underline">Importer</ALink>
           <button type="button" className="btn-primary btn-sm" onClick={() => router.push('/admin/products/new')}>Nouveau produit</button>
         </>}

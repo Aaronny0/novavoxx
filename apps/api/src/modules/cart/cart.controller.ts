@@ -2,7 +2,7 @@ import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, P
 import { ApiTags } from '@nestjs/swagger';
 import type { Response } from 'express';
 import type { z } from 'zod';
-import { cartItemSchema, cartPromoSchema, cartQuantitySchema, type Locale } from '@nivora/shared';
+import { cartItemSchema, cartPromoSchema, cartQuantitySchema, type Locale } from '@novavox/shared';
 import { Lang, MarketCode, Public, type AppRequest } from '../../common/request-context';
 import { ApiZodBody, ZBody } from '../../common/zod';
 import { PricingService } from '../pricing/pricing.service';

@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { slugify } from '@nivora/shared';
+import { slugify } from '@novavox/shared';
 import { PrismaService, Prisma, type Tx } from '../../database';
 import { AppError, NotFound } from '../../common/errors';
 import { paginate } from '../../common/pagination';

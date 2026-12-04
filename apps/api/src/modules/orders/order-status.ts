@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@nivora/shared';
+import type { OrderStatus } from '@novavox/shared';
 
 /** Machine à états des commandes : seules ces transitions sont autorisées. */
 export const TRANSITIONS: Record<OrderStatus, OrderStatus[]> = {

@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { pickI18n, type Availability, type FacetView, type Locale, type ProductCardView, type ProductDetailView, type ProductListView, type VariantView } from '@nivora/shared';
+import { pickI18n, type Availability, type FacetView, type Locale, type ProductCardView, type ProductDetailView, type ProductListView, type VariantView } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { NotFound } from '../../common/errors';
 import { paginate } from '../../common/pagination';

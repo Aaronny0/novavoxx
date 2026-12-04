@@ -1,7 +1,7 @@
 import { Controller, Get, Headers, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import { paginationSchema } from '@nivora/shared';
+import { paginationSchema } from '@novavox/shared';
 import { CurrentUser, Public, type AuthUser } from '../../common/request-context';
 import { ZQuery, ZBody, ApiZodBody } from '../../common/zod';
 import { OrdersService } from './orders.service';

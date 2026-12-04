@@ -23,7 +23,7 @@ export async function createApp() {
   if (env().NODE_ENV !== 'production') {
     const doc = SwaggerModule.createDocument(
       app,
-      new DocumentBuilder().setTitle('NIVORA API').setDescription('API REST v1 — boutique NIVORA').setVersion('1.0').addCookieAuth('nv_at').build(),
+      new DocumentBuilder().setTitle('NOVAVOX API').setDescription('API REST v1 — boutique NOVAVOX').setVersion('1.0').addCookieAuth('nv_at').build(),
     );
     SwaggerModule.setup('api/docs', app, doc, { jsonDocumentUrl: 'api/docs/openapi.json' });
   }
@@ -33,7 +33,7 @@ export async function createApp() {
 async function bootstrap() {
   const app = await createApp();
   await app.listen(env().API_PORT);
-  new Logger('Bootstrap').log(`API NIVORA sur http://localhost:${env().API_PORT}/api/v1 — docs : /api/docs`);
+  new Logger('Bootstrap').log(`API NOVAVOX sur http://localhost:${env().API_PORT}/api/v1 — docs : /api/docs`);
 }
 
 if (require.main === module) void bootstrap();

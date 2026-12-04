@@ -1,7 +1,7 @@
 import { Controller, Get, Param, ParseUUIDPipe, Query } from '@nestjs/common';
 import { ApiQuery, ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { Lang, MarketCode, Public } from '../../common/request-context';
 import { ZQuery, ZodPipe } from '../../common/zod';
 import { NotFound } from '../../common/errors';

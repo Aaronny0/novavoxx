@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { normalizeSearchText } from '@nivora/shared';
+import { normalizeSearchText } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { CategoryTreeService } from '../categories/category-tree.service';
 import type { PricingContext } from '../pricing/pricing.service';

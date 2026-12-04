@@ -2,7 +2,7 @@
 import { useState, type ReactNode } from 'react';
 import NextLink from 'next/link';
 import { useMutation, useQuery, useQueryClient, type QueryKey } from '@tanstack/react-query';
-import { formatMoney, minorUnits, type Paginated } from '@nivora/shared';
+import { formatMoney, minorUnits, type Paginated } from '@novavox/shared';
 import { api } from '@/services/api-client';
 import { ApiError } from '@/services/api-error';
 import { useUi } from '@/stores/ui';

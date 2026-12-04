@@ -2,7 +2,7 @@ import { Controller, Get, Headers, Post, Query, Req } from '@nestjs/common';
 import { ApiHeader, ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { z } from 'zod';
-import { checkoutSchema, type CheckoutInput, type Locale } from '@nivora/shared';
+import { checkoutSchema, type CheckoutInput, type Locale } from '@novavox/shared';
 import { Lang, MarketCode, Public, type AppRequest } from '../../common/request-context';
 import { ApiZodBody, ZBody } from '../../common/zod';
 import { AppError } from '../../common/errors';

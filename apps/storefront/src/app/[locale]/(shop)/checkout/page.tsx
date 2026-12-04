@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { getMarkets } from '@/services/queries';
 import { currentMarket } from '@/services/api-server';

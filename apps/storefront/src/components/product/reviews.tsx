@@ -4,7 +4,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { reviewSchema, type Locale, type Paginated } from '@nivora/shared';
+import { reviewSchema, type Locale, type Paginated } from '@novavox/shared';
 import type { z } from 'zod';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
@@ -81,7 +81,7 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
                 {r.isVerified ? <span className="ml-2 font-medium text-success">✓ {t('verified')}</span> : null}
               </p>
               <p className="mt-2 whitespace-pre-line text-sm leading-6 text-ink">{r.comment}</p>
-              {r.adminReply ? <p className="mt-3 rounded-md bg-snow p-3 text-sm text-ink"><strong className="text-navy">NIVORA — </strong>{r.adminReply}</p> : null}
+              {r.adminReply ? <p className="mt-3 rounded-md bg-snow p-3 text-sm text-ink"><strong className="text-navy">NOVAVOX — </strong>{r.adminReply}</p> : null}
               <ReportButton id={r.id} />
             </li>
           ))}

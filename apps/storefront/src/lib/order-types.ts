@@ -1,4 +1,4 @@
-import type { OrderStatus } from '@nivora/shared';
+import type { OrderStatus } from '@novavox/shared';
 
 export interface OrderAddress { firstName: string; lastName: string; company?: string; countryCode: string; region?: string; city: string; postalCode?: string; street: string; streetNo?: string; line2?: string; phone: string }
 

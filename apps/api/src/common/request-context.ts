@@ -1,5 +1,5 @@
 import { createParamDecorator, ExecutionContext, SetMetadata } from '@nestjs/common';
-import { DEFAULT_LOCALE, isLocale, type Locale, type PermissionKey } from '@nivora/shared';
+import { DEFAULT_LOCALE, isLocale, type Locale, type PermissionKey } from '@novavox/shared';
 import type { Request } from 'express';
 
 export interface AuthUser {

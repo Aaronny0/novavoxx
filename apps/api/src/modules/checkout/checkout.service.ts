@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import { randomInt } from 'node:crypto';
-import type { CheckoutInput, Locale } from '@nivora/shared';
+import type { CheckoutInput, Locale } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { AppError } from '../../common/errors';
 import { randomToken, sha256 } from '../../common/crypto';

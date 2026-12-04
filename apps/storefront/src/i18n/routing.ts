@@ -1,5 +1,5 @@
 import { defineRouting } from 'next-intl/routing';
-import { LOCALES, DEFAULT_LOCALE } from '@nivora/shared';
+import { LOCALES, DEFAULT_LOCALE } from '@novavox/shared';
 
 /**
  * URLs localisées (SEO). Les clés sont les chemins internes (dossiers de `app/[locale]`),

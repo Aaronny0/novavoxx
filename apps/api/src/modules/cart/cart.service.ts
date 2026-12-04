@@ -1,6 +1,6 @@
 import { Injectable } from '@nestjs/common';
 import type { Response } from 'express';
-import { convertAmount, type CartView, type Locale } from '@nivora/shared';
+import { convertAmount, type CartView, type Locale } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { AppError, NotFound } from '../../common/errors';
 import { randomToken, sha256 } from '../../common/crypto';

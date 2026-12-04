@@ -1,4 +1,4 @@
-import { formatMoney, type Money } from '@nivora/shared';
+import { formatMoney, type Money } from '@novavox/shared';
 
 export const money = (m: Money | null | undefined, locale: string) => (m ? formatMoney(m, locale) : '');
 

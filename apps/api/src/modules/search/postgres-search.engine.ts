@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { normalizeSearchText } from '@nivora/shared';
+import { normalizeSearchText } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import type { SearchEngine, SearchHit } from './search.engine';
 

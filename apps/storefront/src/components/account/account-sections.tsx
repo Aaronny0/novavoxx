@@ -6,7 +6,7 @@ import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { addressSchema, changePasswordSchema, profileSchema, type Locale, type Paginated, type ProductCardView } from '@nivora/shared';
+import { addressSchema, changePasswordSchema, profileSchema, type Locale, type Paginated, type ProductCardView } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useErrorMessage } from '@/hooks/use-error-message';

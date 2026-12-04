@@ -152,7 +152,7 @@ describe('Panier, checkout, paiement', () => {
     expect(replay.body.payment.redirectUrl).toBe(placed.body.payment.redirectUrl);
 
     // Webhook falsifié refusé.
-    const forged = await a.post(api('/payments/webhooks/test')).set('x-nivora-signature', `t=${Math.floor(Date.now() / 1000)},v1=deadbeef`).send({ id: 'evt_forged', type: 'x', data: { reference: ref, status: 'SUCCEEDED', amount: 1, currency: 'EUR' } });
+    const forged = await a.post(api('/payments/webhooks/test')).set('x-novavox-signature', `t=${Math.floor(Date.now() / 1000)},v1=deadbeef`).send({ id: 'evt_forged', type: 'x', data: { reference: ref, status: 'SUCCEEDED', amount: 1, currency: 'EUR' } });
     expect(forged.status).toBe(400);
     const pending = await a.get(api(`/orders/${placed.body.orderNumber}`));
     expect(pending.body.status).toBe('PENDING_PAYMENT');

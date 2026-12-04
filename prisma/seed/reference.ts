@@ -22,16 +22,16 @@ export async function seedReference() {
   await prisma.setting.upsert({ where: { key: 'catalog.currency' }, create: { key: 'catalog.currency', value: 'EUR' }, update: {} });
   await prisma.setting.upsert({ where: { key: 'compare.max' }, create: { key: 'compare.max', value: 4 }, update: {} });
 
-  const email = (process.env.SEED_OWNER_EMAIL ?? 'owner@nivora.local').toLowerCase();
+  const email = (process.env.SEED_OWNER_EMAIL ?? 'owner@novavox.local').toLowerCase();
   const existing = await prisma.user.findUnique({ where: { email } });
   if (!existing) {
     const password = process.env.SEED_OWNER_PASSWORD ?? `Nv-${randomBytes(9).toString('base64url')}7`;
     const owner = await prisma.role.findUniqueOrThrow({ where: { key: 'owner' } });
     await prisma.user.create({
-      data: { email, firstName: 'Propriétaire', lastName: 'NIVORA', isStaff: true, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }), roles: { create: { roleId: owner.id } } },
+      data: { email, firstName: 'Propriétaire', lastName: 'NOVAVOX', isStaff: true, emailVerifiedAt: new Date(), passwordHash: await argon2.hash(password, { type: argon2.argon2id }), roles: { create: { roleId: owner.id } } },
     });
     if (!process.env.SEED_OWNER_PASSWORD) {
-      writeFileSync('.seed-credentials.local', `Compte propriétaire NIVORA (généré par le seed — changez le mot de passe)\nemail: ${email}\npassword: ${password}\n`);
+      writeFileSync('.seed-credentials.local', `Compte propriétaire NOVAVOX (généré par le seed — changez le mot de passe)\nemail: ${email}\npassword: ${password}\n`);
       console.log(`Compte propriétaire créé : ${email} — mot de passe écrit dans .seed-credentials.local`);
     }
   }

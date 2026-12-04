@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { Locale, ProductCardView, ProductDetailView } from '@nivora/shared';
+import type { Locale, ProductCardView, ProductDetailView } from '@novavox/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { redirect } from '@/i18n/navigation';
 import { apiGet, apiGetOrNull } from '@/services/api-server';
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!p) return {};
   const img = p.images[0];
   return {
-    title: p.seoTitle?.replace(/ \| NIVORA$/, '') ?? p.name,
+    title: p.seoTitle?.replace(/ \| NOVAVOX$/, '') ?? p.name,
     description: p.seoDescription ?? p.shortDescription,
     alternates: alternates('/product/[slug]', p.slugs, locale),
     openGraph: { title: p.name, description: p.shortDescription, images: img ? [{ url: img.url, alt: img.alt }] : undefined },

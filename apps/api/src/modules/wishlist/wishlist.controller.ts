@@ -1,7 +1,7 @@
 import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Patch, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { z } from 'zod';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { CurrentUser, Lang, MarketCode, type AuthUser } from '../../common/request-context';
 import { ApiZodBody, ZBody } from '../../common/zod';
 import { PricingService } from '../pricing/pricing.service';

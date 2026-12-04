@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { setRequestLocale } from 'next-intl/server';
 import { getCollections } from '@/services/queries';
 import { Listing } from '@/components/catalog/listing';

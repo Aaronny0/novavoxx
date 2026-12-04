@@ -1,5 +1,5 @@
 import type { Metadata } from 'next';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { Listing } from '@/components/catalog/listing';
 import { PageHeading } from '@/components/catalog/page-heading';

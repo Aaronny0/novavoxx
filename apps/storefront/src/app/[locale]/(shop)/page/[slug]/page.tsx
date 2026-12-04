@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
-import type { Locale } from '@nivora/shared';
+import type { Locale } from '@novavox/shared';
 import { redirect } from '@/i18n/navigation';
 import { apiGetOrNull } from '@/services/api-server';
 import { Markdown } from '@/components/ui/markdown';

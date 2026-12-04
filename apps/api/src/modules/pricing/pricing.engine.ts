@@ -11,7 +11,7 @@
  *  3. Livraison offerte : met les frais de livraison à 0 si ses conditions sont remplies.
  *  4. Les taxes sont calculées après remises, sur le montant réellement payé.
  */
-import { applyBps } from '@nivora/shared';
+import { applyBps } from '@novavox/shared';
 
 export type PromoType = 'PERCENTAGE' | 'FIXED_AMOUNT' | 'FREE_SHIPPING';
 export type PromoScope = 'ORDER' | 'PRODUCT' | 'CATEGORY';

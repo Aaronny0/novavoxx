@@ -6,7 +6,7 @@ const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/
 const config: NextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
-  transpilePackages: ['@nivora/shared'],
+  transpilePackages: ['@novavox/shared'],
   images: {
     // Visuels de démonstration en SVG local ; médias distants à déclarer ici (voir QUESTIONS.md).
     dangerouslyAllowSVG: true,

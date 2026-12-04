@@ -1,7 +1,7 @@
 import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
-import { contactSchema, type Locale } from '@nivora/shared';
+import { contactSchema, type Locale } from '@novavox/shared';
 import type { z } from 'zod';
 import { Lang, MarketCode, Public } from '../../common/request-context';
 import { ApiZodBody, ZBody } from '../../common/zod';

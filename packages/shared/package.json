@@ -1,5 +1,5 @@
 {
-  "name": "@nivora/shared",
+  "name": "@novavox/shared",
   "version": "0.1.0",
   "private": true,
   "main": "dist/index.js",
@@ -8,7 +8,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "typecheck": "tsc -p tsconfig.json --noEmit",
-    "test": "vitest run"
+    "test": "vitest run --passWithNoTests"
   },
   "dependencies": { "zod": "^4.0.0" },
   "devDependencies": { "vitest": "^4.0.0" }

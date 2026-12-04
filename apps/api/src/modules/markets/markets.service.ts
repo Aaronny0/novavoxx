@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import type { MarketView } from '@nivora/shared';
+import type { MarketView } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { AppError } from '../../common/errors';
 

@@ -2,7 +2,7 @@ import { Controller, Get, Param, ParseUUIDPipe, Post, Put, Query } from '@nestjs
 import { ApiTags } from '@nestjs/swagger';
 import * as argon2 from 'argon2';
 import type { z } from 'zod';
-import { PERMISSIONS } from '@nivora/shared';
+import { PERMISSIONS } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { CurrentUser, RequirePermissions, type AuthUser } from '../../common/request-context';
 import { ApiZodBody, ZBody, ZQuery } from '../../common/zod';

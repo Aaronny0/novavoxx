@@ -1,4 +1,4 @@
-import type { ProductCardView } from '@nivora/shared';
+import type { ProductCardView } from '@novavox/shared';
 import { ProductCard } from './product-card';
 
 /** Rangée défilante (mobile) / grille (desktop) de cartes produits. */
