@@ -7,75 +7,63 @@ import { Logo } from './logo';
 export async function Footer({ locale }: { locale: Locale }) {
   const [t, trust, markets] = await Promise.all([getTranslations('footer'), getTrust(locale).catch(() => null), getMarkets(locale).catch(() => [])]);
   const page = (slug: string) => ({ pathname: '/page/[slug]' as const, params: { slug } });
-  const col = 'space-y-2.5 text-sm text-white/75';
-  const a = 'hover:text-white';
+  const row = 'flex flex-wrap gap-x-6 gap-y-2 text-[13px] text-stone';
+  const a = 'transition-colors hover:text-black';
+  const legal = `${a} underline underline-offset-4`;
+  const chip = 'rounded-[10px] bg-ash px-3 py-1.5 text-[13px] text-white';
+  const payments = trust?.paymentMethods ?? [];
+
   return (
-    <footer className="mt-24 bg-navy text-white">
-      <div className="container-page grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_repeat(4,1fr)]">
-        <div>
-          <Logo inverted />
-          <p className="mt-4 max-w-xs text-sm leading-6 text-white/70">{t('discover')} — mode, technologie, maison.</p>
-          <p className="mt-6 text-xs font-semibold uppercase tracking-[0.16em] text-gold">{t('payments')}</p>
-          <ul className="mt-2 flex flex-wrap gap-2">
-            {trust?.paymentMethods.map((m) => (
-              <li key={`${m.provider}-${m.method}`} className="rounded-sm bg-white/10 px-2 py-1 text-xs text-white/85">
-                {m.label[locale] ?? m.method}
-              </li>
-            ))}
-          </ul>
+    <footer className="mt-24 bg-carbon px-4 py-16 md:px-8">
+      <div className="mx-auto flex w-full max-w-[1171px] flex-col items-stretch justify-between gap-12 rounded-panel border border-snow bg-white p-8 text-black shadow-[0_20px_50px_rgba(0,0,0,0.05)] md:p-12 lg:flex-row">
+        <div className="flex flex-col items-start justify-between gap-8 lg:w-[45%]">
+          <Logo />
+          <p className="max-w-sm text-[14px] leading-relaxed text-stone sm:text-[15px]">{t('tagline')}</p>
+          <nav aria-label={t('legal')} className={`${row} mt-2`}>
+            <Link className={legal} href={page('legal')}>{t('legalNotice')}</Link>
+            <Link className={legal} href={page('terms')}>{t('terms')}</Link>
+            <Link className={legal} href={page('privacy')}>{t('privacy')}</Link>
+          </nav>
         </div>
-        <div>
-          <h2 className="mb-4 text-sm font-semibold text-white">{t('discover')}</h2>
-          <ul className={col}>
-            <li><Link className={a} href={page('about')}>{t('about')}</Link></li>
-            <li><Link className={a} href="/new">{t('discover')}</Link></li>
-          </ul>
-          <h2 className="mb-4 mt-8 text-sm font-semibold text-white">{t('social')}</h2>
-          <p className="text-sm text-white/60">{t('socialPending')}</p>
-        </div>
-        <div>
-          <h2 className="mb-4 text-sm font-semibold text-white">{t('service')}</h2>
-          <ul className={col}>
-            <li><Link className={a} href="/contact">{t('contact')}</Link></li>
-            <li><Link className={a} href={page('faq')}>{t('faq')}</Link></li>
-            <li><Link className={a} href="/account/orders">{t('trackOrder')}</Link></li>
-            {trust?.support?.email ? <li><a className={a} href={`mailto:${trust.support.email}`}>{trust.support.email}</a></li> : null}
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-4 text-sm font-semibold text-white">{t('shippingReturns')}</h2>
-          <ul className={col}>
-            <li><Link className={a} href={page('shipping')}>{t('shipping')}</Link></li>
-            {trust?.returns ? <li><Link className={a} href={page('shipping')}>{t('returns', { days: trust.returns.days })}</Link></li> : null}
-          </ul>
-          <h2 className="mb-4 mt-8 text-sm font-semibold text-white">{t('myAccount')}</h2>
-          <ul className={col}>
-            <li><Link className={a} href="/account">{t('myAccount')}</Link></li>
-            <li><Link className={a} href="/account/orders">{t('orders')}</Link></li>
-          </ul>
-        </div>
-        <div>
-          <h2 className="mb-4 text-sm font-semibold text-white">{t('legal')}</h2>
-          <ul className={col}>
-            <li><Link className={a} href={page('legal')}>{t('legalNotice')}</Link></li>
-            <li><Link className={a} href={page('terms')}>{t('terms')}</Link></li>
-            <li><Link className={a} href={page('privacy')}>{t('privacy')}</Link></li>
-          </ul>
-          <h2 className="mb-4 mt-8 text-sm font-semibold text-white">{t('languagesMarkets')}</h2>
-          <ul className="flex flex-wrap gap-2 text-xs text-white/75">
-            <li><Link href="/" locale="fr" className="rounded-sm bg-white/10 px-2 py-1 hover:bg-white/20" lang="fr">Français</Link></li>
-            <li><Link href="/" locale="es" className="rounded-sm bg-white/10 px-2 py-1 hover:bg-white/20" lang="es">Español</Link></li>
-            {markets.map((m) => (
-              <li key={m.code} className="rounded-sm px-2 py-1 ring-1 ring-white/15">{m.name}</li>
-            ))}
-          </ul>
+
+        <div className="flex flex-col items-stretch justify-between gap-10 lg:w-[50%] lg:items-end">
+          <div className="flex w-full flex-col gap-2.5 lg:items-end">
+            <span className="text-[13px] text-stone lg:text-right">{t('languagesMarkets')}</span>
+            <ul className="flex flex-wrap gap-2 lg:justify-end">
+              <li><Link href="/" locale="fr" lang="fr" className={`${chip} inline-block transition-colors hover:bg-black`}>Français</Link></li>
+              <li><Link href="/" locale="es" lang="es" className={`${chip} inline-block transition-colors hover:bg-black`}>Español</Link></li>
+              {markets.map((m) => <li key={m.code} className="rounded-[10px] px-3 py-1.5 text-[13px] text-stone ring-1 ring-line">{m.name}</li>)}
+            </ul>
+            {payments.length ? (
+              <>
+                <span className="mt-2 text-[13px] text-stone lg:text-right">{t('payments')}</span>
+                <ul className="flex flex-wrap gap-2 lg:justify-end">
+                  {payments.map((m) => <li key={`${m.provider}-${m.method}`} className={chip}>{m.label[locale] ?? m.method}</li>)}
+                </ul>
+              </>
+            ) : null}
+          </div>
+
+          <div className="flex w-full flex-col gap-3">
+            <nav aria-label={t('service')} className={`${row} lg:justify-end lg:text-right`}>
+              <Link className={a} href="/contact">{t('contact')}</Link>
+              <Link className={a} href={page('faq')}>{t('faq')}</Link>
+              <Link className={a} href="/account/orders">{t('trackOrder')}</Link>
+              <Link className={a} href={page('shipping')}>{trust?.returns ? t('shippingReturnsDays', { days: trust.returns.days }) : t('shippingReturns')}</Link>
+              {trust?.support?.email ? <a className={a} href={`mailto:${trust.support.email}`}>{trust.support.email}</a> : null}
+            </nav>
+            <nav aria-label={t('discover')} className={`${row} lg:justify-end lg:text-right`}>
+              <Link className={a} href={page('about')}>{t('about')}</Link>
+              <Link className={a} href="/new">{t('newArrivals')}</Link>
+              <Link className={a} href="/account">{t('myAccount')}</Link>
+              <Link className={a} href="/account/orders">{t('orders')}</Link>
+            </nav>
+          </div>
+
+          <p className="text-[13px] text-stone lg:text-right">{t('socialPending')}</p>
         </div>
       </div>
-      <div className="border-t border-white/10">
-        <div className="container-page flex flex-col gap-2 py-5 text-xs text-white/55 sm:flex-row sm:items-center sm:justify-between">
-          <p>{t('rights', { year: new Date().getFullYear() })}</p>
-        </div>
-      </div>
+      <p className="mx-auto mt-6 max-w-[1171px] text-center text-xs text-fog">{t('rights', { year: new Date().getFullYear() })}</p>
     </footer>
   );
 }

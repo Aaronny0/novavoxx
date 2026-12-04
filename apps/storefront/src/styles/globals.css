@@ -32,6 +32,14 @@
   --color-transparent: transparent;
   --color-current: currentColor;
   --color-black: #000000;
+  /* Palette « Carbon » : bloc contact et pied de page. */
+  --color-carbon: #121212; /* fond du pied de page */
+  --color-graphite: #212121; /* carte sombre du formulaire de contact */
+  --color-ash: #3e3e3e; /* champ newsletter */
+  --color-stone: #4a4a4a; /* textes secondaires sur fond blanc */
+  --color-fog: #b1b1b1; /* textes secondaires sur fond sombre */
+  --color-ember: #f47639; /* accent : boutons flèche, astérisques */
+  --color-ember-deep: #d9632a; /* survol de l'accent */
 
   --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
@@ -39,6 +47,9 @@
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
+  --radius-xl: 12px;
+  --radius-panel: 40px; /* carte blanche du pied de page */
+  --radius-panel-lg: 50px; /* carte sombre du formulaire de contact */
 
   --shadow-card: 0 1px 2px rgb(16 27 45 / 0.06), 0 8px 24px -12px rgb(16 27 45 / 0.18);
   --shadow-pop: 0 18px 48px -16px rgb(16 27 45 / 0.35);
