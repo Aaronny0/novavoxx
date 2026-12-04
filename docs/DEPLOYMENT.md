@@ -52,6 +52,16 @@ Testez une restauration au moins une fois par trimestre, dans une base jetable. 
 
 Le catalogue de démonstration (`isDemo = true`) ne doit pas être chargé en production. Si une base en contient, ces produits s'affichent avec un badge « Démo ». Le back-office permet de les archiver.
 
+## Vercel (boutique + API + Postgres)
+
+Deux projets Vercel sur le même dépôt :
+
+1. **API** — Root Directory `apps/api`. `apps/api/vercel.json` lance `scripts/vercel-api-build.mjs` : `prisma generate`, `prisma migrate deploy`, seed, puis compilation. `api/index.js` sert l'API NestJS compilée comme fonction.
+   - Base : Postgres managé (par exemple Neon via le Marketplace Vercel), relié au projet pour fournir `DATABASE_URL`.
+   - Variables : `JWT_ACCESS_SECRET` (32 caractères ou plus), `COOKIE_SECURE=true`, `NOVAVOX_ENV=staging`, `PAYMENT_PROVIDERS=test`, `CORS_ORIGINS` et `STOREFRONT_URL` (URL de la boutique), `SEED_DEMO=true` pour charger le catalogue de démonstration, et `SEED_OWNER_PASSWORD` (mot de passe du compte propriétaire, sinon il est généré puis perdu).
+   - `NOVAVOX_ENV=staging` autorise le paiement de test malgré `NODE_ENV=production`. Avec `NOVAVOX_ENV=production`, il reste refusé.
+2. **Boutique** — Root Directory `apps/storefront`. Variable `API_INTERNAL_URL=https://<projet-api>.vercel.app/api/v1`, puis redéploiement : sans elle, la boutique affiche « catalogue bientôt disponible ».
+
 ## Netlify (boutique seule)
 
 `netlify.toml` compile uniquement la boutique (`apps/storefront`). L'API et la base ne tournent pas sur Netlify : tant que la variable Netlify `API_INTERNAL_URL` ne pointe pas vers une API joignable (`https://…/api/v1`), les pages qui lisent le catalogue affichent une erreur serveur. Après avoir défini la variable, relancez un déploiement : la réécriture `/api/v1` est figée au build.

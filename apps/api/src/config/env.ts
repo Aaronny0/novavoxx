@@ -14,6 +14,7 @@ const envSchema = z.object({
   PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(8).default('dev-webhook-secret-change-me'),
   STOREFRONT_URL: z.string().url().default('http://localhost:3000'),
   MAIL_TRANSPORT: z.enum(['log']).default('log'),
+  NOVAVOX_ENV: z.enum(['development', 'staging', 'production']).default('development'),
 });
 
 export type Env = z.infer<typeof envSchema>;
@@ -30,7 +31,8 @@ export function env(): Env {
   }
   if (parsed.data.NODE_ENV === 'production') {
     if (!parsed.data.COOKIE_SECURE) throw new Error('COOKIE_SECURE doit être true en production');
-    if (parsed.data.PAYMENT_PROVIDERS.split(',').includes('test')) {
+    // Préproduction / démo hébergée (NOVAVOX_ENV=staging) : le paiement de test reste autorisé, jamais en production réelle.
+    if (parsed.data.NOVAVOX_ENV !== 'staging' && parsed.data.PAYMENT_PROVIDERS.split(',').includes('test')) {
       throw new Error('Le prestataire de paiement "test" est interdit en production');
     }
   }
