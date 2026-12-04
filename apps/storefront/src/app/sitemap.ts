@@ -2,6 +2,8 @@ import type { MetadataRoute } from 'next';
 import { getPathname } from '@/i18n/navigation';
 import { routing } from '@/i18n/routing';
 import { SITE_URL } from '@/lib/paths';
+import { API_MISSING } from '@/lib/api-availability';
+import { snapshotLookup } from '@/services/snapshot';
 
 const API = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/api/v1';
 
@@ -30,8 +32,13 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const out: MetadataRoute.Sitemap = statics.flatMap((p) => entry(() => p, undefined, p === '/' ? 1 : 0.6));
   let data: SitemapData | null = null;
   try {
-    const res = await fetch(`${API}/sitemap`, { next: { revalidate } });
-    if (res.ok) data = (await res.json()) as SitemapData;
+    if (API_MISSING) {
+      const hit = await snapshotLookup('/sitemap', new URLSearchParams(), 'fr');
+      if (hit.found) data = hit.body as SitemapData;
+    } else {
+      const res = await fetch(`${API}/sitemap`, { next: { revalidate } });
+      if (res.ok) data = (await res.json()) as SitemapData;
+    }
   } catch {
     /* API indisponible : plan réduit aux pages statiques */
   }

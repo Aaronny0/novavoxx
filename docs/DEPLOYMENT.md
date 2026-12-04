@@ -52,6 +52,23 @@ Testez une restauration au moins une fois par trimestre, dans une base jetable. 
 
 Le catalogue de démonstration (`isDemo = true`) ne doit pas être chargé en production. Si une base en contient, ces produits s'affichent avec un badge « Démo ». Le back-office permet de les archiver.
 
+## Vitrine en ligne en lecture seule (sans API)
+
+Quand la boutique est déployée sur Vercel ou Netlify sans `API_INTERNAL_URL`, elle sert une **capture du catalogue** (`apps/storefront/src/data/catalog-snapshot.json`) :
+
+- **Fonctionne :** pages, catégories, fiches produits, avis, recherche, tri par prix, filtre de marque.
+- **Désactivé :** panier, compte, connexion et commandes. Les écritures renvoient le code `read_only`, avec un message clair pour le visiteur.
+
+Mettre la capture à jour après un changement de catalogue :
+
+```powershell
+npm run dev:api                                   # API locale + base
+npm run dev:snapshot -w @novavox/storefront       # boutique en mode capture (port 3000)
+npm run snapshot -w @novavox/storefront           # parcourt toutes les pages et écrit la capture
+```
+
+Pour tester la vitrine en local, API arrêtée : `npm run dev:readonly -w @novavox/storefront`. Commitez et poussez ensuite `catalog-snapshot.json`.
+
 ## Vercel (boutique + API + Postgres)
 
 Deux projets Vercel sur le même dépôt :

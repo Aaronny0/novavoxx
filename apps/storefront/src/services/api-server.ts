@@ -3,8 +3,11 @@ import { cache } from 'react';
 import { cookies } from 'next/headers';
 import { ApiError, toApiError } from './api-error';
 import { API_MISSING } from '@/lib/api-availability';
+import { snapshotKey, snapshotLookup } from './snapshot';
 
 const BASE = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/api/v1';
+const BASE_PATH = new URL(BASE).pathname;
+const apiPath = (url: URL) => url.pathname.slice(BASE_PATH.length) || '/';
 
 export interface ServerFetchOptions {
   locale: string;
@@ -30,6 +33,13 @@ export async function apiGet<T>(path: string, opts: ServerFetchOptions): Promise
   const url = new URL(BASE + path);
   url.searchParams.set('locale', opts.locale);
   if (market) url.searchParams.set('market', market);
+  // Vitrine sans API : lecture dans la capture du catalogue ; pages personnelles indisponibles.
+  if (API_MISSING) {
+    if (opts.withSession) throw new ApiError(401, 'auth.unauthenticated', 'Read-only showcase');
+    const hit = await snapshotLookup(apiPath(url), url.searchParams, opts.locale);
+    if (!hit.found) throw new ApiError(404, 'http.404', 'Not in snapshot');
+    return hit.body as T;
+  }
   const headers: Record<string, string> = { accept: 'application/json', 'x-locale': opts.locale };
   if (opts.withSession) headers.cookie = (await cookies()).toString();
   const res = await fetch(url, {
@@ -37,12 +47,24 @@ export async function apiGet<T>(path: string, opts: ServerFetchOptions): Promise
     ...(opts.withSession || opts.revalidate === false ? { cache: 'no-store' as const } : { next: { revalidate: opts.revalidate ?? 60, tags: opts.tags } }),
   });
   if (!res.ok) throw await toApiError(res);
-  return (await res.json()) as T;
+  const body = (await res.json()) as T;
+  if (process.env.NOVAVOX_SNAPSHOT_RECORD === '1' && !opts.withSession) await recordSnapshot(snapshotKey(apiPath(url), url.searchParams, opts.locale), body);
+  return body;
+}
+
+/** Mode capture (local uniquement) : chaque réponse publique lue est ajoutée à la capture du catalogue. */
+const recorded: Record<string, unknown> = {};
+async function recordSnapshot(key: string, body: unknown) {
+  const fs = await import('node:fs');
+  // Fichier de travail : `npm run snapshot` le fusionne ensuite dans src/data/catalog-snapshot.json.
+  const file = `${process.cwd()}/.snapshot-recording.json`;
+  if (!/^(fr|es):/.test(key)) return;
+  recorded[key] = body;
+  fs.writeFileSync(file, JSON.stringify(recorded));
 }
 
 /** Variante qui renvoie `null` sur 404 (pour `notFound()`). */
 export async function apiGetOrNull<T>(path: string, opts: ServerFetchOptions): Promise<T | null> {
-  if (API_MISSING) return null;
   try {
     return await apiGet<T>(path, opts);
   } catch (e) {

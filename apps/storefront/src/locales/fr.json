@@ -654,7 +654,8 @@
     "order": {
       "invalid_transition": "Cette action n’est pas possible pour le statut actuel.",
       "concurrent": "La commande a été modifiée entre-temps, rechargez."
-    }
+    },
+    "read_only": "Démo en ligne en lecture seule : le panier, les comptes et les commandes sont désactivés."
   },
   "notifications": {
     "order": "Commande {orderNumber} : {status}.",

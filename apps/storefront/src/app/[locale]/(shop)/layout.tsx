@@ -6,8 +6,6 @@ import { Footer } from '@/components/layout/footer';
 import { HideOnAuth } from '@/components/layout/hide-on-auth';
 import { CartDrawer } from '@/components/cart/cart-drawer';
 import { CompareBar } from '@/components/product/compare-bar';
-import { CatalogSoon } from '@/components/home/catalog-soon';
-import { API_MISSING } from '@/lib/api-availability';
 
 export default async function ShopLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const { locale } = (await params) as { locale: Locale };
@@ -21,7 +19,7 @@ export default async function ShopLayout({ children, params }: LayoutProps<'/[lo
       <AnnouncementBar locale={locale} />
       <Header locale={locale} />
       <main id="main" tabIndex={-1} className="focus:outline-none">
-        {API_MISSING ? <CatalogSoon /> : children}
+        {children}
       </main>
       <HideOnAuth>
         <Footer locale={locale} />

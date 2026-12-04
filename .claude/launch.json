@@ -1,7 +1,43 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "storefront", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:web"], "port": 3000 },
-    { "name": "api", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev:api"], "port": 4000 }
+    {
+      "name": "storefront",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:web"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "api",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:api"
+      ],
+      "port": 4000
+    },
+    {
+      "name": "storefront-snapshot",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev:snapshot",
+        "-w",
+        "@novavox/storefront"
+      ],
+      "port": 3000
+    },
+    {
+      "name": "storefront-readonly",
+      "runtimeExecutable": "node",
+      "runtimeArgs": [
+        "apps/storefront/scripts/dev-snapshot.mjs",
+        "readonly"
+      ],
+      "port": 3000
+    }
   ]
 }

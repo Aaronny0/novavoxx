@@ -654,7 +654,8 @@
     },
     "validation": {
       "failed": "Algunos campos no son válidos."
-    }
+    },
+    "read_only": "Demo en línea de solo lectura: el carrito, las cuentas y los pedidos están desactivados."
   },
   "notifications": {
     "order": "Pedido {orderNumber}: {status}.",

@@ -14,3 +14,6 @@ generated/
 
 .claude/settings.local.json
 .netlify/
+
+# Capture du catalogue (fichier de travail)
+.snapshot-recording.json
