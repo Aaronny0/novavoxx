@@ -13,7 +13,7 @@ export function AuthCard({ title, children, intro }: { title: string; intro?: st
   const t = useTranslations('auth');
   const perks = [t('perkOrders'), t('perkWishlist'), t('perkCheckout')];
   return (
-    <div className="container-page py-8 sm:py-12 lg:py-16">
+    <div className="container-page py-3 sm:py-12 lg:py-16">
       <div className="mx-auto grid w-full max-w-[1080px] overflow-hidden rounded-3xl bg-white shadow-[0_24px_60px_rgba(0,0,0,0.08)] ring-1 ring-black/[0.04] sm:rounded-panel lg:grid-cols-[1.05fr_1fr]">
         {/* Panneau de marque */}
         <aside className="relative hidden min-h-[600px] overflow-hidden bg-carbon text-white lg:block">
@@ -38,7 +38,7 @@ export function AuthCard({ title, children, intro }: { title: string; intro?: st
         {/* Formulaire */}
         <section
           className={[
-            'flex flex-col justify-center px-6 py-10 sm:px-12 sm:py-14 xl:px-16',
+            'flex flex-col justify-center px-6 py-6 sm:px-12 sm:py-14 xl:px-16',
             '[&_.label]:mb-2 [&_.label]:text-[13px] [&_.label]:font-semibold [&_.label]:text-black',
             '[&_.field]:h-12 [&_.field]:rounded-full [&_.field]:border-black/10 [&_.field]:bg-snow [&_.field]:pl-5',
             '[&_.field:focus]:border-carbon [&_.field:focus]:bg-white [&_.field[aria-invalid=true]]:border-danger-soft [&_p[id$=-error]]:pl-5',
@@ -46,9 +46,9 @@ export function AuthCard({ title, children, intro }: { title: string; intro?: st
           ].join(' ')}
         >
           <div className="mx-auto w-full max-w-sm">
-            <h1 className="font-display text-[30px] font-bold leading-tight text-black sm:text-[34px]">{title}</h1>
-            {intro ? <p className="mt-2.5 text-[15px] leading-6 text-stone">{intro}</p> : null}
-            <div className="mt-8">{children}</div>
+            <h1 className="font-display text-[28px] font-bold leading-tight text-black sm:text-[34px]">{title}</h1>
+            {intro ? <p className="mt-2.5 hidden text-[15px] leading-6 text-stone sm:block">{intro}</p> : null}
+            <div className="mt-5 sm:mt-8">{children}</div>
           </div>
         </section>
       </div>

@@ -23,7 +23,7 @@ export function LoginForm() {
   const e = form.formState.errors;
   return (
     <AuthCard title={t('loginTitle')} intro={t('loginIntro')}>
-      <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-5">
+      <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-4 sm:space-y-5">
         <Field label={t('email')} id="email" error={e.email}>
           <input id="email" type="email" autoComplete="email" className="field" aria-invalid={!!e.email} {...form.register('email')} />
         </Field>
@@ -36,12 +36,12 @@ export function LoginForm() {
         {m.isError ? <p role="alert" className="rounded-2xl bg-danger-soft/10 px-4 py-2.5 text-sm text-danger">{errorMessage(m.error)}</p> : null}
         <button type="submit" disabled={m.isPending} className="btn-primary w-full">{t('login')}</button>
       </form>
-      <div className="my-7 flex items-center gap-4 text-xs uppercase tracking-[0.2em] text-stone" aria-hidden>
+      <div className="mb-3 mt-3 flex items-center gap-4 text-xs sm:mb-7 sm:mt-7 uppercase tracking-[0.2em] text-stone" aria-hidden>
         <span className="h-px flex-1 bg-black/10" />
         {t('or')}
         <span className="h-px flex-1 bg-black/10" />
       </div>
-      <p className="mb-3 text-center text-[13px] text-stone">{t('newHere')}</p>
+      <p className="mb-2 text-center text-[13px] text-stone sm:mb-3">{t('newHere')}</p>
       <Link
         href={{ pathname: '/register', query: next ? { next } : {} }}
         className="flex h-12 w-full items-center justify-center rounded-full text-[15px] font-semibold text-black ring-1 ring-black/15 transition-colors hover:bg-snow hover:ring-black/30"
