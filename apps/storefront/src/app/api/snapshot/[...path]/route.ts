@@ -14,11 +14,16 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ path: strin
   if (PRIVATE.test(path)) return error(401, 'auth.unauthenticated', 'Vitrine en lecture seule');
   const params = req.nextUrl.searchParams;
   const locale = params.get('locale') ?? req.headers.get('x-locale') ?? 'fr';
+  // Limite du comparateur (appel sans identifiants, 4 = COMPARE_MAX_DEFAULT) ; la comparaison elle-même n'est pas disponible hors API.
+  if (path === '/products/compare') return params.get('ids') ? readOnlyError() : NextResponse.json({ max: 4 });
   const hit = await snapshotLookup(path, params, locale);
   return hit.found ? NextResponse.json(hit.body) : error(404, 'http.404', 'Not in snapshot');
 }
 
-const readOnly = () => error(403, 'read_only', 'Vitrine en lecture seule : cette action est désactivée en ligne.');
+const readOnlyError = () => error(403, 'read_only', 'Vitrine en lecture seule : cette action est désactivée en ligne.');
+/** Écritures : session absente (401) sur les routes privées, sinon action désactivée (403). */
+const readOnly = async (_req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) =>
+  PRIVATE.test('/' + (await ctx.params).path.join('/')) ? error(401, 'auth.unauthenticated', 'Vitrine en lecture seule') : readOnlyError();
 export const POST = readOnly;
 export const PUT = readOnly;
 export const PATCH = readOnly;
