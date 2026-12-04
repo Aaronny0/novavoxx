@@ -51,3 +51,7 @@ Testez une restauration au moins une fois par trimestre, dans une base jetable. 
 ## Données de démonstration
 
 Le catalogue de démonstration (`isDemo = true`) ne doit pas être chargé en production. Si une base en contient, ces produits s'affichent avec un badge « Démo ». Le back-office permet de les archiver.
+
+## Netlify (boutique seule)
+
+`netlify.toml` compile uniquement la boutique (`apps/storefront`). L'API et la base ne tournent pas sur Netlify : tant que la variable Netlify `API_INTERNAL_URL` ne pointe pas vers une API joignable (`https://…/api/v1`), les pages qui lisent le catalogue affichent une erreur serveur. Après avoir défini la variable, relancez un déploiement : la réécriture `/api/v1` est figée au build.

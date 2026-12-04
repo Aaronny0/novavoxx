@@ -13,3 +13,4 @@ generated/
 .seed-credentials.local
 
 .claude/settings.local.json
+.netlify/

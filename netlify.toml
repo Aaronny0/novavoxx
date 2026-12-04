@@ -1,0 +1,11 @@
+# Déploiement Netlify : boutique Next.js uniquement (apps/storefront).
+# L'API NestJS et la base PostgreSQL sont hébergées ailleurs : indiquez l'URL de l'API
+# dans la variable Netlify API_INTERNAL_URL (ex. https://api.example.com/api/v1), puis redéployez.
+[build]
+  base = "."
+  command = "npm run build -w @novavox/shared && npm run build -w @novavox/storefront"
+  publish = "apps/storefront/.next"
+
+[build.environment]
+  NODE_VERSION = "24"
+  NEXT_TELEMETRY_DISABLED = "1"

@@ -11,6 +11,8 @@ generator client {
   provider     = "prisma-client"
   output       = "../generated/prisma"
   moduleFormat = "cjs"
+  // Imports sans extension : le client compilé par tsc (dist) doit pouvoir les résoudre.
+  importFileExtension = ""
 }
 
 datasource db {
