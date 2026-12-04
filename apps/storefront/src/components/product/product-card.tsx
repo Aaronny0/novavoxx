@@ -1,0 +1,109 @@
+'use client';
+import Image from 'next/image';
+import { useLocale, useTranslations } from 'next-intl';
+import type { Locale, ProductCardView } from '@nivora/shared';
+import { Link } from '@/i18n/navigation';
+import { useCartMutations } from '@/hooks/use-cart';
+import { useWishlist } from '@/hooks/use-wishlist';
+import { useCompareMax } from '@/hooks/use-settings';
+import { useLocalLists } from '@/stores/local-lists';
+import { useUi } from '@/stores/ui';
+import { HeartIcon, CompareIcon, BagIcon } from '@/components/ui/icons';
+import { cx } from '@/lib/format';
+import { Price } from './price';
+import { Stars } from './stars';
+
+/** Carte produit réutilisable. Aucune information essentielle ne dépend du survol. */
+export function ProductCard({ product: p, priority = false }: { product: ProductCardView; priority?: boolean }) {
+  const t = useTranslations('card');
+  const ta = useTranslations('availability');
+  const tc = useTranslations('common');
+  const tcmp = useTranslations('compare');
+  const locale = useLocale() as Locale;
+  const wish = useWishlist();
+  const { add } = useCartMutations();
+  const compare = useLocalLists((s) => s.compare);
+  const toggleCompare = useLocalLists((s) => s.toggleCompare);
+  const max = useCompareMax();
+  const notify = useUi((s) => s.notify);
+  const openCart = useUi((s) => s.openCart);
+  const inWish = wish.has(p.id);
+  const inCompare = compare.includes(p.id);
+  const href = { pathname: '/product/[slug]' as const, params: { slug: p.slug } };
+  const unavailable = p.availability === 'out_of_stock';
+  const quickAdd = p.variantCount === 1 && p.defaultVariantId && !unavailable;
+
+  return (
+    <article className="group relative flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line transition-shadow duration-300 hover:shadow-card">
+      <div className="relative aspect-[4/5] overflow-hidden bg-frost">
+        <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
+          {p.image ? (
+            <Image src={p.image.url} alt="" fill priority={priority} sizes="(min-width:1280px) 300px, (min-width:768px) 33vw, 50vw" className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
+          ) : null}
+          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes="(min-width:1280px) 300px, 33vw" className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
+        </Link>
+        <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
+          {p.price.discountPercent ? <span className="chip bg-danger-soft text-white">{t('off', { percent: p.price.discountPercent })}</span> : null}
+          {p.isDemo ? <span className="chip bg-white/90 text-muted ring-1 ring-line">{tc('demo')}</span> : null}
+        </div>
+        <button
+          type="button"
+          onClick={() => wish.toggle(p.id)}
+          aria-pressed={inWish}
+          aria-label={inWish ? t('removeFromWishlist', { name: p.name }) : t('addToWishlist', { name: p.name })}
+          className={cx('absolute right-2 top-2 z-10 inline-flex size-9 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-line transition-colors hover:bg-white', inWish ? 'text-danger-soft' : 'text-navy')}
+        >
+          <HeartIcon size={18} filled={inWish} />
+        </button>
+      </div>
+      <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
+        {p.brand ? <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{p.brand.name}</p> : null}
+        <h3 className="font-display text-[15px] font-semibold leading-snug text-navy">
+          <Link href={href} className="line-clamp-2 after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline">
+            {p.name}
+          </Link>
+        </h3>
+        <div className="flex items-center gap-1.5 text-xs text-muted">
+          {p.rating.count > 0 ? (
+            <>
+              <Stars value={p.rating.average} label={t('rating', { value: p.rating.average.toFixed(1), count: p.rating.count })} />
+              <span aria-hidden>({p.rating.count})</span>
+            </>
+          ) : (
+            <span>{t('noReviews')}</span>
+          )}
+        </div>
+        <Price price={p.price} locale={locale} />
+        <p className={cx('text-xs font-medium', unavailable ? 'text-danger' : p.availability === 'low_stock' ? 'text-warning' : 'text-success')}>{ta(p.availability)}</p>
+        <div className="relative z-10 mt-auto flex items-center gap-2 pt-2">
+          {quickAdd ? (
+            <button
+              type="button"
+              disabled={add.isPending}
+              onClick={() => add.mutate({ variantId: p.defaultVariantId!, quantity: 1 }, { onSuccess: openCart })}
+              className="btn-primary btn-sm flex-1"
+            >
+              <BagIcon size={16} /> {t('addToCart')}
+            </button>
+          ) : (
+            <Link href={href} className={cx('btn-secondary btn-sm flex-1', unavailable && 'pointer-events-none opacity-50')} aria-disabled={unavailable || undefined}>
+              {t('chooseOptions')}
+            </Link>
+          )}
+          <button
+            type="button"
+            aria-pressed={inCompare}
+            onClick={() => {
+              const r = toggleCompare(p.id, max);
+              if (r === 'full') notify('info', tcmp('limit', { max }));
+            }}
+            className={cx('inline-flex size-9 shrink-0 items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
+            aria-label={`${inCompare ? t('inCompare') : t('addToCompare')} — ${p.name}`}
+          >
+            <CompareIcon size={16} />
+          </button>
+        </div>
+      </div>
+    </article>
+  );
+}

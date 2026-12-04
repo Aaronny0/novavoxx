@@ -1,0 +1,30 @@
+import type { Metadata, Viewport } from 'next';
+import { NextIntlClientProvider } from 'next-intl';
+import fr from '@/locales/fr.json';
+import { Providers } from '@/components/providers/providers';
+import { Toaster } from '@/components/ui/toaster';
+import { AdminShell } from '@/components/admin/shell';
+import '@/styles/globals.css';
+
+export const metadata: Metadata = {
+  title: { default: 'Administration', template: '%s · Admin NIVORA' },
+  robots: { index: false, follow: false },
+  icons: { icon: '/favicon.svg' },
+};
+export const viewport: Viewport = { themeColor: '#101B2D', width: 'device-width', initialScale: 1 };
+
+/** Back-office (français) : hors routage localisé de la boutique, jamais indexé. */
+export default function AdminLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="fr">
+      <body className="min-h-dvh">
+        <NextIntlClientProvider locale="fr" messages={fr} timeZone="Europe/Paris">
+          <Providers>
+            <AdminShell>{children}</AdminShell>
+            <Toaster />
+          </Providers>
+        </NextIntlClientProvider>
+      </body>
+    </html>
+  );
+}

@@ -1,0 +1,150 @@
+import { Controller, Delete, Get, HttpCode, Param, ParseUUIDPipe, Post, Req, Res } from '@nestjs/common';
+import { ApiTags } from '@nestjs/swagger';
+import { Throttle } from '@nestjs/throttler';
+import type { Response } from 'express';
+import { z } from 'zod';
+import {
+  changePasswordSchema, forgotPasswordSchema, loginSchema, registerSchema, resetPasswordSchema,
+} from '@nivora/shared';
+import { ApiZodBody, ZBody } from '../../common/zod';
+import { CurrentUser, Public, type AppRequest, type AuthUser } from '../../common/request-context';
+import { AuthService } from './auth.service';
+import { CART_COOKIE, REFRESH_COOKIE, clearAuthCookies, setAuthCookies } from './cookies';
+import { CartService } from '../cart/cart.service';
+import { WishlistService } from '../wishlist/wishlist.service';
+
+const client = (req: AppRequest) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
+const tokenSchema = z.object({ token: z.string().min(20).max(200) });
+const mergeSchema = z.object({ guestWishlist: z.array(z.string().uuid()).max(200).optional() });
+
+/** Limites strictes en production ; relâchées pour la suite d'intégration (nombreux comptes créés). */
+const authLimit = (n: number) => (process.env.NODE_ENV === 'test' ? n * 100 : n);
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(private readonly auth: AuthService, private readonly carts: CartService, private readonly wishlist: WishlistService) {}
+
+  @Public()
+  @Throttle({ default: { limit: authLimit(5), ttl: 60_000 } })
+  @Post('register')
+  @ApiZodBody(registerSchema)
+  async register(@ZBody(registerSchema) body: z.infer<typeof registerSchema>, @Req() req: AppRequest, @Res({ passthrough: true }) res: Response) {
+    const { userId, tokens } = await this.auth.register(body, client(req));
+    setAuthCookies(res, tokens.access, tokens.refresh);
+    await this.carts.mergeGuestCart(userId, req.cookies?.[CART_COOKIE], res);
+    return this.auth.me(userId);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: authLimit(10), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('login')
+  @ApiZodBody(loginSchema)
+  async login(@ZBody(loginSchema) body: z.infer<typeof loginSchema>, @Req() req: AppRequest, @Res({ passthrough: true }) res: Response) {
+    const { userId, tokens } = await this.auth.login(body, client(req));
+    setAuthCookies(res, tokens.access, tokens.refresh);
+    await this.carts.mergeGuestCart(userId, req.cookies?.[CART_COOKIE], res);
+    return this.auth.me(userId);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: authLimit(30), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('refresh')
+  async refresh(@Req() req: AppRequest, @Res({ passthrough: true }) res: Response) {
+    try {
+      const tokens = await this.auth.refresh(req.cookies?.[REFRESH_COOKIE], client(req));
+      setAuthCookies(res, tokens.access, tokens.refresh);
+      return { ok: true };
+    } catch (e) {
+      clearAuthCookies(res);
+      throw e;
+    }
+  }
+
+  @Public()
+  @HttpCode(204)
+  @Post('logout')
+  async logout(@Req() req: AppRequest, @Res({ passthrough: true }) res: Response) {
+    await this.auth.logout(req.cookies?.[REFRESH_COOKIE], req.user?.sessionId);
+    clearAuthCookies(res);
+  }
+
+  @Get('me')
+  me(@CurrentUser() user: AuthUser) {
+    return this.auth.me(user.id);
+  }
+
+  /** Fusionne les favoris conservés localement par un visiteur après connexion (sans doublons). */
+  @HttpCode(200)
+  @Post('merge')
+  @ApiZodBody(mergeSchema)
+  async merge(@CurrentUser() user: AuthUser, @ZBody(mergeSchema) body: z.infer<typeof mergeSchema>) {
+    const added = await this.wishlist.mergeGuest(user.id, body.guestWishlist ?? []);
+    return { wishlistAdded: added };
+  }
+
+  @Get('sessions')
+  async sessions(@CurrentUser() user: AuthUser) {
+    const list = await this.auth.listSessions(user.id);
+    return list.map((s) => ({ ...s, current: s.id === user.sessionId }));
+  }
+
+  @HttpCode(204)
+  @Delete('sessions/:id')
+  revoke(@CurrentUser() user: AuthUser, @Param('id', ParseUUIDPipe) id: string) {
+    return this.auth.revokeSession(user.id, id);
+  }
+
+  @HttpCode(204)
+  @Delete('sessions')
+  revokeOthers(@CurrentUser() user: AuthUser) {
+    return this.auth.revokeOtherSessions(user.id, user.sessionId);
+  }
+
+  @Throttle({ default: { limit: authLimit(5), ttl: 60_000 } })
+  @HttpCode(204)
+  @Post('password')
+  @ApiZodBody(changePasswordSchema)
+  changePassword(@CurrentUser() user: AuthUser, @ZBody(changePasswordSchema) body: z.infer<typeof changePasswordSchema>) {
+    return this.auth.changePassword(user.id, user.sessionId, body.currentPassword, body.newPassword);
+  }
+
+  @Public()
+  @Throttle({ default: { limit: authLimit(3), ttl: 60_000 } })
+  @HttpCode(202)
+  @Post('password/forgot')
+  @ApiZodBody(forgotPasswordSchema)
+  async forgot(@ZBody(forgotPasswordSchema) body: z.infer<typeof forgotPasswordSchema>) {
+    await this.auth.forgotPassword(body.email);
+    return { ok: true };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: authLimit(5), ttl: 60_000 } })
+  @HttpCode(204)
+  @Post('password/reset')
+  @ApiZodBody(resetPasswordSchema)
+  reset(@ZBody(resetPasswordSchema) body: z.infer<typeof resetPasswordSchema>) {
+    return this.auth.resetPassword(body.token, body.newPassword);
+  }
+
+  @Public()
+  @HttpCode(204)
+  @Post('email/verify')
+  @ApiZodBody(tokenSchema)
+  verify(@ZBody(tokenSchema) body: z.infer<typeof tokenSchema>) {
+    return this.auth.verifyEmail(body.token);
+  }
+
+  @Throttle({ default: { limit: authLimit(3), ttl: 60_000 } })
+  @HttpCode(202)
+  @Post('email/resend')
+  async resend(@CurrentUser() user: AuthUser) {
+    const me = await this.auth.me(user.id);
+    if (!me.emailVerified) await this.auth.sendVerification(me.id, me.email, me.locale === 'es' ? 'es' : 'fr');
+    return { ok: true };
+  }
+
+}

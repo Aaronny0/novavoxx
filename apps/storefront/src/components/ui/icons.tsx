@@ -1,0 +1,36 @@
+import type { SVGProps } from 'react';
+
+/** Icônes linéaires 24px, trait 1.6 — décoratives par défaut (aria-hidden). */
+type P = SVGProps<SVGSVGElement> & { size?: number };
+
+function Base({ size = 20, children, ...rest }: P & { children: React.ReactNode }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={1.6} strokeLinecap="round" strokeLinejoin="round" aria-hidden focusable="false" {...rest}>
+      {children}
+    </svg>
+  );
+}
+
+export const SearchIcon = (p: P) => (<Base {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></Base>);
+export const UserIcon = (p: P) => (<Base {...p}><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.3-3.6 4.2-5.3 7.5-5.3s6.2 1.7 7.5 5.3" /></Base>);
+export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (<Base {...p} fill={filled ? 'currentColor' : 'none'}><path d="M12 20s-7.5-4.4-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.6 12 20 12 20Z" /></Base>);
+export const BagIcon = (p: P) => (<Base {...p}><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></Base>);
+export const MenuIcon = (p: P) => (<Base {...p}><path d="M4 7h16M4 12h16M4 17h16" /></Base>);
+export const CloseIcon = (p: P) => (<Base {...p}><path d="m6 6 12 12M18 6 6 18" /></Base>);
+export const ChevronDown = (p: P) => (<Base {...p}><path d="m6 9 6 6 6-6" /></Base>);
+export const ChevronRight = (p: P) => (<Base {...p}><path d="m9 6 6 6-6 6" /></Base>);
+export const ChevronLeft = (p: P) => (<Base {...p}><path d="m15 6-6 6 6 6" /></Base>);
+export const GlobeIcon = (p: P) => (<Base {...p}><circle cx="12" cy="12" r="8.5" /><path d="M3.5 12h17M12 3.5c2.4 2.5 3.5 5.3 3.5 8.5s-1.1 6-3.5 8.5c-2.4-2.5-3.5-5.3-3.5-8.5S9.6 6 12 3.5Z" /></Base>);
+export const StarIcon = ({ filled, ...p }: P & { filled?: boolean }) => (<Base {...p} fill={filled ? 'currentColor' : 'none'}><path d="m12 4 2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8Z" /></Base>);
+export const TruckIcon = (p: P) => (<Base {...p}><path d="M3 7h11v9H3zM14 10h3.5l3 3v3H14" /><circle cx="7" cy="17.5" r="1.6" /><circle cx="17" cy="17.5" r="1.6" /></Base>);
+export const ShieldIcon = (p: P) => (<Base {...p}><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6Z" /><path d="m9 12 2 2 4-4" /></Base>);
+export const ReturnIcon = (p: P) => (<Base {...p}><path d="M9 8H5V4" /><path d="M5.6 8A7.5 7.5 0 1 1 4.5 13" /></Base>);
+export const ChatIcon = (p: P) => (<Base {...p}><path d="M5 18.5V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5v8a1.5 1.5 0 0 1-1.5 1.5H8Z" /></Base>);
+export const CompareIcon = (p: P) => (<Base {...p}><path d="M8 4v16M16 4v16M4 8h8M12 16h8" /></Base>);
+export const CheckIcon = (p: P) => (<Base {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Base>);
+export const MinusIcon = (p: P) => (<Base {...p}><path d="M6 12h12" /></Base>);
+export const PlusIcon = (p: P) => (<Base {...p}><path d="M12 6v12M6 12h12" /></Base>);
+export const TrashIcon = (p: P) => (<Base {...p}><path d="M5 7h14M10 7V5h4v2M7 7l.8 12h8.4L17 7" /></Base>);
+export const ExpandIcon = (p: P) => (<Base {...p}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Base>);
+export const FilterIcon = (p: P) => (<Base {...p}><path d="M4 6h16M7 12h10M10 18h4" /></Base>);
+export const SnowflakeIcon = (p: P) => (<Base {...p}><path d="M12 3v18M4.2 7.5l15.6 9M4.2 16.5l15.6-9M9.5 4.5 12 7l2.5-2.5M9.5 19.5 12 17l2.5 2.5" /></Base>);

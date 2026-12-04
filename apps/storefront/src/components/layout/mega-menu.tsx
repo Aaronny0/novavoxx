@@ -1,0 +1,108 @@
+'use client';
+import { useEffect, useId, useRef, useState } from 'react';
+import Image from 'next/image';
+import { useTranslations } from 'next-intl';
+import type { CategoryNode } from '@nivora/shared';
+import { Link, usePathname } from '@/i18n/navigation';
+import { ChevronDown, ChevronRight, MenuIcon } from '@/components/ui/icons';
+
+/** Mega-menu (desktop) alimenté par l'arborescence du backend : ouverture au survol ou au clic, Échap pour fermer. */
+export function MegaMenu({ categories, label }: { categories: CategoryNode[]; label: string }) {
+  const t = useTranslations('nav');
+  const [open, setOpen] = useState(false);
+  const [current, setCurrent] = useState(0);
+  const id = useId();
+  const ref = useRef<HTMLDivElement>(null);
+  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
+  const pathname = usePathname();
+
+  useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onDoc = (e: MouseEvent) => ref.current && !ref.current.contains(e.target as Node) && setOpen(false);
+    document.addEventListener('keydown', onKey);
+    document.addEventListener('mousedown', onDoc);
+    return () => {
+      document.removeEventListener('keydown', onKey);
+      document.removeEventListener('mousedown', onDoc);
+    };
+  }, [open]);
+
+  const enter = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(true), 120);
+  };
+  const leave = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setOpen(false), 180);
+  };
+  const cat = categories[current];
+  if (!categories.length) return null;
+
+  return (
+    <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex items-center gap-2 rounded-md bg-navy px-3.5 py-2 text-sm font-semibold text-white hover:bg-slate">
+        <MenuIcon size={18} /> {label} <ChevronDown size={16} className={`transition-transform ${open ? 'rotate-180' : ''}`} />
+      </button>
+      <div id={id} hidden={!open} className="absolute left-0 top-[calc(100%+12px)] z-50 w-[min(1080px,calc(100vw-4rem))] animate-fade-up overflow-hidden rounded-lg bg-white shadow-pop ring-1 ring-line">
+        <div className="grid grid-cols-[260px_1fr_240px]">
+          <ul className="border-r border-line bg-snow py-3">
+            {categories.map((c, i) => (
+              <li key={c.id}>
+                <Link
+                  href={{ pathname: '/category/[slug]', params: { slug: c.slug } }}
+                  onMouseEnter={() => setCurrent(i)}
+                  onFocus={() => setCurrent(i)}
+                  className={`flex items-center justify-between px-5 py-2.5 text-sm font-medium ${i === current ? 'bg-white text-navy' : 'text-ink hover:text-navy'}`}
+                >
+                  {c.name}
+                  <ChevronRight size={16} className="text-muted" />
+                </Link>
+              </li>
+            ))}
+          </ul>
+          {cat ? (
+            <div className="grid grid-cols-2 content-start gap-x-8 gap-y-6 p-7 xl:grid-cols-3">
+              {cat.children.map((sub) => (
+                <div key={sub.id}>
+                  <Link href={{ pathname: '/category/[slug]', params: { slug: sub.slug } }} className="font-display text-sm font-semibold text-navy hover:underline">
+                    {sub.name}
+                  </Link>
+                  {sub.children.length ? (
+                    <ul className="mt-2 space-y-1.5">
+                      {sub.children.map((leaf) => (
+                        <li key={leaf.id}>
+                          <Link href={{ pathname: '/category/[slug]', params: { slug: leaf.slug } }} className="text-sm text-muted hover:text-navy">
+                            {leaf.name}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </div>
+              ))}
+              <Link href={{ pathname: '/category/[slug]', params: { slug: cat.slug } }} className="col-span-full text-sm font-semibold text-slate hover:underline">
+                {t('seeCategory', { name: cat.name })} →
+              </Link>
+            </div>
+          ) : null}
+          <div className="border-l border-line p-5">
+            <p className="eyebrow mb-3">{t('quickAccess')}</p>
+            <ul className="space-y-2 text-sm">
+              <li><Link href="/new" className="hover:text-navy">{t('new')}</Link></li>
+              <li><Link href="/best-sellers" className="hover:text-navy">{t('bestSellers')}</Link></li>
+              <li><Link href="/promotions" className="text-danger hover:underline">{t('promotions')}</Link></li>
+            </ul>
+            {cat?.imageUrl ? (
+              <div className="relative mt-5 aspect-[4/3] overflow-hidden rounded-md bg-frost">
+                <Image src={cat.imageUrl} alt="" fill sizes="200px" className="object-cover" />
+              </div>
+            ) : null}
+            {cat?.description ? <p className="mt-3 text-xs leading-5 text-muted">{cat.description}</p> : null}
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}

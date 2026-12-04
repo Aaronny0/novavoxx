@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+@import '@fontsource/manrope/400.css';
+@import '@fontsource/manrope/500.css';
+@import '@fontsource/manrope/600.css';
+@import '@fontsource/manrope/700.css';
+@import '@fontsource/inter/400.css';
+@import '@fontsource/inter/500.css';
+@import '@fontsource/inter/600.css';
+
+/*
+ * Design tokens « Arctic Prestige » — source unique des couleurs, typographies, rayons et durées.
+ * Les composants n'utilisent que ces tokens (aucune couleur de marque en dur).
+ */
+@theme {
+  --color-*: initial;
+  --color-navy: #101b2d;
+  --color-snow: #f5f8fc;
+  --color-white: #ffffff;
+  --color-glacier: #a9ddf5;
+  --color-slate: #263b55;
+  --color-gold: #c7a66a;
+  --color-ink: #202a36;
+  --color-muted: #5f6b7a; /* Muted Gray assombri pour atteindre 4.5:1 sur Snow White (WCAG AA) */
+  --color-muted-soft: #778494; /* valeur officielle — uniquement décorative / grands textes */
+  --color-success: #23865b;
+  --color-warning: #8a5d0c; /* stock limité — dérivé du Champagne Gold, contraste AA */
+  --color-danger: #c23a44; /* Alert Red assombri pour 4.5:1 en texte ; #D94B55 conservé en fond */
+  --color-danger-soft: #d94b55;
+  --color-line: #dde4ee;
+  --color-line-strong: #c3cedb;
+  --color-frost: #e8f4fb;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  --color-black: #000000;
+
+  --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 10px;
+
+  --shadow-card: 0 1px 2px rgb(16 27 45 / 0.06), 0 8px 24px -12px rgb(16 27 45 / 0.18);
+  --shadow-pop: 0 18px 48px -16px rgb(16 27 45 / 0.35);
+
+  --ease-arctic: cubic-bezier(0.22, 0.61, 0.36, 1);
+  --animate-fade-up: fade-up 280ms var(--ease-arctic) both;
+  --animate-slide-in: slide-in 260ms var(--ease-arctic) both;
+
+  @keyframes fade-up {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in {
+    from { transform: translateX(100%); }
+    to { transform: none; }
+  }
+}
+
+@layer base {
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 8rem; }
+  body {
+    @apply bg-snow text-ink font-sans antialiased;
+    font-feature-settings: 'cv11', 'ss01';
+  }
+  h1, h2, h3, h4 { @apply font-display text-navy tracking-tight; }
+  :focus-visible { outline: 2px solid var(--color-slate); outline-offset: 2px; border-radius: 2px; }
+  ::selection { background: var(--color-glacier); color: var(--color-navy); }
+  [hidden] { display: none !important; }
+}
+
+@utility container-page { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8; }
+@utility eyebrow { @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-slate; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 h-11 text-sm font-semibold font-display transition-[background-color,color,box-shadow,transform] duration-200 disabled:cursor-not-allowed disabled:opacity-55 active:translate-y-px; }
+@utility btn-primary { @apply btn bg-navy text-white hover:bg-slate; }
+@utility btn-secondary { @apply btn bg-white text-navy ring-1 ring-line-strong hover:ring-navy; }
+@utility btn-ghost { @apply btn bg-transparent text-navy hover:bg-frost; }
+@utility btn-gold { @apply btn bg-gold text-navy hover:brightness-95; }
+@utility btn-sm { @apply h-9 px-3 text-[13px]; }
+@utility field { @apply block w-full h-11 rounded-md border border-line-strong bg-white px-3 text-[15px] text-ink placeholder:text-muted-soft transition-colors focus:border-slate focus:outline-none focus:ring-2 focus:ring-glacier aria-[invalid=true]:border-danger-soft; }
+@utility label { @apply mb-1.5 block text-sm font-medium text-ink; }
+@utility card { @apply rounded-lg bg-white ring-1 ring-line; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-sm px-2 py-0.5 text-xs font-semibold; }
+@utility link { @apply text-slate underline decoration-line-strong underline-offset-4 hover:decoration-slate; }
+@utility prose-nv { @apply text-[15px] leading-7 text-ink; }
+
+/* Contenu éditorial (Markdown rendu côté serveur). */
+.prose-nv h2 { margin: 2rem 0 0.75rem; font-size: 1.25rem; font-weight: 600; }
+.prose-nv h3 { margin: 1.5rem 0 0.5rem; font-size: 1.125rem; font-weight: 600; }
+.prose-nv p { margin: 0.75rem 0; }
+.prose-nv ul { margin: 0.75rem 0; list-style: disc; padding-left: 1.25rem; }
+.prose-nv blockquote { margin: 1rem 0; border-left: 2px solid var(--color-gold); background: var(--color-white); padding: 0.75rem 1rem; font-size: 0.875rem; }
+.prose-nv strong { font-weight: 600; color: var(--color-navy); }
+.prose-nv a { color: var(--color-slate); text-decoration: underline; text-underline-offset: 4px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    scroll-behavior: auto !important;
+  }
+}

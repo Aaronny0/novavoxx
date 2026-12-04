@@ -1,0 +1,48 @@
+{
+  "name": "nivora",
+  "private": true,
+  "version": "0.1.0",
+  "description": "NIVORA — boutique e-commerce internationale à vendeur unique",
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "db:start": "node scripts/dev-db.mjs",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx prisma/seed/index.ts",
+    "dev:api": "npm run dev -w @nivora/api",
+    "dev:web": "npm run dev -w @nivora/storefront",
+    "build": "npm run build -w @nivora/shared && npm run build -w @nivora/api && npm run build -w @nivora/storefront",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "db:seed:demo": "tsx prisma/seed/index.ts --demo"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "dotenv": "^18.0.10",
+    "embedded-postgres": "^19.0.0-beta.20",
+    "prisma": "^7.10.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3"
+  },
+  "dependencies": {
+    "@prisma/adapter-pg": "^7.10.1",
+    "@prisma/client": "^7.10.1",
+    "pg": "^8.23.1"
+  },
+  "allowScripts": {
+    "esbuild@0.28.2": true,
+    "prisma@7.10.1": true,
+    "@prisma/engines@7.10.1": true,
+    "@embedded-postgres/windows-x64@19.0.0-beta.20": true,
+    "@swc/core@1.16.22": true,
+    "argon2@0.45.2": true,
+    "@scarf/scarf": false
+  }
+}

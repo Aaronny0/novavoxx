@@ -1,0 +1,15 @@
+node_modules/
+dist/
+.next/
+.env
+.env.*
+!.env.example
+coverage/
+.pgdata/
+*.log
+playwright-report/
+test-results/
+generated/
+.seed-credentials.local
+
+.claude/settings.local.json
