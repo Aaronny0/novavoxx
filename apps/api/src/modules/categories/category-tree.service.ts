@@ -65,7 +65,7 @@ export class CategoryTreeService {
 
   async homeCategories(locale: Locale): Promise<CategoryNode[]> {
     const { byId, children } = await this.load();
-    return [...byId.values()].filter((r) => r.showOnHome).sort((a, b) => a.position - b.position).map((r) => this.toNode(r, locale, children, 0));
+    return [...byId.values()].filter((r) => r.showOnHome).sort((a, b) => a.position - b.position).map((r) => this.toNode(r, locale, children, 1));
   }
 
   async bySlug(slug: string, locale: Locale) {

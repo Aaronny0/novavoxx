@@ -10,23 +10,23 @@ import { Prisma } from '../../generated/prisma/client';
 
 type L = { fr: string; es: string };
 
-const CATEGORIES: Array<{ code: string; parent?: string; name: L; desc?: L; icon?: string; home?: boolean; pos: number }> = [
+const CATEGORIES: Array<{ code: string; parent?: string; name: L; desc?: L; icon?: string; home?: boolean; img?: string; pos: number }> = [
   { code: 'electronics', name: { fr: 'Électronique', es: 'Electrónica' }, desc: { fr: 'Informatique, téléphonie et audio.', es: 'Informática, telefonía y audio.' }, icon: 'cpu', home: true, pos: 1 },
-  { code: 'computing', parent: 'electronics', name: { fr: 'Informatique', es: 'Informática' }, pos: 1 },
-  { code: 'laptops', parent: 'computing', name: { fr: 'Ordinateurs portables', es: 'Portátiles' }, pos: 1 },
-  { code: 'monitors', parent: 'computing', name: { fr: 'Écrans', es: 'Monitores' }, pos: 2 },
-  { code: 'peripherals', parent: 'computing', name: { fr: 'Périphériques', es: 'Periféricos' }, pos: 3 },
-  { code: 'phones', parent: 'electronics', name: { fr: 'Téléphonie', es: 'Telefonía' }, pos: 2 },
-  { code: 'smartphones', parent: 'phones', name: { fr: 'Smartphones', es: 'Smartphones' }, pos: 1 },
-  { code: 'phone-accessories', parent: 'phones', name: { fr: 'Accessoires', es: 'Accesorios' }, pos: 2 },
-  { code: 'audio', parent: 'electronics', name: { fr: 'Audio', es: 'Audio' }, pos: 3 },
+  { code: 'computing', parent: 'electronics', name: { fr: 'Informatique', es: 'Informática' }, img: 'laptop-1', pos: 1 },
+  { code: 'laptops', parent: 'computing', name: { fr: 'Ordinateurs portables', es: 'Portátiles' }, img: 'laptop-2', pos: 1 },
+  { code: 'monitors', parent: 'computing', name: { fr: 'Écrans', es: 'Monitores' }, img: 'monitor-1', pos: 2 },
+  { code: 'peripherals', parent: 'computing', name: { fr: 'Périphériques', es: 'Periféricos' }, img: 'mouse-1', pos: 3 },
+  { code: 'phones', parent: 'electronics', name: { fr: 'Téléphonie', es: 'Telefonía' }, img: 'phone-1', pos: 2 },
+  { code: 'smartphones', parent: 'phones', name: { fr: 'Smartphones', es: 'Smartphones' }, img: 'phone-2', pos: 1 },
+  { code: 'phone-accessories', parent: 'phones', name: { fr: 'Accessoires', es: 'Accesorios' }, img: 'charger-1', pos: 2 },
+  { code: 'audio', parent: 'electronics', name: { fr: 'Audio', es: 'Audio' }, img: 'headphones-1', pos: 3 },
   { code: 'fashion', name: { fr: 'Mode', es: 'Moda' }, desc: { fr: 'Vêtements et chaussures de saison.', es: 'Ropa y calzado de temporada.' }, icon: 'shirt', home: true, pos: 2 },
-  { code: 'outerwear', parent: 'fashion', name: { fr: 'Manteaux & vestes', es: 'Abrigos y chaquetas' }, pos: 1 },
-  { code: 'knitwear', parent: 'fashion', name: { fr: 'Mailles', es: 'Punto' }, pos: 2 },
-  { code: 'shoes', parent: 'fashion', name: { fr: 'Chaussures', es: 'Calzado' }, pos: 3 },
+  { code: 'outerwear', parent: 'fashion', name: { fr: 'Manteaux & vestes', es: 'Abrigos y chaquetas' }, img: 'coat-1', pos: 1 },
+  { code: 'knitwear', parent: 'fashion', name: { fr: 'Mailles', es: 'Punto' }, img: 'sweater-1', pos: 2 },
+  { code: 'shoes', parent: 'fashion', name: { fr: 'Chaussures', es: 'Calzado' }, img: 'boot-1', pos: 3 },
   { code: 'home', name: { fr: 'Maison', es: 'Hogar' }, desc: { fr: 'Décoration, cuisine et art de vivre.', es: 'Decoración, cocina y estilo de vida.' }, icon: 'home', home: true, pos: 3 },
-  { code: 'decor', parent: 'home', name: { fr: 'Décoration', es: 'Decoración' }, pos: 1 },
-  { code: 'kitchen', parent: 'home', name: { fr: 'Cuisine', es: 'Cocina' }, pos: 2 },
+  { code: 'decor', parent: 'home', name: { fr: 'Décoration', es: 'Decoración' }, img: 'vase-1', pos: 1 },
+  { code: 'kitchen', parent: 'home', name: { fr: 'Cuisine', es: 'Cocina' }, img: 'pan-1', pos: 2 },
   { code: 'beauty', name: { fr: 'Beauté & soins', es: 'Belleza y cuidado' }, icon: 'sparkles', home: true, pos: 4 },
   { code: 'sports', name: { fr: 'Sports & loisirs', es: 'Deportes y ocio' }, icon: 'mountain', home: true, pos: 5 },
 ];
@@ -223,9 +223,11 @@ export async function seedDemo() {
   for (const c of CATEGORIES) {
     const cat = await prisma.category.upsert({
       where: { code: c.code },
-      create: { code: c.code, parentId: c.parent ? catIds.get(c.parent) : null, icon: c.icon, position: c.pos, showOnHome: !!c.home, imageUrl: c.home ? `/demo/category-${c.code}.svg` : null },
+      create: { code: c.code, parentId: c.parent ? catIds.get(c.parent) : null, icon: c.icon, position: c.pos, showOnHome: !!c.home, imageUrl: c.home ? `/demo/category-${c.code}.svg` : c.img ? `/demo/${c.img}.svg` : null },
       update: {},
     });
+    // Vignette de la grille d'accueil : ajoutée sur une base déjà semée, sans écraser une image choisie dans l'admin.
+    if (!cat.imageUrl && c.img) await prisma.category.update({ where: { id: cat.id }, data: { imageUrl: `/demo/${c.img}.svg` } });
     catIds.set(c.code, cat.id);
     for (const locale of ['fr', 'es'] as const) {
       await prisma.categoryTranslation.upsert({
