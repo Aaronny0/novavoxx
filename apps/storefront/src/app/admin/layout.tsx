@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { NextIntlClientProvider } from 'next-intl';
+import { Analytics } from '@vercel/analytics/next';
 import fr from '@/locales/fr.json';
 import { Providers } from '@/components/providers/providers';
 import { Toaster } from '@/components/ui/toaster';
@@ -24,6 +25,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
             <Toaster />
           </Providers>
         </NextIntlClientProvider>
+        <Analytics />
       </body>
     </html>
   );
