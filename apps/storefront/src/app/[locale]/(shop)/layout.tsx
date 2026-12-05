@@ -16,12 +16,14 @@ export default async function ShopLayout({ children, params }: LayoutProps<'/[lo
       <a href="#main" className="sr-only z-[90] rounded-md bg-navy px-4 py-2 text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4">
         {t('skipToContent')}
       </a>
-      <AnnouncementBar locale={locale} />
-      <Header locale={locale} />
+      <HideOnAuth>
+        <AnnouncementBar locale={locale} />
+        <Header locale={locale} />
+      </HideOnAuth>
       <main id="main" tabIndex={-1} className="focus:outline-none">
         {children}
       </main>
-      <HideOnAuth>
+      <HideOnAuth also={['/contact']}>
         <Footer locale={locale} />
       </HideOnAuth>
       <CartDrawer />
