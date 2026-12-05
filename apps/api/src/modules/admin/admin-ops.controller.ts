@@ -171,7 +171,11 @@ export class AdminOpsController {
   @Put('sources/:id')
   @ApiZodBody(sourceSchema)
   async updateSource(@Param('id', ParseUUIDPipe) id: string, @ZBody(sourceSchema) b: z.infer<typeof sourceSchema>, @CurrentUser() u: AuthUser) {
-    const s = await this.prisma.productSource.update({ where: { id }, data: { ...b, lastSyncedAt: new Date() } });
+    const s = await this.prisma.$transaction(async (tx) => {
+      // Index unique partiel « une source principale » : on retire l'ancienne avant de poser la nouvelle.
+      if (b.isPrimary) await tx.productSource.updateMany({ where: { productId: b.productId, variantId: b.variantId ?? null, id: { not: id } }, data: { isPrimary: false } });
+      return tx.productSource.update({ where: { id }, data: { ...b, lastSyncedAt: new Date() } });
+    });
     await this.audit.log({ actorId: u.id, action: 'source.update', entity: 'product', entityId: b.productId, metadata: { sourceId: id, cost: b.costAmount, availability: b.sourceAvailability } });
     return s;
   }
