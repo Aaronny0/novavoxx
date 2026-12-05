@@ -115,3 +115,31 @@ describe('Garde-fous sur les montants', () => {
     await expect(prisma.$executeRawUnsafe(`UPDATE payments SET "refundedAmount" = amount WHERE id = $1::uuid`, payment.id)).resolves.toBe(1);
   });
 });
+
+describe('Régressions relevées en revue', () => {
+  it('accepte un paiement à 0 pour une commande gratuite', async () => {
+    const market = await prisma.market.findFirstOrThrow();
+    const key = randomUUID();
+    const order = await prisma.order.create({
+      data: {
+        orderNumber: `F-${key.slice(0, 8)}`, email: 'free@test.local', marketId: market.id, locale: 'fr', currency: 'EUR',
+        subtotal: 0, discountTotal: 0, shippingTotal: 0, taxTotal: 0, total: 0, pricesIncludeTax: true,
+        customerSnapshot: {}, shippingAddress: {}, shippingMethod: {}, idempotencyKey: key,
+      },
+    });
+    await expect(prisma.payment.create({ data: { orderId: order.id, provider: 'test', amount: 0, currency: 'EUR', idempotencyKey: randomUUID() } })).resolves.toMatchObject({ amount: 0 });
+  });
+
+  it('passer une source existante en principale depuis le formulaire de modification', async () => {
+    const o = await agent();
+    await loginOwner(o);
+    const primary = await prisma.productSource.findFirstOrThrow({ where: { isPrimary: true, variantId: null } });
+    const other = await prisma.productSource.create({ data: { productId: primary.productId, supplierId: primary.supplierId, externalReference: `ALT-${randomUUID().slice(0, 6)}`, currency: 'EUR' } });
+    const res = await o.put(api(`/admin/sources/${other.id}`)).set('Origin', ORIGIN).send({
+      productId: other.productId, supplierId: other.supplierId, externalReference: other.externalReference, currency: 'EUR', mode: 'STOCKED', isPrimary: true,
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(200);
+    const primaries = await prisma.productSource.findMany({ where: { productId: primary.productId, isPrimary: true, variantId: null } });
+    expect(primaries.map((s) => s.id)).toEqual([other.id]);
+  });
+});
