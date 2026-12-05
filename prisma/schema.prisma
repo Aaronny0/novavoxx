@@ -489,6 +489,8 @@ model ProductTranslation {
 
   @@id([productId, locale])
   @@unique([locale, slug])
+  /// Déclaré ici pour que `migrate dev` ne le supprime plus comme une dérive.
+  @@index([searchText(ops: raw("gin_trgm_ops"))], type: Gin, map: "product_translations_search_trgm")
   @@map("product_translations")
 }
 
