@@ -18,7 +18,10 @@ export interface HeroCampaign {
   secondaryHref: string | null;
 }
 
-/** Hero éditorial administrable, en carte arrondie : précédent / suivant / pause, points de navigation, défilement auto. */
+/**
+ * Hero éditorial administrable, en carte arrondie : précédent / suivant / pause, points de navigation, défilement auto.
+ * Les slides sont superposées dans la même cellule de grille : le hero prend la hauteur de la plus haute et ne bouge pas au changement.
+ */
 export function Hero({ campaigns }: { campaigns: HeroCampaign[] }) {
   const t = useTranslations('home');
   const [i, setI] = useState(0);
@@ -42,18 +45,21 @@ export function Hero({ campaigns }: { campaigns: HeroCampaign[] }) {
       <section
         aria-roledescription="carousel"
         aria-label={t('heroNav')}
-        className="relative overflow-hidden rounded-3xl bg-carbon text-white sm:rounded-panel"
+        className="relative grid overflow-hidden rounded-3xl bg-carbon text-white sm:rounded-panel"
         onMouseEnter={() => setHovered(true)}
         onMouseLeave={() => setHovered(false)}
       >
         {campaigns.map((c, idx) => (
-          <div key={c.id} role="group" aria-roledescription="slide" aria-label={`${idx + 1} / ${n}`} hidden={idx !== i} className="relative">
+          <div key={c.id} role="group" aria-roledescription="slide" aria-label={`${idx + 1} / ${n}`} aria-hidden={idx !== i}
+            inert={idx !== i}
+            className={cx('relative [grid-area:1/1] transition-opacity duration-500', idx === i ? 'opacity-100' : 'pointer-events-none opacity-0')}
+          >
             <div className="absolute inset-0">
               {c.imageUrl ? <Image src={c.imageUrl} alt={c.imageAlt ?? ''} fill priority={idx === 0} sizes="(min-width: 1360px) 1320px, 100vw" className="object-cover" /> : null}
               <div className="absolute inset-0 bg-[linear-gradient(90deg,rgb(18_18_18/0.82)_0%,rgb(18_18_18/0.55)_42%,rgb(18_18_18/0)_75%)]" />
             </div>
             <div className="relative flex min-h-[360px] items-center px-7 pb-20 pt-12 sm:min-h-[400px] sm:px-12 lg:min-h-[420px] lg:px-16">
-              <div className="max-w-lg animate-fade-up">
+              <div key={idx === i ? 'on' : 'off'} className={cx('max-w-lg', idx === i && 'animate-fade-up')}>
                 {c.eyebrow ? <p className="text-xs font-semibold uppercase tracking-[0.24em] text-white/75">{c.eyebrow}</p> : null}
                 <h1 className="mt-3 font-display text-3xl font-bold leading-[1.1] text-white sm:text-4xl lg:text-[44px]">{c.title}</h1>
                 {c.description ? <p className="mt-4 max-w-md text-[15px] leading-7 text-white/85">{c.description}</p> : null}
