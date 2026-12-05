@@ -11,6 +11,7 @@ import { MailModule } from './modules/mail/mail.service';
 import { NotificationsModule } from './modules/notifications/notifications.service';
 import { AuthGuard } from './modules/auth/auth.guard';
 import { AuthService } from './modules/auth/auth.service';
+import { AdminAccessService } from './modules/auth/admin-access.service';
 import { AuthController } from './modules/auth/auth.controller';
 import { MarketsService } from './modules/markets/markets.service';
 import { CategoryTreeService } from './modules/categories/category-tree.service';
@@ -78,7 +79,7 @@ function paymentProviders(): Map<string, PaymentProvider> {
     { provide: PAYMENT_PROVIDERS, useFactory: paymentProviders },
     PostgresSearchEngine,
     { provide: SEARCH_ENGINE, useExisting: PostgresSearchEngine },
-    AuthService, MarketsService, CategoryTreeService, PricingService, SearchService, ProductsService, ContentService,
+    AuthService, AdminAccessService, MarketsService, CategoryTreeService, PricingService, SearchService, ProductsService, ContentService,
     InventoryService, ShippingService, CartService, OrdersService, PaymentsService, CheckoutService, WishlistService,
     ReviewsService, ReturnsService, AdminProductsService, ImportsService,
   ],

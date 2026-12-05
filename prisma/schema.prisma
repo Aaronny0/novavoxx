@@ -228,6 +228,12 @@ model Session {
   revokedAt  DateTime? @db.Timestamptz
   lastUsedAt DateTime  @default(now()) @db.Timestamptz
   createdAt  DateTime  @default(now()) @db.Timestamptz
+  /// Code d'accès admin à usage unique (empreinte SHA-256), envoyé par e-mail.
+  adminCodeHash      String?
+  adminCodeExpiresAt DateTime? @db.Timestamptz
+  adminCodeAttempts  Int       @default(0)
+  /// Date de la dernière vérification du code : ouvre le back-office pour cette session.
+  adminVerifiedAt    DateTime? @db.Timestamptz
   user       User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
