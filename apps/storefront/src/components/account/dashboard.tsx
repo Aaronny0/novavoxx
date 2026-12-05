@@ -64,7 +64,7 @@ export function AccountDashboard() {
           <p className="text-sm text-muted">{t('noOrders')}</p>
         )}
       </section>
-      {data.recommendations.length ? <ProductRail products={data.recommendations.slice(0, 4)} /> : null}
+      {data.recommendations.length ? <ProductRail products={data.recommendations} /> : null}
     </div>
   );
 }

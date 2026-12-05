@@ -135,13 +135,13 @@ export default async function ProductPage({ params }: Props) {
       {related.complementary.length ? (
         <section className="mt-16" aria-labelledby="compl">
           <h2 id="compl" className="mb-6 text-xl font-semibold">{t('complementary')}</h2>
-          <ProductRail products={related.complementary.slice(0, 4)} />
+          <ProductRail products={related.complementary} />
         </section>
       ) : null}
       {related.similar.length ? (
         <section className="mt-16" aria-labelledby="similar">
           <h2 id="similar" className="mb-6 text-xl font-semibold">{t('related')}</h2>
-          <ProductRail products={related.similar.slice(0, 4)} />
+          <ProductRail products={related.similar} />
         </section>
       ) : null}
     </div>

@@ -35,12 +35,12 @@ export function ProductCard({ product: p, priority = false }: { product: Product
 
   return (
     <article className="group relative flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line transition-shadow duration-300 hover:shadow-card">
-      <div className="relative aspect-[4/5] overflow-hidden bg-frost">
+      <div className="relative aspect-square overflow-hidden bg-frost">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {p.image ? (
-            <Image src={p.image.url} alt="" fill priority={priority} sizes="(min-width:1280px) 300px, (min-width:768px) 33vw, 50vw" className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
+            <Image src={p.image.url} alt="" fill priority={priority} sizes="(min-width:1280px) 240px, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw" className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
           ) : null}
-          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes="(min-width:1280px) 300px, 33vw" className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
+          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes="(min-width:1280px) 240px, (min-width:1024px) 25vw, 33vw" className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
         </Link>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {p.price.discountPercent ? <span className="chip bg-danger-soft text-white">{t('off', { percent: p.price.discountPercent })}</span> : null}
@@ -56,9 +56,9 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           <HeartIcon size={18} filled={inWish} />
         </button>
       </div>
-      <div className="flex flex-1 flex-col gap-1.5 p-3.5 sm:p-4">
-        {p.brand ? <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-muted">{p.brand.name}</p> : null}
-        <h3 className="font-display text-[15px] font-semibold leading-snug text-navy">
+      <div className="flex flex-1 flex-col gap-0.5 p-2.5 sm:p-3">
+        {p.brand ? <p className="text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">{p.brand.name}</p> : null}
+        <h3 className="font-display text-[13px] font-semibold leading-snug text-navy">
           <Link href={href} className="line-clamp-2 after:absolute after:inset-0 after:content-[''] focus:outline-none focus-visible:underline">
             {p.name}
           </Link>
@@ -75,7 +75,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
         </div>
         <Price price={p.price} locale={locale} />
         <p className={cx('text-xs font-medium', unavailable ? 'text-danger' : p.availability === 'low_stock' ? 'text-warning' : 'text-success')}>{ta(p.availability)}</p>
-        <div className="relative z-10 mt-auto flex items-center gap-2 pt-2">
+        <div className="relative z-10 mt-auto flex items-center gap-2 pt-1.5">
           {quickAdd ? (
             <button
               type="button"

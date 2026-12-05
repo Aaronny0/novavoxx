@@ -121,7 +121,7 @@ function RemoteWishlist() {
           <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
             {current.items.map((it) => (
               <li key={it.productId} className="flex flex-col gap-2">
-                {it.product ? <ProductCard product={it.product} /> : <div className="card grid aspect-[4/5] place-items-center p-4 text-center text-sm text-muted">{t('unavailable')}</div>}
+                {it.product ? <ProductCard product={it.product} /> : <div className="card grid aspect-square place-items-center p-4 text-center text-sm text-muted">{t('unavailable')}</div>}
                 {it.unavailable && it.product ? <p className="text-xs font-medium text-danger">{t('unavailable')}</p> : null}
                 {it.priceChange < 0 ? <p className="text-xs font-medium text-success">{t('priceDown', { percent: -it.priceChangePercent })}</p> : null}
                 {it.priceChange > 0 ? <p className="text-xs text-muted">{t('priceUp', { percent: it.priceChangePercent })}</p> : null}
