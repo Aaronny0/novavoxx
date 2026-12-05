@@ -14,3 +14,4 @@ allowBuilds:
   argon2: true
   '@scarf/scarf': false
   '@parcel/watcher': false
+  '@embedded-postgres/linux-x64': true
