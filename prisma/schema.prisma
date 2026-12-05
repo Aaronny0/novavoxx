@@ -9,6 +9,7 @@
 
 generator client {
   provider     = "prisma-client"
+  previewFeatures = ["partialIndexes"]
   output       = "../generated/prisma"
   moduleFormat = "cjs"
   // Imports sans extension : le client compilé par tsc (dist) doit pouvoir les résoudre.
@@ -312,6 +313,7 @@ model Address {
   user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@index([userId])
+  @@unique([userId], where: raw("\"isDefault\""), map: "addresses_one_default")
   @@map("addresses")
 }
 
@@ -518,6 +520,7 @@ model ProductVariant {
   sources    ProductSource[]
 
   @@index([productId, position])
+  @@unique([productId], where: raw("\"isDefault\""), map: "product_variants_one_default")
   @@map("product_variants")
 }
 
@@ -667,6 +670,8 @@ model ProductSource {
   @@unique([supplierId, externalReference])
   @@index([productId])
   @@index([variantId])
+  @@unique([productId], where: raw("\"isPrimary\" AND \"variantId\" IS NULL"), map: "product_sources_one_primary_product")
+  @@unique([productId, variantId], where: raw("\"isPrimary\" AND \"variantId\" IS NOT NULL"), map: "product_sources_one_primary_variant")
   @@map("product_sources")
 }
 
@@ -728,6 +733,7 @@ model Market {
   carts               Cart[]
   orders              Order[]
 
+  @@unique([isDefault], where: raw("\"isDefault\""), map: "markets_one_default")
   @@map("markets")
 }
 
@@ -872,6 +878,7 @@ model Order {
   @@index([userId, createdAt])
   @@index([status, createdAt])
   @@index([createdAt])
+  @@index([reservationExpiresAt], where: raw("status = 'PENDING_PAYMENT'"), map: "orders_pending_reservation")
   @@map("orders")
 }
 
@@ -1138,6 +1145,7 @@ model WishlistList {
   items     WishlistItem[]
 
   @@index([userId])
+  @@unique([userId], where: raw("\"isDefault\""), map: "wishlist_lists_one_default")
   @@map("wishlist_lists")
 }
 

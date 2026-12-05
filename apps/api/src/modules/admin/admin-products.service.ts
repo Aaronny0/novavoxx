@@ -94,6 +94,8 @@ export class AdminProductsService {
       else await tx.productVariant.delete({ where: { id: ex.id } });
     }
     const hasDefault = input.variants.some((v) => v.isDefault);
+    // Index unique partiel « une variante par défaut » : on retire l'ancien défaut avant d'écrire le nouveau.
+    await tx.productVariant.updateMany({ where: { productId }, data: { isDefault: false } });
     const ids: Record<string, string> = {};
     for (const [position, v] of input.variants.entries()) {
       const data = { sku: v.sku, priceAmount: v.priceAmount, weightGrams: v.weightGrams, status: v.status, fulfillmentMode: v.fulfillmentMode ?? null, position, isDefault: hasDefault ? v.isDefault : position === 0 };
