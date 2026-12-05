@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
   "framework": "nextjs",
-  "installCommand": "cd ../.. && npm install",
-  "buildCommand": "cd ../.. && npm run build -w @novavox/shared && npm run build -w @novavox/storefront"
+  "installCommand": "cd ../.. && npx --yes pnpm@11.25.0 install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm --filter @novavox/shared build && pnpm --filter @novavox/storefront build"
 }

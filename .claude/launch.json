@@ -3,7 +3,7 @@
   "configurations": [
     {
       "name": "storefront",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "run",
         "dev:web"
@@ -12,7 +12,7 @@
     },
     {
       "name": "api",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "pnpm",
       "runtimeArgs": [
         "run",
         "dev:api"
@@ -21,12 +21,11 @@
     },
     {
       "name": "storefront-snapshot",
-      "runtimeExecutable": "npm",
+      "runtimeExecutable": "pnpm",
       "runtimeArgs": [
-        "run",
-        "dev:snapshot",
-        "-w",
-        "@novavox/storefront"
+        "--filter",
+        "@novavox/storefront",
+        "dev:snapshot"
       ],
       "port": 3000
     },

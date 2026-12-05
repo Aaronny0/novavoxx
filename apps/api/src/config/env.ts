@@ -13,9 +13,23 @@ const envSchema = z.object({
   PAYMENT_PROVIDERS: z.string().default('test'),
   PAYMENT_TEST_WEBHOOK_SECRET: z.string().min(8).default('dev-webhook-secret-change-me'),
   STOREFRONT_URL: z.string().url().default('http://localhost:3000'),
-  MAIL_TRANSPORT: z.enum(['log']).default('log'),
+  MAIL_TRANSPORT: z.enum(['log', 'smtp']).default('log'),
+  SMTP_HOST: z.string().optional(),
+  SMTP_PORT: z.coerce.number().int().default(587),
+  SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  SMTP_USER: z.string().optional(),
+  SMTP_PASSWORD: z.string().optional(),
+  /** Expéditeur affiché ; par défaut « NOVAVOX <SMTP_USER> » (Gmail impose l'adresse authentifiée). */
+  MAIL_FROM: z.string().optional(),
+  /** Seuls ces e-mails peuvent ouvrir le back-office (séparés par des virgules). Vide = aucun accès admin. */
+  ALLOWED_ADMIN_EMAILS: z.string().default('').transform((v) => v.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
   NOVAVOX_ENV: z.enum(['development', 'staging', 'production']).default('development'),
-});
+}).superRefine((e, ctx) => {
+  if (e.MAIL_TRANSPORT !== 'smtp') return;
+  for (const k of ['SMTP_HOST', 'SMTP_USER', 'SMTP_PASSWORD'] as const) {
+    if (!e[k]) ctx.addIssue({ code: 'custom', path: [k], message: 'obligatoire avec MAIL_TRANSPORT=smtp' });
+  }
+}).transform((e) => ({ ...e, MAIL_FROM: e.MAIL_FROM ?? (e.SMTP_USER ? `NOVAVOX <${e.SMTP_USER}>` : undefined) }));
 
 export type Env = z.infer<typeof envSchema>;
 
@@ -23,8 +37,11 @@ let cached: Env | null = null;
 
 /** Variables d'environnement validées au démarrage : l'API refuse de démarrer si la configuration est invalide. */
 export function env(): Env {
-  if (cached) return cached;
-  const parsed = envSchema.safeParse(process.env);
+  return (cached ??= parseEnv(process.env));
+}
+
+export function parseEnv(source: Record<string, string | undefined>): Env {
+  const parsed = envSchema.safeParse(source);
   if (!parsed.success) {
     const issues = parsed.error.issues.map((i) => `${i.path.join('.')}: ${i.message}`).join('\n');
     throw new Error(`Configuration invalide :\n${issues}`);
@@ -36,6 +53,5 @@ export function env(): Env {
       throw new Error('Le prestataire de paiement "test" est interdit en production');
     }
   }
-  cached = parsed.data;
-  return cached;
+  return parsed.data;
 }
