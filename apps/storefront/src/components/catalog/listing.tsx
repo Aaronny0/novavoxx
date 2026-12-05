@@ -40,7 +40,7 @@ export async function Listing({ locale, searchParams, fixed = {}, hide = [] }: {
         <ActiveFilters facets={facets} params={sp} />
         {data.items.length ? (
           <>
-            <ProductGrid products={data.items} priorityCount={5} />
+            <ProductGrid products={data.items} priorityCount={6} />
             <Pagination page={data.page} totalPages={data.totalPages} />
           </>
         ) : (

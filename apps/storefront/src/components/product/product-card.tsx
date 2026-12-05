@@ -34,13 +34,13 @@ export function ProductCard({ product: p, priority = false }: { product: Product
   const quickAdd = p.variantCount === 1 && p.defaultVariantId && !unavailable;
 
   return (
-    <article className="group relative flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line transition-shadow duration-300 hover:shadow-card">
+    <article className="@container group relative flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line transition-shadow duration-300 hover:shadow-card">
       <div className="relative aspect-square overflow-hidden bg-frost">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {p.image ? (
-            <Image src={p.image.url} alt="" fill priority={priority} sizes="(min-width:1280px) 240px, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw" className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
+            <Image src={p.image.url} alt="" fill priority={priority} sizes="(min-width:1280px) 200px, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw" className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
           ) : null}
-          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes="(min-width:1280px) 240px, (min-width:1024px) 25vw, 33vw" className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
+          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes="(min-width:1280px) 200px, (min-width:1024px) 25vw, 33vw" className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
         </Link>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {p.price.discountPercent ? <span className="chip bg-danger-soft text-white">{t('off', { percent: p.price.discountPercent })}</span> : null}
@@ -81,12 +81,12 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               type="button"
               disabled={add.isPending}
               onClick={() => add.mutate({ variantId: p.defaultVariantId!, quantity: 1 }, { onSuccess: openCart })}
-              className="btn-primary btn-sm flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!"
+              className="btn-primary btn-sm min-w-0 flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!"
             >
               <BagIcon size={16} className="hidden min-[400px]:block" /> {t('addToCart')}
             </button>
           ) : (
-            <Link href={href} className={cx('btn-secondary btn-sm flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!', unavailable && 'pointer-events-none opacity-50')} aria-disabled={unavailable || undefined}>
+            <Link href={href} className={cx('btn-secondary btn-sm min-w-0 flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!', unavailable && 'pointer-events-none opacity-50')} aria-disabled={unavailable || undefined}>
               {t('chooseOptions')}
             </Link>
           )}
@@ -97,7 +97,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               const r = toggleCompare(p.id, max);
               if (r === 'full') notify('info', tcmp('limit', { max }));
             }}
-            className={cx('hidden size-9 shrink-0 sm:inline-flex items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
+            className={cx('hidden size-9 shrink-0 @[190px]:inline-flex items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
             aria-label={`${inCompare ? t('inCompare') : t('addToCompare')} — ${p.name}`}
           >
             <CompareIcon size={16} />
