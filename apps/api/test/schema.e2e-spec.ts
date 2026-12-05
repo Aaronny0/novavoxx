@@ -83,3 +83,35 @@ describe('Une seule valeur par défaut', () => {
     expect(await prisma.wishlistItem.count({ where: { productId: product.id, list: { userId: user.id } } })).toBe(1);
   });
 });
+
+describe('Garde-fous sur les montants', () => {
+  const CHECK_VIOLATION = /check constraint|23514/i;
+
+  async function makeOrder() {
+    const market = await prisma.market.findFirstOrThrow();
+    const key = randomUUID();
+    return prisma.order.create({
+      data: {
+        orderNumber: `T-${key.slice(0, 8)}`, email: 'check@test.local', marketId: market.id, locale: 'fr', currency: 'EUR',
+        subtotal: 1000, discountTotal: 0, shippingTotal: 0, taxTotal: 0, total: 1000, pricesIncludeTax: true,
+        customerSnapshot: {}, shippingAddress: {}, shippingMethod: {}, idempotencyKey: key,
+      },
+    });
+  }
+
+  it('refuse un total de commande négatif', async () => {
+    const order = await makeOrder();
+    await expect(prisma.$executeRawUnsafe(`UPDATE orders SET total = -1 WHERE id = $1::uuid`, order.id)).rejects.toThrow(CHECK_VIOLATION);
+  });
+
+  it('refuse une promotion à plus de 100 %', async () => {
+    const promo = await prisma.promotion.create({ data: { name: 'Test', translations: {}, type: 'PERCENTAGE', scope: 'ORDER', value: 1000, startsAt: new Date() } });
+    await expect(prisma.$executeRawUnsafe(`UPDATE promotions SET value = 10001 WHERE id = $1::uuid`, promo.id)).rejects.toThrow(CHECK_VIOLATION);
+  });
+
+  it('accepte un remboursement total', async () => {
+    const order = await makeOrder();
+    const payment = await prisma.payment.create({ data: { orderId: order.id, provider: 'test', amount: 1000, currency: 'EUR', idempotencyKey: randomUUID() } });
+    await expect(prisma.$executeRawUnsafe(`UPDATE payments SET "refundedAmount" = amount WHERE id = $1::uuid`, payment.id)).resolves.toBe(1);
+  });
+});
