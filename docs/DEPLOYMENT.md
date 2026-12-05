@@ -24,6 +24,24 @@ pnpm --filter @novavox/api start       # API (port API_PORT)
 pnpm --filter @novavox/storefront start   # Next.js (port 3000)
 ```
 
+### Base existante : vérifier avant `pnpm db:deploy`
+
+Les migrations du 2026-12-05 ajoutent des index « une seule valeur par défaut » et des contraintes sur les montants. Sur une base neuve, rien à faire. Sur une base qui contient déjà des données, lancez d'abord cette requête : chaque ligne renvoyée bloquerait la migration et doit être corrigée à la main.
+
+```sql
+SELECT 'addresses' AS t, "userId"::text AS k FROM addresses WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'wishlist_lists', "userId"::text FROM wishlist_lists WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'markets', 'default' FROM markets WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'product_variants', "productId"::text FROM product_variants WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'product_sources', concat("productId", '/', "variantId") FROM product_sources WHERE "isPrimary" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'orders', id::text FROM orders WHERE least(subtotal, "discountTotal", "shippingTotal", "taxTotal", total) < 0
+UNION ALL SELECT 'order_lines', id::text FROM order_lines WHERE "unitPrice" < 0 OR "unitDiscount" < 0 OR "unitDiscount" > "unitPrice" OR "taxAmount" < 0 OR total < 0
+UNION ALL SELECT 'payments', id::text FROM payments WHERE amount < 0 OR "refundedAmount" < 0
+UNION ALL SELECT 'refunds', id::text FROM refunds WHERE amount <= 0
+UNION ALL SELECT 'promotions', id::text FROM promotions WHERE value < 0 OR (type = 'PERCENTAGE' AND value > 10000) OR "endsAt" <= "startsAt"
+UNION ALL SELECT 'shipping_methods', id::text FROM shipping_methods WHERE "priceAmount" < 0 OR "minDays" < 0 OR "maxDays" < "minDays";
+```
+
 À prévoir :
 
 - PostgreSQL managé, avec TLS. Le serveur embarqué `scripts/dev-db.mjs` sert **uniquement** au développement.

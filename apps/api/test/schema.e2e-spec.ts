@@ -143,3 +143,38 @@ describe('Régressions relevées en revue', () => {
     expect(primaries.map((s) => s.id)).toEqual([other.id]);
   });
 });
+
+describe('Points mineurs de la relecture', () => {
+  it('refuse en 422 deux variantes par défaut envoyées à l’API', async () => {
+    const o = await agent();
+    await loginOwner(o);
+    const s = randomUUID().slice(0, 6);
+    const category = await prisma.category.findFirstOrThrow();
+    const res = await o.post(api('/admin/products')).set('Origin', ORIGIN).send({
+      reference: `DD-${s}`, categoryId: category.id, translations: [{ locale: 'fr', name: `Double ${s}` }],
+      variants: [{ sku: `DA-${s}`, priceAmount: 1000, isDefault: true }, { sku: `DB-${s}`, priceAmount: 2000, isDefault: true }],
+    });
+    expect(res.status, JSON.stringify(res.body)).toBe(422);
+    expect(res.body.code).toBe('validation.failed');
+  });
+
+  it('ajout d’adresse concurrent : la seconde n’échoue pas', async () => {
+    const a = await agent();
+    const email = await registerCustomer(a);
+    const user = await prisma.user.findUniqueOrThrow({ where: { email } });
+    const body = { firstName: 'T', lastName: 'U', countryCode: 'FR', city: 'Paris', street: 'Rue', phone: '+33600000000' };
+    // Double envoi du formulaire : les deux requêtes voient « aucune adresse » et veulent la marquer par défaut.
+    const results = await Promise.all([1, 2, 3, 4].map(() => a.post(api('/account/addresses')).set('Origin', ORIGIN).send(body)));
+    expect(results.map((r) => r.status), JSON.stringify(results.map((r) => r.body))).toEqual([201, 201, 201, 201]);
+    expect(await prisma.address.count({ where: { userId: user.id, isDefault: true } })).toBe(1);
+    expect(await prisma.address.count({ where: { userId: user.id } })).toBe(4);
+  });
+
+  it('refuse deux sources primaires pour la même variante', async () => {
+    const variant = await prisma.productVariant.findFirstOrThrow();
+    const supplier = await prisma.supplier.findFirstOrThrow();
+    const data = { productId: variant.productId, variantId: variant.id, supplierId: supplier.id, currency: 'EUR', isPrimary: true };
+    await prisma.productSource.create({ data });
+    await expect(prisma.productSource.create({ data })).rejects.toMatchObject({ code: 'P2002' });
+  });
+});

@@ -52,7 +52,7 @@ export const productUpsertSchema = z.object({
     fulfillmentMode: z.enum(['STOCKED', 'MADE_TO_ORDER', 'DROPSHIP', 'HYBRID']).nullable().optional(),
     alertThreshold: z.number().int().min(0).max(100_000).optional(),
     axes: z.array(z.object({ attributeId: uuid, optionId: uuid })).default([]),
-  })).min(1).max(200),
+  })).min(1).max(200).refine((vs) => vs.filter((v) => v.isDefault).length <= 1, 'Une seule variante par défaut'),
   images: z.array(z.object({
     url: mediaUrl,
     alt: i18nText.optional(),
