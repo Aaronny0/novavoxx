@@ -3,11 +3,22 @@
  * (nivora_it_<horodatage>), migrée, alimentée (référence + démo), puis supprimée à la fin.
  * Aucune base existante n'est jamais réinitialisée.
  */
+import { config } from 'dotenv';
 import { execSync } from 'node:child_process';
 import { resolve } from 'node:path';
 import { Client } from 'pg';
 
-const ADMIN_URL = process.env.TEST_ADMIN_DATABASE_URL ?? 'postgresql://nivora:nivora_dev@localhost:54329/postgres';
+config({ path: resolve(__dirname, '../../../.env'), quiet: true });
+
+/** Connexion d'administration : TEST_ADMIN_DATABASE_URL, sinon DATABASE_URL du .env sur la base `postgres`. */
+function adminUrl() {
+  if (process.env.TEST_ADMIN_DATABASE_URL) return process.env.TEST_ADMIN_DATABASE_URL;
+  if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL manquante dans .env : impossible de créer la base de test.');
+  const url = new URL(process.env.DATABASE_URL);
+  url.pathname = '/postgres';
+  return url.toString();
+}
+const ADMIN_URL = adminUrl();
 
 export default async function setup() {
   const root = resolve(__dirname, '../../..');
