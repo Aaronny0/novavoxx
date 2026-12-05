@@ -15,13 +15,13 @@ Toutes les variables sont décrites dans `.env.example`. L'API valide sa configu
 ## Procédure
 
 ```powershell
-npm ci
-npm run db:generate
-npm run db:deploy          # migrations (jamais `migrate dev` ni `reset` en production)
-npm run db:seed            # données de référence seulement (pas --demo en production)
-npm run build
-npm run start -w @novavox/api       # API (port API_PORT)
-npm run start -w @novavox/storefront   # Next.js (port 3000)
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm db:deploy          # migrations (jamais `migrate dev` ni `reset` en production)
+pnpm db:seed            # données de référence seulement (pas --demo en production)
+pnpm build
+pnpm --filter @novavox/api start       # API (port API_PORT)
+pnpm --filter @novavox/storefront start   # Next.js (port 3000)
 ```
 
 À prévoir :
@@ -43,7 +43,7 @@ Restauration dans une base **vide**, après avoir arrêté l'API :
 
 ```powershell
 pg_restore --no-owner --clean --if-exists --dbname="$env:DATABASE_URL" novavox-YYYYMMDD.dump
-npm run db:deploy   # applique les migrations postérieures à la sauvegarde
+pnpm db:deploy   # applique les migrations postérieures à la sauvegarde
 ```
 
 Testez une restauration au moins une fois par trimestre, dans une base jetable. Vérifiez ensuite `/health`, une fiche produit et la connexion au back-office.
@@ -62,12 +62,12 @@ Quand la boutique est déployée sur Vercel ou Netlify sans `API_INTERNAL_URL`, 
 Mettre la capture à jour après un changement de catalogue :
 
 ```powershell
-npm run dev:api                                   # API locale + base
-npm run dev:snapshot -w @novavox/storefront       # boutique en mode capture (port 3000)
-npm run snapshot -w @novavox/storefront           # parcourt toutes les pages et écrit la capture
+pnpm dev:api                                   # API locale + base
+pnpm --filter @novavox/storefront dev:snapshot       # boutique en mode capture (port 3000)
+pnpm --filter @novavox/storefront snapshot           # parcourt toutes les pages et écrit la capture
 ```
 
-Pour tester la vitrine en local, API arrêtée : `npm run dev:readonly -w @novavox/storefront`. Commitez et poussez ensuite `catalog-snapshot.json`.
+Pour tester la vitrine en local, API arrêtée : `pnpm --filter @novavox/storefront dev:readonly`. Commitez et poussez ensuite `catalog-snapshot.json`.
 
 ## Vercel (boutique + API + Postgres)
 

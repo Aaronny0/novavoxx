@@ -3,7 +3,7 @@
 # dans la variable Netlify API_INTERNAL_URL (ex. https://api.example.com/api/v1), puis redéployez.
 [build]
   base = "."
-  command = "npm run build -w @novavox/shared && npm run build -w @novavox/storefront"
+  command = "pnpm --filter @novavox/shared build && pnpm --filter @novavox/storefront build"
   publish = "apps/storefront/.next"
 
 [build.environment]

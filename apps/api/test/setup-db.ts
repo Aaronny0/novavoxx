@@ -21,8 +21,8 @@ export default async function setup() {
   url.pathname = `/${name}`;
   process.env.TEST_DATABASE_URL = url.toString();
   const env = { ...process.env, DATABASE_URL: url.toString(), NODE_ENV: 'test', SEED_OWNER_EMAIL: 'owner@test.local', SEED_OWNER_PASSWORD: 'OwnerTest2026-secure' };
-  execSync('npx prisma migrate deploy', { cwd: root, env, stdio: 'inherit' });
-  execSync('npx tsx prisma/seed/index.ts --demo', { cwd: root, env, stdio: 'inherit' });
+  execSync('pnpm exec prisma migrate deploy', { cwd: root, env, stdio: 'inherit' });
+  execSync('pnpm exec tsx prisma/seed/index.ts --demo', { cwd: root, env, stdio: 'inherit' });
 
   return async () => {
     if (process.env.KEEP_TEST_DB) return;

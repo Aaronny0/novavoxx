@@ -29,8 +29,8 @@ Ces décisions vous reviennent. Elles n'ont pas été tranchées à votre place,
 ## Technique (à arbitrer, aucun ne bloque le développement)
 
 15. **Sélecteur de produits (collections, promotions).** Le nom des produits n'est résolu que pour les 100 premiers. Au-delà, le sélecteur affiche l'identifiant. À améliorer si le catalogue dépasse quelques centaines de références.
-16. **`npm audit`** signale une vulnérabilité « high » dans la dépendance `effect`. Elle est tirée par la CLI Prisma, donc présente uniquement en développement et absente du runtime. Faut-il attendre le correctif de Prisma ?
-17. **Script d'installation de `@parcel/watcher`** non approuvé (`allowScripts`). Le dev fonctionne sans, avec un watcher de repli. Faut-il l'approuver ?
+16. **`pnpm audit`** signale une vulnérabilité « high » dans la dépendance `effect`. Elle est tirée par la CLI Prisma, donc présente uniquement en développement et absente du runtime. Faut-il attendre le correctif de Prisma ?
+17. **Script d'installation de `@parcel/watcher`** non approuvé (`allowBuilds` dans `pnpm-workspace.yaml`). Le dev fonctionne sans, avec un watcher de repli. Faut-il l'approuver ?
 18. **Avertissement de dépréciation `pg`** au démarrage de l'API. Il vient de l'adaptateur Prisma et n'a pas d'impact fonctionnel.
 19. **Tests e2e et base de données.** Les tests e2e créent de vraies commandes de test dans la base courante. Faut-il une base e2e dédiée, réinitialisée à chaque exécution ?
 20. **Hébergement.** Où déployer (Vercel + Render, un VPS, Scaleway, OVH…) ? Ce choix fixe la procédure exacte et l'outil de sauvegarde (voir `docs/DEPLOYMENT.md`).

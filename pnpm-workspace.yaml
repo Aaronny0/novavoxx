@@ -1,0 +1,16 @@
+packages:
+  - apps/*
+  - packages/*
+
+# Layout à plat comme npm : les apps importent @novavox/shared sans le déclarer en dépendance.
+nodeLinker: hoisted
+
+allowBuilds:
+  esbuild: true
+  prisma: true
+  '@prisma/engines': true
+  '@embedded-postgres/windows-x64': true
+  '@swc/core': true
+  argon2: true
+  '@scarf/scarf': false
+  '@parcel/watcher': false

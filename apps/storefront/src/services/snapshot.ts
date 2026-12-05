@@ -1,7 +1,7 @@
 /**
  * Vitrine en lecture seule : quand la boutique est déployée sans API (NOVAVOX_API_MISSING),
  * les lectures sont servies depuis une capture du catalogue (src/data/catalog-snapshot.json),
- * enregistrée en local avec `npm run snapshot -w @novavox/storefront`.
+ * enregistrée en local avec `pnpm --filter @novavox/storefront snapshot`.
  */
 type Snapshot = Record<string, unknown>;
 

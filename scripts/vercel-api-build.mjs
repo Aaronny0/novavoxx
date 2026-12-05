@@ -9,9 +9,9 @@ const run = (cmd) => {
 
 if (!process.env.DATABASE_URL) throw new Error('DATABASE_URL manquante : reliez la base Postgres au projet Vercel de l’API.');
 
-run('npx prisma generate');
-run('npx prisma migrate deploy');
+run('pnpm exec prisma generate');
+run('pnpm exec prisma migrate deploy');
 // SEED_DEMO=true : données de référence + catalogue de démonstration (idempotent). Sinon, référence seule.
-run('npx tsx prisma/seed/index.ts');
-run('npm run build -w @novavox/shared');
-run('npm run build -w @novavox/api');
+run('pnpm exec tsx prisma/seed/index.ts');
+run('pnpm --filter @novavox/shared build');
+run('pnpm --filter @novavox/api build');

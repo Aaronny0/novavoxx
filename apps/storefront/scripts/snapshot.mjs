@@ -1,5 +1,5 @@
 // Capture du catalogue pour la vitrine en ligne en lecture seule.
-// Prérequis : l'API locale (port 4000) et `npm run dev:snapshot -w @novavox/storefront` (port 3000).
+// Prérequis : l'API locale (port 4000) et `pnpm --filter @novavox/storefront dev:snapshot` (port 3000).
 // Parcourt toutes les pages du plan du site dans chaque langue (le serveur enregistre ses lectures),
 // puis ajoute les lectures faites par le navigateur (panier vide, suggestions, avis).
 import { readFileSync, rmSync, writeFileSync } from 'node:fs';
