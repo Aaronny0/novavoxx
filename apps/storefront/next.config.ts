@@ -20,7 +20,10 @@ const config: NextConfig = {
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     // Photos libres de droits Unsplash (vignettes de catégories).
-    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'images.icecat.biz' },
+    ],
   },
   // L'API est servie sous la même origine : cookies httpOnly first-party, pas de CORS côté navigateur.
   async rewrites() {

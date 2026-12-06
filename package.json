@@ -18,6 +18,7 @@
     "db:seed": "tsx prisma/seed/index.ts",
     "dev:api": "pnpm --filter @novavox/api dev",
     "dev:web": "pnpm --filter @novavox/storefront dev",
+    "catalog:sync-amazon": "node --env-file=.env scripts/sync-amazon-es.mjs",
     "build": "pnpm --filter @novavox/shared build && pnpm --filter @novavox/api build && pnpm --filter @novavox/storefront build",
     "typecheck": "pnpm -r --if-present typecheck",
     "test": "pnpm -r --if-present test",
