@@ -13,6 +13,8 @@ import { useAuthSuccess } from '@/hooks/use-auth-success';
 import { Field } from '@/components/checkout/checkout-form';
 import { AuthCard } from './auth-card';
 import { PasswordInput } from './password-input';
+import { IconField } from './icon-field';
+import { LockIcon, MailIcon, UserIcon } from '@/components/ui/icons';
 
 const schema = registerSchema.extend({ privacy: z.literal(true) });
 type Values = z.input<typeof schema>;
@@ -32,17 +34,17 @@ export function RegisterForm() {
       <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-4">
         <div className="grid gap-4 sm:grid-cols-2">
           <Field label={t('firstName')} id="firstName" error={e.firstName}>
-            <input id="firstName" autoComplete="given-name" className="field" aria-invalid={!!e.firstName} {...form.register('firstName')} />
+            <IconField icon={<UserIcon size={18} />}><input id="firstName" autoComplete="given-name" className="field" aria-invalid={!!e.firstName} {...form.register('firstName')} /></IconField>
           </Field>
           <Field label={t('lastName')} id="lastName" error={e.lastName}>
-            <input id="lastName" autoComplete="family-name" className="field" aria-invalid={!!e.lastName} {...form.register('lastName')} />
+            <IconField icon={<UserIcon size={18} />}><input id="lastName" autoComplete="family-name" className="field" aria-invalid={!!e.lastName} {...form.register('lastName')} /></IconField>
           </Field>
         </div>
         <Field label={t('email')} id="email" error={e.email}>
-          <input id="email" type="email" autoComplete="email" className="field" aria-invalid={!!e.email} {...form.register('email')} />
+          <IconField icon={<MailIcon size={18} />}><input id="email" type="email" autoComplete="email" placeholder={t('emailPlaceholder')} className="field" aria-invalid={!!e.email} {...form.register('email')} /></IconField>
         </Field>
         <Field label={t('password')} id="password" error={e.password} hint={t('passwordHint')}>
-          <PasswordInput id="password" autoComplete="new-password" aria-invalid={!!e.password} {...form.register('password')} />
+          <PasswordInput icon={<LockIcon size={18} />} placeholder="••••••••" id="password" autoComplete="new-password" aria-invalid={!!e.password} {...form.register('password')} />
         </Field>
         <label className="flex items-start gap-2.5 text-sm">
           <input type="checkbox" className="mt-0.5 size-4 accent-navy" {...form.register('privacy')} aria-invalid={!!e.privacy} />

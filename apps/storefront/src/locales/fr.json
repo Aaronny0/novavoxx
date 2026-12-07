@@ -483,7 +483,9 @@
     "perkWishlist": "Vos favoris enregistrés dans votre compte",
     "perkCheckout": "Commande plus rapide avec vos adresses",
     "or": "ou",
-    "newHere": "Nouveau sur NOVAVOX ?"
+    "newHere": "Nouveau sur NOVAVOX ?",
+    "emailPlaceholder": "vous@exemple.com",
+    "secure": "Connexion sécurisée · vos données restent chiffrées"
   },
   "account": {
     "title": "Mon compte",

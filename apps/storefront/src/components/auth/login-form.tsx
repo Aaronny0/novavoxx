@@ -12,6 +12,8 @@ import { useAuthSuccess } from '@/hooks/use-auth-success';
 import { Field } from '@/components/checkout/checkout-form';
 import { AuthCard } from './auth-card';
 import { PasswordInput } from './password-input';
+import { IconField } from './icon-field';
+import { LockIcon, MailIcon } from '@/components/ui/icons';
 
 export function LoginForm() {
   const t = useTranslations('auth');
@@ -25,10 +27,10 @@ export function LoginForm() {
     <AuthCard title={t('loginTitle')} intro={t('loginIntro')}>
       <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-4 sm:space-y-5">
         <Field label={t('email')} id="email" error={e.email}>
-          <input id="email" type="email" autoComplete="email" className="field" aria-invalid={!!e.email} {...form.register('email')} />
+          <IconField icon={<MailIcon size={18} />}><input id="email" type="email" autoComplete="email" placeholder={t('emailPlaceholder')} className="field" aria-invalid={!!e.email} {...form.register('email')} /></IconField>
         </Field>
         <Field label={t('password')} id="password" error={e.password}>
-          <PasswordInput id="password" autoComplete="current-password" aria-invalid={!!e.password} {...form.register('password')} />
+          <PasswordInput icon={<LockIcon size={18} />} placeholder="••••••••" id="password" autoComplete="current-password" aria-invalid={!!e.password} {...form.register('password')} />
         </Field>
         <div className="-mt-1 text-right text-[13px]">
           <Link href="/forgot-password" className="font-medium text-stone underline-offset-4 hover:text-black hover:underline">{t('forgot')}</Link>

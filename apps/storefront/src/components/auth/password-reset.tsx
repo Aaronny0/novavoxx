@@ -13,6 +13,8 @@ import { useErrorMessage } from '@/hooks/use-error-message';
 import { Field } from '@/components/checkout/checkout-form';
 import { AuthCard } from './auth-card';
 import { PasswordInput } from './password-input';
+import { IconField } from './icon-field';
+import { LockIcon, MailIcon } from '@/components/ui/icons';
 
 export function ForgotPasswordForm() {
   const t = useTranslations('auth');
@@ -26,7 +28,7 @@ export function ForgotPasswordForm() {
       ) : (
         <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-4">
           <Field label={t('email')} id="email" error={form.formState.errors.email}>
-            <input id="email" type="email" autoComplete="email" className="field" {...form.register('email')} />
+            <IconField icon={<MailIcon size={18} />}><input id="email" type="email" autoComplete="email" placeholder={t('emailPlaceholder')} className="field" {...form.register('email')} /></IconField>
           </Field>
           {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
           <button type="submit" disabled={m.isPending} className="btn-primary w-full">{t('send')}</button>
@@ -55,7 +57,7 @@ export function ResetPasswordForm() {
       ) : (
         <form onSubmit={form.handleSubmit((v) => m.mutate(v))} noValidate className="space-y-4">
           <Field label={t('password')} id="newPassword" error={form.formState.errors.newPassword} hint={t('passwordHint')}>
-            <PasswordInput id="newPassword" autoComplete="new-password" {...form.register('newPassword')} />
+            <PasswordInput icon={<LockIcon size={18} />} placeholder="••••••••" id="newPassword" autoComplete="new-password" {...form.register('newPassword')} />
           </Field>
           {m.isError ? <p role="alert" className="text-sm text-danger">{errorMessage(m.error)}</p> : null}
           <button type="submit" disabled={m.isPending} className="btn-primary w-full">{t('reset')}</button>
