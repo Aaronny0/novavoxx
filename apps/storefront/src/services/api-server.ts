@@ -56,7 +56,7 @@ export async function apiGet<T>(path: string, opts: ServerFetchOptions): Promise
 const recorded: Record<string, unknown> = {};
 async function recordSnapshot(key: string, body: unknown) {
   const fs = await import('node:fs');
-  // Fichier de travail : `npm run snapshot` le fusionne ensuite dans src/data/catalog-snapshot.json.
+  // Fichier de travail : `pnpm --filter @novavox/storefront snapshot` le fusionne ensuite dans src/data/catalog-snapshot.json.
   const file = `${process.cwd()}/.snapshot-recording.json`;
   if (!/^(fr|es):/.test(key)) return;
   recorded[key] = body;

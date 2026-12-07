@@ -70,10 +70,16 @@ export class UsersController {
   async addAddress(@CurrentUser() u: AuthUser, @ZBody(addressSchema) b: z.infer<typeof addressSchema>) {
     const count = await this.prisma.address.count({ where: { userId: u.id } });
     const isDefault = b.isDefault || count === 0;
-    return this.prisma.$transaction(async (tx) => {
-      if (isDefault) await tx.address.updateMany({ where: { userId: u.id }, data: { isDefault: false } });
-      return tx.address.create({ data: { ...b, isDefault, userId: u.id } });
-    });
+    try {
+      return await this.prisma.$transaction(async (tx) => {
+        if (isDefault) await tx.address.updateMany({ where: { userId: u.id }, data: { isDefault: false } });
+        return tx.address.create({ data: { ...b, isDefault, userId: u.id } });
+      });
+    } catch (e) {
+      // Double envoi : une requête concurrente vient de poser l'adresse par défaut (index unique partiel).
+      if ((e as { code?: string }).code === 'P2002' && !b.isDefault) return this.prisma.address.create({ data: { ...b, isDefault: false, userId: u.id } });
+      throw e;
+    }
   }
 
   @Put('addresses/:id')

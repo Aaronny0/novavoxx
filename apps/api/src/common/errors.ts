@@ -56,6 +56,10 @@ export class GlobalExceptionFilter implements ExceptionFilter {
     if (prismaCode === 'P2025') {
       return res.status(404).json({ statusCode: 404, code: 'not_found', message: 'Ressource introuvable' });
     }
+    // Contrainte CHECK PostgreSQL (SQLSTATE 23514) : donnée invalide, pas une panne du serveur.
+    if ((exception as { meta?: { driverAdapterError?: { cause?: { originalCode?: string } } } })?.meta?.driverAdapterError?.cause?.originalCode === '23514') {
+      return res.status(422).json({ statusCode: 422, code: 'constraint.check', message: 'Valeur refusée par une contrainte de cohérence' });
+    }
     this.logger.error({ msg: 'Unhandled error', method: req.method, url: req.url, err: exception instanceof Error ? exception.stack : exception });
     return res.status(HttpStatus.INTERNAL_SERVER_ERROR).json({ statusCode: 500, code: 'internal', message: 'Erreur interne' });
   }

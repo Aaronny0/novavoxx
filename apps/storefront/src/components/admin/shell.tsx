@@ -1,11 +1,12 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import NextLink from 'next/link';
-import { useQueryClient } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/hooks/use-session';
 import { api } from '@/services/api-client';
 import { cx } from '@/lib/format';
 import { Logo } from '@/components/layout/logo';
+import { AdminCodeGate } from './code-gate';
 
 const NAV: Array<{ group: string; items: Array<{ href: string; label: string; perm: string }> }> = [
   { group: 'Pilotage', items: [
@@ -44,7 +45,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   const { data: user, isLoading } = useSession();
   const pathname = usePathname();
   const qc = useQueryClient();
-  if (isLoading) return <p className="p-10 text-sm text-muted">Chargement…</p>;
+  const access = useQuery({
+    queryKey: ['admin-access', user?.id],
+    queryFn: () => api<{ allowed: boolean; verified: boolean }>('GET', '/auth/admin-access'),
+    enabled: !!user?.isStaff,
+  });
+  if (isLoading || (user?.isStaff && access.isLoading)) return <p className="p-10 text-sm text-muted">Chargement…</p>;
   if (!user) {
     return (
       <main id="main" className="grid min-h-dvh place-items-center bg-snow p-6">
@@ -68,6 +74,19 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
       </main>
     );
   }
+  if (!access.data?.allowed) {
+    return (
+      <main id="main" className="grid min-h-dvh place-items-center bg-snow p-6">
+        <div className="card max-w-md p-8 text-center">
+          <h1 className="text-xl font-semibold">Accès refusé</h1>
+          <p className="mt-2 text-sm text-muted">L’adresse {user.email} n’est pas autorisée à administrer la boutique.</p>
+          <a href="/fr" className="btn-secondary mt-6 inline-flex">Retour à la boutique</a>
+        </div>
+      </main>
+    );
+  }
+  // Code e-mail vérifié : toutes les requêtes admin refusées jusque-là (403) sont rejouées.
+  if (!access.data.verified) return <AdminCodeGate email={user.email} onVerified={() => void qc.invalidateQueries()} />;
   const can = (p: string) => user.permissions.includes(p);
   const logout = async () => {
     await api('POST', '/auth/logout').catch(() => null);

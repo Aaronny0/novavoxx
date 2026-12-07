@@ -15,13 +15,31 @@ Toutes les variables sont décrites dans `.env.example`. L'API valide sa configu
 ## Procédure
 
 ```powershell
-npm ci
-npm run db:generate
-npm run db:deploy          # migrations (jamais `migrate dev` ni `reset` en production)
-npm run db:seed            # données de référence seulement (pas --demo en production)
-npm run build
-npm run start -w @novavox/api       # API (port API_PORT)
-npm run start -w @novavox/storefront   # Next.js (port 3000)
+pnpm install --frozen-lockfile
+pnpm db:generate
+pnpm db:deploy          # migrations (jamais `migrate dev` ni `reset` en production)
+pnpm db:seed            # données de référence seulement (pas --demo en production)
+pnpm build
+pnpm --filter @novavox/api start       # API (port API_PORT)
+pnpm --filter @novavox/storefront start   # Next.js (port 3000)
+```
+
+### Base existante : vérifier avant `pnpm db:deploy`
+
+Les migrations du 2026-12-05 ajoutent des index « une seule valeur par défaut » et des contraintes sur les montants. Sur une base neuve, rien à faire. Sur une base qui contient déjà des données, lancez d'abord cette requête : chaque ligne renvoyée bloquerait la migration et doit être corrigée à la main.
+
+```sql
+SELECT 'addresses' AS t, "userId"::text AS k FROM addresses WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'wishlist_lists', "userId"::text FROM wishlist_lists WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'markets', 'default' FROM markets WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'product_variants', "productId"::text FROM product_variants WHERE "isDefault" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'product_sources', concat("productId", '/', "variantId") FROM product_sources WHERE "isPrimary" GROUP BY 1, 2 HAVING count(*) > 1
+UNION ALL SELECT 'orders', id::text FROM orders WHERE least(subtotal, "discountTotal", "shippingTotal", "taxTotal", total) < 0
+UNION ALL SELECT 'order_lines', id::text FROM order_lines WHERE "unitPrice" < 0 OR "unitDiscount" < 0 OR "unitDiscount" > "unitPrice" OR "taxAmount" < 0 OR total < 0
+UNION ALL SELECT 'payments', id::text FROM payments WHERE amount < 0 OR "refundedAmount" < 0
+UNION ALL SELECT 'refunds', id::text FROM refunds WHERE amount <= 0
+UNION ALL SELECT 'promotions', id::text FROM promotions WHERE value < 0 OR (type = 'PERCENTAGE' AND value > 10000) OR "endsAt" <= "startsAt"
+UNION ALL SELECT 'shipping_methods', id::text FROM shipping_methods WHERE "priceAmount" < 0 OR "minDays" < 0 OR "maxDays" < "minDays";
 ```
 
 À prévoir :
@@ -43,7 +61,7 @@ Restauration dans une base **vide**, après avoir arrêté l'API :
 
 ```powershell
 pg_restore --no-owner --clean --if-exists --dbname="$env:DATABASE_URL" novavox-YYYYMMDD.dump
-npm run db:deploy   # applique les migrations postérieures à la sauvegarde
+pnpm db:deploy   # applique les migrations postérieures à la sauvegarde
 ```
 
 Testez une restauration au moins une fois par trimestre, dans une base jetable. Vérifiez ensuite `/health`, une fiche produit et la connexion au back-office.
@@ -62,12 +80,12 @@ Quand la boutique est déployée sur Vercel ou Netlify sans `API_INTERNAL_URL`, 
 Mettre la capture à jour après un changement de catalogue :
 
 ```powershell
-npm run dev:api                                   # API locale + base
-npm run dev:snapshot -w @novavox/storefront       # boutique en mode capture (port 3000)
-npm run snapshot -w @novavox/storefront           # parcourt toutes les pages et écrit la capture
+pnpm dev:api                                   # API locale + base
+pnpm --filter @novavox/storefront dev:snapshot       # boutique en mode capture (port 3000)
+pnpm --filter @novavox/storefront snapshot           # parcourt toutes les pages et écrit la capture
 ```
 
-Pour tester la vitrine en local, API arrêtée : `npm run dev:readonly -w @novavox/storefront`. Commitez et poussez ensuite `catalog-snapshot.json`.
+Pour tester la vitrine en local, API arrêtée : `pnpm --filter @novavox/storefront dev:readonly`. Commitez et poussez ensuite `catalog-snapshot.json`.
 
 ## Vercel (boutique + API + Postgres)
 

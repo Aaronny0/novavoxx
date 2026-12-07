@@ -3,7 +3,7 @@ import createNextIntlPlugin from 'next-intl/plugin';
 
 const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/api/v1';
 // Déploiement sans API : vitrine en lecture seule servie depuis la capture du catalogue.
-// NOVAVOX_FORCE_SNAPSHOT=1 simule ce mode en local (`npm run dev:readonly -w @novavox/storefront`).
+// NOVAVOX_FORCE_SNAPSHOT=1 simule ce mode en local (`pnpm --filter @novavox/storefront dev:readonly`).
 const API_MISSING = Boolean(process.env.NOVAVOX_FORCE_SNAPSHOT || ((process.env.NETLIFY || process.env.VERCEL) && !process.env.API_INTERNAL_URL));
 
 const config: NextConfig = {
@@ -20,7 +20,10 @@ const config: NextConfig = {
     contentDispositionType: 'attachment',
     contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
     // Photos libres de droits Unsplash (vignettes de catégories).
-    remotePatterns: [{ protocol: 'https', hostname: 'images.unsplash.com' }],
+    remotePatterns: [
+      { protocol: 'https', hostname: 'images.unsplash.com' },
+      { protocol: 'https', hostname: 'images.icecat.biz' },
+    ],
   },
   // L'API est servie sous la même origine : cookies httpOnly first-party, pas de CORS côté navigateur.
   async rewrites() {

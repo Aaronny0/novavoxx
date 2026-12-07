@@ -9,12 +9,14 @@ import {
 import { ApiZodBody, ZBody } from '../../common/zod';
 import { CurrentUser, Public, type AppRequest, type AuthUser } from '../../common/request-context';
 import { AuthService } from './auth.service';
+import { AdminAccessService } from './admin-access.service';
 import { CART_COOKIE, REFRESH_COOKIE, clearAuthCookies, setAuthCookies } from './cookies';
 import { CartService } from '../cart/cart.service';
 import { WishlistService } from '../wishlist/wishlist.service';
 
 const client = (req: AppRequest) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
 const tokenSchema = z.object({ token: z.string().min(20).max(200) });
+const adminCodeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/) });
 const mergeSchema = z.object({ guestWishlist: z.array(z.string().uuid()).max(200).optional() });
 
 /** Limites strictes en production ; relâchées pour la suite d'intégration (nombreux comptes créés). */
@@ -23,7 +25,7 @@ const authLimit = (n: number) => (process.env.NODE_ENV === 'test' ? n * 100 : n)
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService, private readonly carts: CartService, private readonly wishlist: WishlistService) {}
+  constructor(private readonly auth: AuthService, private readonly carts: CartService, private readonly wishlist: WishlistService, private readonly adminAccess: AdminAccessService) {}
 
   @Public()
   @Throttle({ default: { limit: authLimit(5), ttl: 60_000 } })
@@ -74,6 +76,27 @@ export class AuthController {
   @Get('me')
   me(@CurrentUser() user: AuthUser) {
     return this.auth.me(user.id);
+  }
+
+  /** Back-office : e-mail autorisé (ALLOWED_ADMIN_EMAILS) et code e-mail déjà vérifié pour cette session ? */
+  @Get('admin-access')
+  adminAccessStatus(@CurrentUser() user: AuthUser) {
+    return this.adminAccess.status(user);
+  }
+
+  @Throttle({ default: { limit: authLimit(3), ttl: 60_000 } })
+  @HttpCode(204)
+  @Post('admin-code')
+  requestAdminCode(@CurrentUser() user: AuthUser, @Req() req: AppRequest) {
+    return this.adminAccess.requestCode(user, req.ip);
+  }
+
+  @Throttle({ default: { limit: authLimit(10), ttl: 60_000 } })
+  @HttpCode(204)
+  @Post('admin-code/verify')
+  @ApiZodBody(adminCodeSchema)
+  verifyAdminCode(@CurrentUser() user: AuthUser, @ZBody(adminCodeSchema) b: z.infer<typeof adminCodeSchema>, @Req() req: AppRequest) {
+    return this.adminAccess.verifyCode(user, b.code, req.ip);
   }
 
   /** Fusionne les favoris conservés localement par un visiteur après connexion (sans doublons). */

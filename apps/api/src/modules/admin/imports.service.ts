@@ -17,7 +17,7 @@ import { rebuildSearchText } from '../search/search-text';
  *   reference, sku, category_code, name_fr, price
  * Facultatives :
  *   name_es, brand, short_description_fr, short_description_es, description_fr, description_es,
- *   stock, image_urls (séparées par |), supplier_reference, cost, mode
+ *   stock, image_urls (séparées par |, https:// ou chemin local /…), supplier_reference, cost, mode
  * Le prix est en unités majeures (ex. 129.90) dans la devise de référence du catalogue.
  */
 const REQUIRED = ['reference', 'sku', 'category_code', 'name_fr', 'price'] as const;
@@ -86,7 +86,8 @@ export class ImportsService {
       const cost = r['cost'] ? Number(String(r['cost']).replace(',', '.')) : undefined;
       if (cost !== undefined && (!Number.isFinite(cost) || cost < 0)) errors.push('cost.invalid');
       const imageUrls = (r['image_urls'] ?? '').split('|').map((s) => s.trim()).filter(Boolean);
-      if (imageUrls.some((u) => !/^https:\/\/\S+$/.test(u))) errors.push('image_urls.invalid');
+      // URL https distante, ou chemin servi par la boutique elle-même (ex. /catalog/amazon/x.jpg).
+      if (imageUrls.some((u) => !/^(https:\/\/\S+|\/(?!\/)[\w\-./]+)$/.test(u) || u.includes('..'))) errors.push('image_urls.invalid');
       const mode = (r['mode'] ?? 'STOCKED').toUpperCase();
       if (!MODES.includes(mode)) errors.push('mode.invalid');
 

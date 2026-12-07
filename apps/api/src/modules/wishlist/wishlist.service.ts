@@ -12,7 +12,14 @@ export class WishlistService {
 
   private async defaultList(userId: string) {
     const found = await this.prisma.wishlistList.findFirst({ where: { userId, isDefault: true } });
-    return found ?? this.prisma.wishlistList.create({ data: { userId, name: 'Favoris', isDefault: true } });
+    if (found) return found;
+    try {
+      return await this.prisma.wishlistList.create({ data: { userId, name: 'Favoris', isDefault: true } });
+    } catch (e) {
+      // Une requête concurrente vient de créer la liste par défaut (index unique partiel) : on la relit.
+      if ((e as { code?: string }).code === 'P2002') return this.prisma.wishlistList.findFirstOrThrow({ where: { userId, isDefault: true } });
+      throw e;
+    }
   }
 
   private async ownList(userId: string, listId: string) {
