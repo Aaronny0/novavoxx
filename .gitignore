@@ -17,3 +17,6 @@ generated/
 
 # Capture du catalogue (fichier de travail)
 .snapshot-recording.json
+
+# Collecte eMAG.ro (fichiers de travail ; les photos retenues sont copiées dans la boutique)
+/emag-ro-collecte/
