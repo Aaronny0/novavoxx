@@ -13,8 +13,8 @@ export function AnnouncementRotator({ items }: { items: Array<{ id: string; text
   const a = items[i]!;
   return (
     <div className="bg-navy text-[13px] text-white/90" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
-      <div className="container-page flex h-9 items-center justify-center text-center">
-        <p key={a.id} className="animate-fade-up truncate">
+      <div className="container-page flex min-h-9 items-center justify-center py-1.5 text-center">
+        <p key={a.id} className="line-clamp-2 animate-fade-up text-xs leading-snug sm:text-[13px]">
           {a.href ? (
             <a href={a.href} className="underline decoration-white/30 underline-offset-4 hover:decoration-white">
               {a.text}

@@ -21,8 +21,8 @@ import { useNotificationText } from './notification-text';
 
 function Panel({ title, children, action }: { title: string; children: React.ReactNode; action?: React.ReactNode }) {
   return (
-    <section className="card p-5 sm:p-6">
-      <div className="mb-5 flex items-center justify-between gap-3">
+    <section className="card p-4 sm:p-6">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
         <h2 className="text-lg font-semibold">{title}</h2>
         {action}
       </div>
@@ -318,9 +318,9 @@ function ReturnForm({ onDone }: { onDone: () => void }) {
           <legend className="label">{t('selectLines')}</legend>
           <ul className="space-y-2">
             {order.data.lines.map((l) => (
-              <li key={l.id} className="flex items-center gap-3 text-sm">
+              <li key={l.id} className="flex flex-wrap items-center gap-3 text-sm">
                 {l.imageUrl ? <span className="relative size-10 overflow-hidden rounded bg-white"><Image src={l.imageUrl} alt="" fill sizes="40px" className="object-cover" /></span> : null}
-                <span className="flex-1">{l.name}{l.variantLabel ? ` · ${l.variantLabel}` : ''}</span>
+                <span className="min-w-0 flex-1">{l.name}{l.variantLabel ? ` · ${l.variantLabel}` : ''}</span>
                 <label className="flex items-center gap-2 text-xs text-muted">
                   {tc('quantity')}
                   <select className="field h-9 w-20" value={qty[l.id] ?? 0} onChange={(e) => setQty((s) => ({ ...s, [l.id]: Number(e.target.value) }))}>

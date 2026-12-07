@@ -49,11 +49,11 @@ export default async function ProductPage({ params }: Props) {
   const header = (
     <div className="mb-6">
       {p.brand ? <p className="eyebrow">{p.brand.name}</p> : null}
-      <h1 className="mt-2 text-[26px] font-bold leading-tight sm:text-[34px]">{p.name}</h1>
+      <h1 className="mt-2 text-balance text-[clamp(1.5rem,1.15rem+1.5vw,2.125rem)] font-bold leading-tight">{p.name}</h1>
       <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
         <span>{t('reference', { ref: p.reference })}</span>
         {p.rating.count ? (
-          <a href="#reviews" className="inline-flex items-center gap-1.5 hover:text-navy">
+          <a href="#reviews" className="inline-flex items-center gap-1.5 hover:text-navy pointer-coarse:min-h-11">
             <Stars value={p.rating.average} /> {p.rating.average.toFixed(1)} ({p.rating.count})
           </a>
         ) : null}
@@ -89,7 +89,7 @@ export default async function ProductPage({ params }: Props) {
       <Breadcrumb items={p.breadcrumb} locale={locale} />
       <ProductView product={p} header={header} />
 
-      <div className="mt-16 grid gap-12 lg:grid-cols-[1.4fr_1fr]">
+      <div className="mt-12 grid grid-cols-1 gap-10 sm:mt-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] lg:gap-12">
         {p.description ? (
           <section aria-labelledby="desc">
             <h2 id="desc" className="mb-4 text-xl font-semibold">{t('description')}</h2>
@@ -101,7 +101,7 @@ export default async function ProductPage({ params }: Props) {
             <h2 id="specs" className="mb-4 text-xl font-semibold">{t('specs')}</h2>
             <dl className="divide-y divide-line overflow-hidden rounded-lg bg-white ring-1 ring-line">
               {p.attributes.map((a) => (
-                <div key={a.code} className="grid grid-cols-2 gap-4 px-4 py-3 text-sm">
+                <div key={a.code} className="grid grid-cols-[repeat(2,minmax(0,1fr))] gap-4 px-4 py-3 text-sm">
                   <dt className="text-muted">{a.name}</dt>
                   <dd className="font-medium text-ink">{a.value}</dd>
                 </div>
@@ -119,13 +119,13 @@ export default async function ProductPage({ params }: Props) {
       <section aria-labelledby="faq-title" className="mt-16 max-w-3xl">
         <h2 id="faq-title" className="mb-4 text-xl font-semibold">{t('faq')}</h2>
         <div className="divide-y divide-line rounded-lg bg-white ring-1 ring-line">
-          <details className="group px-5 py-4">
-            <summary className="cursor-pointer list-none font-medium text-navy marker:hidden">{t('faqShipping')}</summary>
+          <details className="group px-5 py-1">
+            <summary className="cursor-pointer list-none py-3 font-medium text-navy marker:hidden">{t('faqShipping')}</summary>
             <p className="mt-2 text-sm leading-6 text-muted">{t('faqShippingAnswer')}</p>
           </details>
           {trust?.returns ? (
-            <details className="group px-5 py-4">
-              <summary className="cursor-pointer list-none font-medium text-navy">{t('faqReturns')}</summary>
+            <details className="group px-5 py-1">
+              <summary className="cursor-pointer list-none py-3 font-medium text-navy">{t('faqReturns')}</summary>
               <p className="mt-2 text-sm leading-6 text-muted">{t('faqReturnsAnswer', { days: trust.returns.days })}</p>
             </details>
           ) : null}

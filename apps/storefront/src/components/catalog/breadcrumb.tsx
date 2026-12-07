@@ -17,7 +17,7 @@ export async function Breadcrumb({ items, locale }: { items: BreadcrumbItem[]; l
         }}
       />
       <nav aria-label={t('breadcrumb')} className="mb-5 text-sm">
-        <ol className="flex flex-wrap items-center gap-1.5 text-muted">
+        <ol className="flex flex-wrap items-center gap-x-1.5 text-muted [&_a]:inline-block [&_a]:pointer-coarse:py-2.5">
           <li>
             <Link href="/" className="hover:text-navy">{t('home')}</Link>
           </li>

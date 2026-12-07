@@ -28,7 +28,7 @@ export async function Trust({ trust, locale }: { trust: TrustView; locale: Local
               <span className="inline-flex size-11 shrink-0 items-center justify-center rounded-full bg-frost text-slate">
                 <Icon size={22} />
               </span>
-              <div>
+              <div className="min-w-0">
                 <p className="font-display text-sm font-semibold text-navy">{title}</p>
                 <p className="mt-1 text-sm leading-6 text-muted">{text}</p>
               </div>

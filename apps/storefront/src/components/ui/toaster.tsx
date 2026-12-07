@@ -8,6 +8,7 @@ import { cx } from '@/lib/format';
 export function Toaster() {
   const toast = useUi((s) => s.toast);
   const dismiss = useUi((s) => s.dismissToast);
+  const cartOpen = useUi((s) => s.cartOpen);
   const t = useTranslations('common');
   useEffect(() => {
     if (!toast) return;
@@ -15,7 +16,7 @@ export function Toaster() {
     return () => clearTimeout(id);
   }, [toast, dismiss]);
   return (
-    <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-4 z-[80] flex justify-center px-4 sm:bottom-6 sm:justify-end sm:px-6">
+    <div aria-live="polite" className={cx('pointer-events-none fixed inset-x-0 z-[80] flex justify-center px-4', cartOpen ? 'top-[4.5rem] sm:justify-start sm:px-6' : 'bottom-[calc(var(--buybar,0px)+var(--comparebar,0px)+1rem)] sm:justify-end sm:px-6')}>
       {toast ? (
         <div
           key={toast.id}
@@ -27,7 +28,7 @@ export function Toaster() {
         >
           <span aria-hidden className={cx('mt-1.5 size-1.5 shrink-0 rounded-full', toast.kind === 'error' ? 'bg-danger-soft' : toast.kind === 'success' ? 'bg-glacier' : 'bg-gold')} />
           <p className="flex-1">{toast.text}</p>
-          <button type="button" onClick={dismiss} className="-mr-1 opacity-70 hover:opacity-100" aria-label={t('close')}>
+          <button type="button" onClick={dismiss} className="tap -my-2 -mr-2 inline-flex items-center justify-center opacity-70 hover:opacity-100" aria-label={t('close')}>
             ×
           </button>
         </div>

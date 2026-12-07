@@ -8,10 +8,11 @@ import { useWishlist } from '@/hooks/use-wishlist';
 import { useCompareMax } from '@/hooks/use-settings';
 import { useLocalLists } from '@/stores/local-lists';
 import { useUi } from '@/stores/ui';
-import { HeartIcon, CompareIcon, BagIcon } from '@/components/ui/icons';
+import { HeartIcon, CompareIcon, CartIcon, SnowflakeIcon } from '@/components/ui/icons';
 import { cx } from '@/lib/format';
 import { Price } from './price';
 import { Stars } from './stars';
+import { PRODUCT_IMAGE_SIZES } from './grid';
 
 /** Carte produit réutilisable. Aucune information essentielle ne dépend du survol. */
 export function ProductCard({ product: p, priority = false }: { product: ProductCardView; priority?: boolean }) {
@@ -38,9 +39,13 @@ export function ProductCard({ product: p, priority = false }: { product: Product
       <div className="relative aspect-square overflow-hidden bg-frost">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {p.image ? (
-            <Image src={p.image.url} alt="" fill priority={priority} sizes="(min-width:1280px) 200px, (min-width:1024px) 25vw, (min-width:640px) 33vw, 50vw" className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
-          ) : null}
-          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes="(min-width:1280px) 200px, (min-width:1024px) 25vw, 33vw" className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
+            <Image src={p.image.url} alt="" fill priority={priority} sizes={PRODUCT_IMAGE_SIZES} className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
+          ) : (
+            <span className="flex size-full items-center justify-center text-line-strong">
+              <SnowflakeIcon size={40} />
+            </span>
+          )}
+          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes={PRODUCT_IMAGE_SIZES} className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
         </Link>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {p.price.discountPercent ? <span className="chip bg-danger-soft text-white">{t('off', { percent: p.price.discountPercent })}</span> : null}
@@ -51,7 +56,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           onClick={() => wish.toggle(p.id)}
           aria-pressed={inWish}
           aria-label={inWish ? t('removeFromWishlist', { name: p.name }) : t('addToWishlist', { name: p.name })}
-          className={cx('absolute right-2 top-2 z-10 inline-flex size-9 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-line transition-colors hover:bg-white', inWish ? 'text-danger-soft' : 'text-navy')}
+          className={cx('absolute right-2 top-2 z-10 inline-flex size-9 pointer-coarse:size-11 items-center justify-center rounded-full bg-white/90 shadow-sm ring-1 ring-line transition-colors hover:bg-white', inWish ? 'text-danger-soft' : 'text-navy')}
         >
           <HeartIcon size={18} filled={inWish} />
         </button>
@@ -83,7 +88,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               onClick={() => add.mutate({ variantId: p.defaultVariantId!, quantity: 1 }, { onSuccess: openCart })}
               className="btn-primary btn-sm min-w-0 flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!"
             >
-              <BagIcon size={16} className="hidden min-[400px]:block" /> {t('addToCart')}
+              <CartIcon size={16} className="hidden shrink-0 @[13rem]:block" /> {t('addToCart')}
             </button>
           ) : (
             <Link href={href} className={cx('btn-secondary btn-sm min-w-0 flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!', unavailable && 'pointer-events-none opacity-50')} aria-disabled={unavailable || undefined}>
@@ -97,7 +102,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
               const r = toggleCompare(p.id, max);
               if (r === 'full') notify('info', tcmp('limit', { max }));
             }}
-            className={cx('hidden size-9 shrink-0 @[190px]:inline-flex items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
+            className={cx('hidden size-9 pointer-coarse:size-11 shrink-0 @[190px]:inline-flex items-center justify-center rounded-md ring-1 transition-colors', inCompare ? 'bg-navy text-white ring-navy' : 'text-navy ring-line-strong hover:ring-navy')}
             aria-label={`${inCompare ? t('inCompare') : t('addToCompare')} — ${p.name}`}
           >
             <CompareIcon size={16} />

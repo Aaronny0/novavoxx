@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import Image from 'next/image';
 import { useTranslations } from 'next-intl';
 import { Dialog } from '@/components/ui/dialog';
-import { ChevronLeft, ChevronRight, CloseIcon, ExpandIcon } from '@/components/ui/icons';
+import { ChevronLeft, ChevronRight, CloseIcon, ExpandIcon, SnowflakeIcon } from '@/components/ui/icons';
 import { cx } from '@/lib/format';
 
 export interface GalleryImage { id: string; url: string; alt: string }
@@ -20,7 +20,12 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
     const idx = images.findIndex((im) => im.id === activeId);
     if (idx >= 0) setI(idx);
   }, [activeId, images]);
-  if (!images.length) return <div className="aspect-square rounded-lg bg-frost" />;
+  if (!images.length)
+    return (
+      <div className="flex aspect-square items-center justify-center rounded-lg bg-frost text-line-strong">
+        <SnowflakeIcon size={64} />
+      </div>
+    );
   const go = (d: number) => setI((x) => (x + d + images.length) % images.length);
   const img = images[i]!;
   const onKey = (e: React.KeyboardEvent) => {
@@ -28,13 +33,14 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
     if (e.key === 'ArrowLeft') go(-1);
   };
   return (
-    <section aria-label={t('gallery')} aria-roledescription="carousel" onKeyDown={onKey} className="lg:sticky lg:top-36">
-      <div className="flex flex-col-reverse gap-3 md:flex-row">
+    <section aria-label={t('gallery')} aria-roledescription="carousel" onKeyDown={onKey} className="min-w-0 lg:sticky lg:top-36 lg:self-start short:static">
+      {/* Au-delà de 768 px, l'image carrée ne dépasse jamais la hauteur de l'écran (miniatures : 5,75 rem). */}
+      <div className="mx-auto flex flex-col-reverse gap-3 md:max-w-[max(26rem,calc(100dvh-5rem))] md:flex-row">
         {images.length > 1 ? (
-          <ul className="flex gap-2 overflow-x-auto md:max-h-[560px] md:flex-col md:overflow-y-auto" aria-label={t('gallery')}>
+          <ul className="flex shrink-0 gap-2 overflow-x-auto p-0.5 md:max-h-[560px] md:flex-col md:overflow-y-auto" aria-label={t('gallery')}>
             {images.map((im, idx) => (
               <li key={im.id}>
-                <button type="button" onClick={() => setI(idx)} aria-current={idx === i} aria-label={t('image', { index: idx + 1, total: images.length })} className={cx('relative block size-16 overflow-hidden rounded-md bg-frost ring-2 transition md:size-20', idx === i ? 'ring-navy' : 'ring-transparent hover:ring-line-strong')}>
+                <button type="button" onClick={() => setI(idx)} aria-current={idx === i} aria-label={t('image', { index: idx + 1, total: images.length })} className={cx('relative block size-16 shrink-0 overflow-hidden rounded-md bg-frost ring-2 transition md:size-20', idx === i ? 'ring-navy' : 'ring-transparent hover:ring-line-strong')}>
                   <Image src={im.url} alt="" fill sizes="80px" className="object-cover" />
                 </button>
               </li>
@@ -42,12 +48,13 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
           </ul>
         ) : null}
         <div
-          className="relative aspect-square flex-1 cursor-zoom-in overflow-hidden rounded-lg bg-frost"
-          onMouseMove={(e) => {
+          className="relative aspect-square w-full min-w-0 cursor-zoom-in self-start overflow-hidden rounded-lg bg-frost md:w-auto md:flex-1"
+          onPointerMove={(e) => {
+            if (e.pointerType !== 'mouse') return;
             const r = e.currentTarget.getBoundingClientRect();
             setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
           }}
-          onMouseLeave={() => setZoom(null)}
+          onPointerLeave={() => setZoom(null)}
           onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
           onTouchEnd={(e) => {
             if (touch.current == null) return;
@@ -61,26 +68,26 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
             alt={img.alt}
             fill
             priority
-            sizes="(min-width:1024px) 50vw, 100vw"
+            sizes="(min-width:980px) 50vw, 100vw"
             className="object-cover transition-transform duration-200"
             style={zoom ? { transform: 'scale(1.8)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
           />
           <p className="sr-only" aria-live="polite">{t('image', { index: i + 1, total: images.length })}</p>
-          <button type="button" onClick={() => setFull(true)} className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line hover:bg-white" aria-label={t('fullscreen')}>
+          <button type="button" onClick={() => setFull(true)} className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line hover:bg-white" aria-label={t('fullscreen')}>
             <ExpandIcon size={18} />
           </button>
           {images.length > 1 ? (
             <>
-              <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line" aria-label={t('prevImage')}><ChevronLeft size={18} /></button>
-              <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 inline-flex size-10 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line" aria-label={t('nextImage')}><ChevronRight size={18} /></button>
+              <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line" aria-label={t('prevImage')}><ChevronLeft size={18} /></button>
+              <button type="button" onClick={() => go(1)} className="absolute right-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line" aria-label={t('nextImage')}><ChevronRight size={18} /></button>
             </>
           ) : null}
         </div>
       </div>
       <Dialog open={full} onClose={() => setFull(false)} label={t('gallery')} className="!max-w-5xl !bg-navy">
-        <div className="relative aspect-square w-full sm:aspect-[4/3]" onKeyDown={onKey}>
+        <div className="relative h-[min(90dvh,calc(100vw-2rem))] w-full sm:h-[min(88dvh,calc((100vw-2rem)*0.75),48rem)]" onKeyDown={onKey}>
           <Image src={img.url} alt={img.alt} fill sizes="100vw" className="object-contain" />
-          <button type="button" onClick={() => setFull(false)} className="absolute right-3 top-3 inline-flex size-10 items-center justify-center rounded-full bg-white text-navy" aria-label={t('closeFullscreen')}><CloseIcon /></button>
+          <button type="button" onClick={() => setFull(false)} className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-white text-navy" aria-label={t('closeFullscreen')}><CloseIcon /></button>
           {images.length > 1 ? (
             <>
               <button type="button" onClick={() => go(-1)} className="absolute left-3 top-1/2 inline-flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-navy" aria-label={t('prevImage')}><ChevronLeft /></button>

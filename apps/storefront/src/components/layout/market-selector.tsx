@@ -12,7 +12,7 @@ import { CloseIcon, GlobeIcon } from '@/components/ui/icons';
 const LANG_NAMES: Record<string, string> = { fr: 'Français', es: 'Español' };
 
 /** Sélecteur de destination (marché → prix, taxes, livraison) et de langue. */
-export function MarketSelector({ markets, activeCode }: { markets: MarketView[]; activeCode: string }) {
+export function MarketSelector({ markets, activeCode, variant = 'icon' }: { markets: MarketView[]; activeCode: string; variant?: 'icon' | 'row' }) {
   const t = useTranslations('header');
   const tc = useTranslations('common');
   const locale = useLocale() as Locale;
@@ -35,12 +35,20 @@ export function MarketSelector({ markets, activeCode }: { markets: MarketView[];
 
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex h-10 items-center gap-1.5 rounded-md px-2 text-sm font-medium text-navy hover:bg-frost" aria-haspopup="dialog">
-        <GlobeIcon />
-        <span className="hidden sm:inline">{activeCode}</span>
-        <span className="hidden text-muted sm:inline">· {locale.toUpperCase()}</span>
-        <span className="sr-only">{t('marketDialog')}</span>
-      </button>
+      {variant === 'row' ? (
+        <button type="button" onClick={() => setOpen(true)} className="flex min-h-11 w-full items-center gap-3 rounded-2xl bg-black/[0.04] px-4 py-2 text-left text-[13px] font-medium text-black" aria-haspopup="dialog">
+          <GlobeIcon />
+          <span className="flex-1">{t('marketDialog')}</span>
+          <span className="text-stone">{activeCode}</span>
+        </button>
+      ) : (
+        <button type="button" onClick={() => setOpen(true)} className="hidden h-11 w-10 shrink-0 items-center justify-center gap-1.5 rounded-md text-sm font-medium text-navy hover:bg-frost min-[360px]:inline-flex min-[400px]:w-11 xl:w-auto xl:px-2" aria-haspopup="dialog">
+          <GlobeIcon />
+          <span className="hidden xl:inline">{activeCode}</span>
+          <span className="hidden text-muted xl:inline">· {locale.toUpperCase()}</span>
+          <span className="sr-only">{t('marketDialog')}</span>
+        </button>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} label={t('marketDialog')}>
         <div className="p-6">
           <div className="mb-5 flex items-start justify-between gap-4">
@@ -48,7 +56,7 @@ export function MarketSelector({ markets, activeCode }: { markets: MarketView[];
               <h2 className="text-lg font-semibold">{t('marketDialog')}</h2>
               <p className="mt-1 text-sm text-muted">{t('marketHint')}</p>
             </div>
-            <button type="button" onClick={() => setOpen(false)} className="-mr-2 inline-flex size-10 items-center justify-center rounded-md hover:bg-frost" aria-label={tc('close')}>
+            <button type="button" onClick={() => setOpen(false)} className="-mr-2 inline-flex size-11 shrink-0 items-center justify-center rounded-md hover:bg-frost" aria-label={tc('close')}>
               <CloseIcon />
             </button>
           </div>

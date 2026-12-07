@@ -45,7 +45,7 @@ export default async function CategoryPage({ params, searchParams }: Props) {
       {c.node.children.length ? (
         <nav aria-label={t('subcategories')} className="-mt-2 mb-8 flex flex-wrap gap-2">
           {c.node.children.map((s) => (
-            <Link key={s.id} href={{ pathname: '/category/[slug]', params: { slug: s.slug } }} className="rounded-full bg-white px-4 py-2 text-sm font-medium text-navy ring-1 ring-line hover:ring-navy">
+            <Link key={s.id} href={{ pathname: '/category/[slug]', params: { slug: s.slug } }} className="tap inline-flex items-center rounded-full bg-white px-4 py-2 text-sm font-medium text-navy ring-1 ring-line hover:ring-navy">
               {s.name}
             </Link>
           ))}

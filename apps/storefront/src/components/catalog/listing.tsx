@@ -30,9 +30,9 @@ export async function Listing({ locale, searchParams, fixed = {}, hide = [] }: {
   const facets = data.facets.filter((f) => !hide.includes(f.code));
   const sp = Object.fromEntries(Object.entries(searchParams).map(([k, v]) => [k, Array.isArray(v) ? v.join(',') : (v ?? '')]));
   return (
-    <div className="lg:grid lg:grid-cols-[260px_1fr] lg:gap-10">
+    <div className="lg:grid lg:grid-cols-[230px_minmax(0,1fr)] lg:gap-8 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-10">
       <Filters facets={facets} total={data.total} hideToggles={hide} />
-      <div>
+      <div className="min-w-0">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <p className="text-sm text-muted" aria-live="polite">{tc('results', { count: data.total })}</p>
           <SortSelect value={(searchParams.sort as string) ?? fixed.sort ?? 'relevance'} />

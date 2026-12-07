@@ -128,7 +128,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
   const total = selectedShipping ? { amount: cart.total.amount - (cart.shippingEstimate?.amount ?? 0) + selectedShipping.price.amount, currency: cart.total.currency } : cart.total;
 
   return (
-    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid gap-8 lg:grid-cols-[1fr_400px]">
+    <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
       <div className="space-y-6">
         <Step n={1} title={t('steps.identification')}>
           {user ? (
@@ -159,7 +159,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
             </div>
           ) : null}
           <AddressFields prefix="shippingAddress" register={register} errors={errors.shippingAddress} countries={countries} countryNames={countryNames} />
-          <label className="mt-5 flex items-center gap-2.5 text-sm">
+          <label className="mt-5 flex items-center gap-2.5 text-sm pointer-coarse:min-h-11">
             <input type="checkbox" className="size-4 accent-navy" {...register('billingSame')} />
             {t('billingSame')}
           </label>
@@ -209,11 +209,12 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
         </Step>
       </div>
 
-      <aside className="lg:sticky lg:top-36 lg:self-start">
-        <div className="card space-y-5 p-6">
+      {/* Le récapitulatif défile seul s'il est plus haut que l'écran : le bouton reste atteignable. */}
+      <aside className="lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:self-start lg:overflow-y-auto lg:p-px">
+        <div className="card space-y-5 p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t('summaryTitle')}</h2>
-            <Link href="/cart" className="text-xs font-semibold text-slate underline underline-offset-4">{t('editCart')}</Link>
+            <Link href="/cart" className="tap inline-flex items-center justify-end text-xs font-semibold text-slate underline underline-offset-4">{t('editCart')}</Link>
           </div>
           <ul className="max-h-64 space-y-3 overflow-y-auto">
             {cart.lines.map((l) => (
@@ -235,7 +236,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
           </label>
           {errors.acceptTerms ? <p className="-mt-3 text-xs text-danger">{tv('terms')}</p> : null}
           {submitError ? <p role="alert" className="rounded-md bg-danger-soft/10 px-3 py-2 text-sm text-danger">{submitError}</p> : null}
-          <button type="submit" disabled={placing || cart.hasIssues || !selectedShipping} className="btn-primary w-full">
+          <button type="submit" disabled={placing || cart.hasIssues || !selectedShipping} className="btn-primary h-auto! min-h-11 w-full py-2 text-center">
             {placing ? t('placing') : t('placeOrder', { amount: money(total, locale) })}
           </button>
           <p className="text-xs leading-5 text-muted">{t('reservation')} {t('secure')}</p>
@@ -247,9 +248,9 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (
-    <section className="card p-5 sm:p-6" aria-labelledby={`step-${n}`}>
+    <section className="card p-4 sm:p-6" aria-labelledby={`step-${n}`}>
       <h2 id={`step-${n}`} className="mb-5 flex items-center gap-3 text-lg font-semibold">
-        <span aria-hidden className="inline-flex size-7 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">{n}</span>
+        <span aria-hidden className="inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-navy text-xs font-bold text-white">{n}</span>
         {title}
       </h2>
       {children}
@@ -301,7 +302,7 @@ function AddressFields({
   const id = (k: string) => `${prefix}-${k}`;
   const ac = prefix === 'shippingAddress' ? 'shipping' : 'billing';
   return (
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={t('firstName')} error={errors?.firstName} id={id('firstName')}>
         <input id={id('firstName')} autoComplete={`${ac} given-name`} className="field" aria-invalid={!!errors?.firstName} {...register(f('firstName'))} />
       </Field>
@@ -326,7 +327,7 @@ function AddressFields({
       <Field label={t('region')} error={errors?.region} id={id('region')} optional>
         <input id={id('region')} autoComplete={`${ac} address-level1`} className="field" {...register(f('region'))} />
       </Field>
-      <div className="grid grid-cols-[1fr_110px] gap-3 sm:col-span-2">
+      <div className="grid grid-cols-1 items-end gap-3 min-[420px]:grid-cols-[minmax(0,1fr)_9rem] sm:col-span-2">
         <Field label={t('street')} error={errors?.street} id={id('street')}>
           <input id={id('street')} autoComplete={`${ac} address-line1`} className="field" aria-invalid={!!errors?.street} {...register(f('street'))} />
         </Field>

@@ -31,28 +31,29 @@ export async function Header({ locale }: { locale: Locale }) {
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white">
       {/* Ligne principale : marque, catégories, recherche, actions */}
-      <div className="container-page flex h-16 items-center gap-3 lg:h-[84px] lg:gap-6">
-        <MobileMenu categories={categories} nav={nav} />
+      <div className="container-page flex h-14 items-center gap-1.5 md:h-16 md:gap-3 lg:h-[84px] lg:gap-4 xl:gap-6">
+        <MobileMenu categories={categories} nav={nav} market={active ? <MarketSelector markets={markets} activeCode={active.code} variant="row" /> : null} />
         <Logo />
-        <div className="hidden lg:block">
+        <div className="hidden self-stretch lg:flex">
           <MegaMenu categories={categories} label={th('shopByCategory')} />
         </div>
         <div className="hidden min-w-0 flex-1 md:block">
           <HeaderSearch categories={scopes} />
         </div>
-        <div className="ml-auto flex items-center gap-1 sm:gap-2 md:ml-0">
+        <div className="ml-auto flex shrink-0 items-center sm:gap-1 md:ml-0 lg:gap-2">
           {active ? <MarketSelector markets={markets} activeCode={active.code} /> : null}
           <HeaderActions />
         </div>
       </div>
-      <div className="container-page pb-3 md:hidden">
+      <div className="container-page pb-2 md:hidden">
         <HeaderSearch />
       </div>
       {/* Ligne secondaire : liens centrés */}
       <nav aria-label={t('categories')} className="hidden lg:block">
-        <ul className="container-page flex h-11 items-center justify-center gap-x-7 overflow-hidden">
-          {categories.slice(0, 7).map((c) => (
-            <li key={c.id}>
+        <ul className="container-page flex h-11 items-center justify-[safe_center] gap-x-5 overflow-x-auto [scrollbar-width:none] xl:gap-x-7 [&::-webkit-scrollbar]:hidden">
+          {categories.slice(0, 7).map((c, i) => (
+            // De 980 à 1279 px, les dernières catégories restent accessibles par « Toutes les catégories ».
+            <li key={c.id} className={i >= 4 ? 'hidden xl:block' : undefined}>
               <Link href={{ pathname: '/category/[slug]', params: { slug: c.slug } }} className={link}>
                 {c.name}
               </Link>

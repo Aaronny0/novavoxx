@@ -12,12 +12,14 @@ import { ChevronDown, CloseIcon, FilterIcon } from '@/components/ui/icons';
  */
 export function Filters({ facets, total, hideToggles = [] }: { facets: FacetView[]; total: number; hideToggles?: string[] }) {
   const t = useTranslations('catalog');
+  const tc = useTranslations('common');
   const [open, setOpen] = useState(false);
   const { pending } = useUrlParams();
   const body = <FilterBody facets={facets} hideToggles={hideToggles} />;
   return (
     <>
-      <div className="mb-4 lg:hidden">
+      {/* Reste sous l'en-tête pendant le défilement : les filtres sont toujours à portée. */}
+      <div className="sticky top-[var(--header-h)] z-30 -mx-4 mb-2 bg-snow/95 px-4 py-2 backdrop-blur sm:-mx-6 sm:px-6 lg:hidden">
         <button type="button" onClick={() => setOpen(true)} className="btn-secondary btn-sm">
           <FilterIcon size={16} /> {t('showFilters')}
         </button>
@@ -29,11 +31,11 @@ export function Filters({ facets, total, hideToggles = [] }: { facets: FacetView
       <Dialog open={open} onClose={() => setOpen(false)} side="left" label={t('filters')}>
         <div className="flex h-14 items-center justify-between border-b border-line px-4">
           <h2 className="text-base font-semibold">{t('filters')}</h2>
-          <button type="button" onClick={() => setOpen(false)} className="inline-flex size-10 items-center justify-center rounded-md hover:bg-frost" aria-label={t('filters')}>
+          <button type="button" onClick={() => setOpen(false)} className="inline-flex size-11 items-center justify-center rounded-md hover:bg-frost" aria-label={tc('close')}>
             <CloseIcon />
           </button>
         </div>
-        <div className="flex-1 overflow-y-auto px-4">{body}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4">{body}</div>
         <div className="border-t border-line p-4">
           <button type="button" className="btn-primary w-full" onClick={() => setOpen(false)}>
             {t('applyFilters', { count: total })}
@@ -61,10 +63,10 @@ function FilterBody({ facets, hideToggles }: { facets: FacetView[]; hideToggles:
           const selected = (params.get(key) ?? '').split(',').filter(Boolean);
           return (
             <Group key={f.code} title={f.name}>
-              <ul className="max-h-64 space-y-2 overflow-y-auto py-1 pr-1">
+              <ul className="max-h-64 space-y-2 overflow-y-auto py-1 pr-1 pointer-coarse:max-h-none pointer-coarse:space-y-0">
                 {f.options.map((o) => (
                   <li key={o.value}>
-                    <label className="flex cursor-pointer items-center gap-2.5 text-sm">
+                    <label className="flex cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
                       <input
                         type="checkbox"
                         className="size-4 accent-navy"
@@ -104,7 +106,7 @@ function FilterBody({ facets, hideToggles }: { facets: FacetView[]; hideToggles:
       <Group title={t('rating')}>
         <div className="space-y-2 py-1">
           {[4, 3].map((r) => (
-            <label key={r} className="flex cursor-pointer items-center gap-2.5 text-sm">
+            <label key={r} className="flex cursor-pointer items-center gap-2.5 text-sm pointer-coarse:min-h-11">
               <input type="radio" name="ratingMin" className="accent-navy" checked={params.get('ratingMin') === String(r)} onChange={() => set({ ratingMin: String(r) })} />
               {t('ratingAtLeast', { count: r })}
             </label>
@@ -121,7 +123,7 @@ function Group({ title, children, hideTitle }: { title: string; children: React.
   if (hideTitle) return <div className="py-4">{children}</div>;
   return (
     <div className="py-4">
-      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left text-sm font-semibold text-navy">
+      <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex w-full items-center justify-between text-left text-sm font-semibold text-navy pointer-coarse:min-h-11">
         {title}
         <ChevronDown size={16} className={`text-muted transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
@@ -134,7 +136,7 @@ function Group({ title, children, hideTitle }: { title: string; children: React.
 
 function Toggle({ label, checked, onChange }: { label: string; checked: boolean; onChange: (v: boolean) => void }) {
   return (
-    <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink">
+    <label className="flex cursor-pointer items-center gap-2.5 text-sm text-ink pointer-coarse:min-h-11">
       <input type="checkbox" className="size-4 accent-navy" checked={checked} onChange={(e) => onChange(e.target.checked)} />
       {label}
     </label>

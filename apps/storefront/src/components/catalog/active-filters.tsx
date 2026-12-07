@@ -36,14 +36,14 @@ export function ActiveFilters({ facets, params }: { facets: FacetView[]; params:
   return (
     <div className="mb-5 flex flex-wrap items-center gap-2" aria-label={t('activeFilters')}>
       {chips.map((c) => (
-        <button key={c.key} type="button" onClick={c.remove} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-navy ring-1 ring-line-strong hover:ring-navy" aria-label={t('removeFilter', { label: c.label })}>
+        <button key={c.key} type="button" onClick={c.remove} className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-medium text-navy ring-1 ring-line-strong hover:ring-navy pointer-coarse:min-h-11" aria-label={t('removeFilter', { label: c.label })}>
           {c.label} <span aria-hidden>×</span>
         </button>
       ))}
       <button
         type="button"
         onClick={() => set(Object.fromEntries(Object.keys(params).filter((k) => k !== 'sort' && k !== 'q').map((k) => [k, null])))}
-        className="text-xs font-semibold text-slate underline underline-offset-4"
+        className="tap text-xs font-semibold text-slate underline underline-offset-4"
       >
         {t('clearFilters')}
       </button>

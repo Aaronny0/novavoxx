@@ -7,7 +7,7 @@ import { Logo } from './logo';
 export async function Footer({ locale }: { locale: Locale }) {
   const [t, trust, markets] = await Promise.all([getTranslations('footer'), getTrust(locale).catch(() => null), getMarkets(locale).catch(() => [])]);
   const page = (slug: string) => ({ pathname: '/page/[slug]' as const, params: { slug } });
-  const link = 'text-[13px] text-stone transition-colors hover:text-black';
+  const link = 'inline-block text-[13px] text-stone transition-colors hover:text-black pointer-coarse:py-2.5';
   const heading = 'mb-4 font-sans text-[11px] font-bold uppercase tracking-wider text-black';
   const payments = trust?.paymentMethods ?? [];
 
@@ -51,7 +51,7 @@ export async function Footer({ locale }: { locale: Locale }) {
                   locale={l}
                   lang={l}
                   aria-current={l === locale ? 'true' : undefined}
-                  className={`rounded-[10px] px-3.5 py-2 text-[13px] transition-colors ${l === locale ? 'bg-ash text-white' : 'bg-black/[0.04] text-stone hover:bg-black/[0.08] hover:text-black'}`}
+                  className={`tap inline-flex items-center rounded-[10px] px-3.5 py-2 text-[13px] transition-colors ${l === locale ? 'bg-ash text-white' : 'bg-black/[0.04] text-stone hover:bg-black/[0.08] hover:text-black'}`}
                 >
                   {l === 'fr' ? 'Français' : 'Español'}
                 </Link>
@@ -66,7 +66,7 @@ export async function Footer({ locale }: { locale: Locale }) {
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h2 className={heading}>{col.title}</h2>
-              <ul className="space-y-2.5">
+              <ul className="space-y-2.5 pointer-coarse:space-y-0">
                 {col.links.map((l) => (
                   <li key={l.label}>
                     {'mail' in l ? <a className={`${link} break-all text-[12px] sm:text-[13px]`} href={`mailto:${l.mail}`}>{l.label}</a> : <Link className={link} href={l.href}>{l.label}</Link>}

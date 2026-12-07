@@ -14,6 +14,7 @@ function Base({ size = 20, children, ...rest }: P & { children: React.ReactNode 
 export const SearchIcon = (p: P) => (<Base {...p}><circle cx="11" cy="11" r="6.5" /><path d="m20 20-4.2-4.2" /></Base>);
 export const UserIcon = (p: P) => (<Base {...p}><circle cx="12" cy="8" r="3.6" /><path d="M4.5 20c1.3-3.6 4.2-5.3 7.5-5.3s6.2 1.7 7.5 5.3" /></Base>);
 export const HeartIcon = ({ filled, ...p }: P & { filled?: boolean }) => (<Base {...p} fill={filled ? 'currentColor' : 'none'}><path d="M12 20s-7.5-4.4-7.5-10.1A4.3 4.3 0 0 1 12 7.3a4.3 4.3 0 0 1 7.5 2.6C19.5 15.6 12 20 12 20Z" /></Base>);
+export const CartIcon = (p: P) => (<Base {...p}><path d="M2.5 4h2.2l2.1 10.4a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.2L19.8 7H6" /><circle cx="9.5" cy="19.5" r="1.4" /><circle cx="16.5" cy="19.5" r="1.4" /></Base>);
 export const BagIcon = (p: P) => (<Base {...p}><path d="M5 8h14l-1.1 11.2a1 1 0 0 1-1 .8H7.1a1 1 0 0 1-1-.8Z" /><path d="M9 10V7a3 3 0 0 1 6 0v3" /></Base>);
 export const MenuIcon = (p: P) => (<Base {...p}><path d="M4 7h16M4 12h16M4 17h16" /></Base>);
 export const CloseIcon = (p: P) => (<Base {...p}><path d="m6 6 12 12M18 6 6 18" /></Base>);

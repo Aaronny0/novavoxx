@@ -8,7 +8,7 @@ export function ProductView({ product, header }: { product: ProductDetailView; h
   const [imageId, setImageId] = useState<string | undefined>();
   const onVariantImage = useCallback((id: string | undefined) => setImageId(id), []);
   return (
-    <div className="grid gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1.1fr)_minmax(0,0.9fr)] lg:gap-14">
       <Gallery images={product.images} activeId={imageId} />
       <div>
         {header}

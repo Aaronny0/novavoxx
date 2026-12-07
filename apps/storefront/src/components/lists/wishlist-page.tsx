@@ -12,6 +12,7 @@ import { useUi } from '@/stores/ui';
 import { useLocalLists } from '@/stores/local-lists';
 import { ProductCard } from '@/components/product/product-card';
 import { ProductGrid } from '@/components/product/product-grid';
+import { PRODUCT_GRID } from '@/components/product/grid';
 import { cx } from '@/lib/format';
 
 interface ListItem { productId: string; addedAt: string; priceChange: number; priceChangePercent: number; product: ProductCardView | null; unavailable: boolean }
@@ -45,7 +46,7 @@ function GuestWishlist() {
     <>
       <p className="mt-3 flex flex-wrap items-center gap-2 rounded-md bg-frost px-4 py-3 text-sm text-slate">
         {t('guestNotice')}
-        <Link href={{ pathname: '/login', query: { next: '/wishlist' } }} className="link font-semibold">{ta('login')}</Link>
+        <Link href={{ pathname: '/login', query: { next: '/wishlist' } }} className="tap link inline-flex items-center font-semibold">{ta('login')}</Link>
       </p>
       <div className="mt-8">{ids.length === 0 ? <Empty /> : <ProductGrid products={ordered} cols="wide" />}</div>
     </>
@@ -87,13 +88,13 @@ function RemoteWishlist() {
   const others = lists.filter((l) => l.id !== current.id);
 
   return (
-    <div className="mt-6 grid gap-8 lg:grid-cols-[240px_1fr]">
+    <div className="mt-6 grid grid-cols-1 gap-8 lg:grid-cols-[240px_minmax(0,1fr)]">
       <aside aria-label={t('lists')}>
         <h2 className="eyebrow mb-3">{t('lists')}</h2>
         <ul className="space-y-1">
           {lists.map((l) => (
             <li key={l.id}>
-              <button type="button" onClick={() => setActive(l.id)} aria-current={l.id === current.id ? 'true' : undefined} className={cx('flex w-full items-center justify-between rounded-md px-3 py-2 text-left text-sm', l.id === current.id ? 'bg-navy text-white' : 'hover:bg-frost')}>
+              <button type="button" onClick={() => setActive(l.id)} aria-current={l.id === current.id ? 'true' : undefined} className={cx('flex w-full items-center justify-between gap-2 rounded-md px-3 py-2 text-left text-sm pointer-coarse:min-h-11', l.id === current.id ? 'bg-navy text-white' : 'hover:bg-frost')}>
                 <span className="truncate">{l.isDefault ? t('default') : l.name}</span>
                 <span className="text-xs opacity-75">{l.items.length}</span>
               </button>
@@ -103,11 +104,11 @@ function RemoteWishlist() {
         <form className="mt-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); if (newName.trim()) create.mutate(newName.trim()); }}>
           <label htmlFor="new-list" className="sr-only">{t('listName')}</label>
           <input id="new-list" className="field h-10" placeholder={t('newList')} value={newName} maxLength={60} onChange={(e) => setNewName(e.target.value)} />
-          <button type="submit" className="btn-secondary btn-sm" disabled={!newName.trim()}>+</button>
+          <button type="submit" className="btn-secondary btn-sm tap shrink-0" aria-label={t('newList')} disabled={!newName.trim()}>+</button>
         </form>
       </aside>
 
-      <section aria-labelledby="list-title">
+      <section aria-labelledby="list-title" className="@container min-w-0">
         <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
           <h2 id="list-title" className="text-lg font-semibold">{current.isDefault ? t('default') : current.name}</h2>
           {!current.isDefault ? (
@@ -118,16 +119,16 @@ function RemoteWishlist() {
           ) : null}
         </div>
         {current.items.length === 0 ? <Empty /> : (
-          <ul className="grid grid-cols-2 gap-x-4 gap-y-8 md:grid-cols-3 xl:grid-cols-4">
+          <ul className={cx(PRODUCT_GRID, 'gap-y-8!')}>
             {current.items.map((it) => (
-              <li key={it.productId} className="flex flex-col gap-2">
+              <li key={it.productId} className="flex min-w-0 flex-col gap-2">
                 {it.product ? <ProductCard product={it.product} /> : <div className="card grid aspect-square place-items-center p-4 text-center text-sm text-muted">{t('unavailable')}</div>}
                 {it.unavailable && it.product ? <p className="text-xs font-medium text-danger">{t('unavailable')}</p> : null}
                 {it.priceChange < 0 ? <p className="text-xs font-medium text-success">{t('priceDown', { percent: -it.priceChangePercent })}</p> : null}
                 {it.priceChange > 0 ? <p className="text-xs text-muted">{t('priceUp', { percent: it.priceChangePercent })}</p> : null}
                 <div className="flex flex-wrap gap-2">
                   {others.length ? (
-                    <select aria-label={t('moveTo')} className="field h-9 flex-1 text-xs" value="" onChange={(e) => e.target.value && move.mutate({ productId: it.productId, fromListId: current.id, toListId: e.target.value })}>
+                    <select aria-label={t('moveTo')} className="field h-9 min-w-0 flex-1 text-xs pointer-coarse:h-11" value="" onChange={(e) => e.target.value && move.mutate({ productId: it.productId, fromListId: current.id, toListId: e.target.value })}>
                       <option value="">{t('moveTo')}</option>
                       {others.map((o) => <option key={o.id} value={o.id}>{o.isDefault ? t('default') : o.name}</option>)}
                     </select>

@@ -31,12 +31,12 @@ export function CategoryGrid({ title, categories }: { title: string; categories:
     return () => window.removeEventListener('resize', update);
   }, [update]);
   const scroll = (dir: 1 | -1) => track.current?.scrollBy({ left: dir * track.current.clientWidth, behavior: 'smooth' });
-  const arrow = 'absolute top-1/2 z-10 hidden size-[25px] -translate-y-1/2 items-center justify-center rounded-full bg-white text-muted shadow-[0_1px_12px_rgba(0,0,0,0.12)] transition-transform hover:scale-110 md:flex';
+  const arrow = 'absolute top-1/2 z-10 hidden size-[25px] pointer-coarse:size-11 -translate-y-1/2 items-center justify-center rounded-full bg-white text-muted shadow-[0_1px_12px_rgba(0,0,0,0.12)] transition-transform hover:scale-110 md:flex';
 
   return (
     <section className="container-page py-8 sm:py-10" aria-labelledby="home-categories">
       <div className="bg-white">
-        <h2 id="home-categories" className="flex h-[60px] items-center border-b border-black/[0.05] px-5 font-sans text-base font-normal uppercase tracking-normal text-black/55">
+        <h2 id="home-categories" className="flex min-h-[60px] items-center border-b border-black/[0.05] px-5 py-2 font-sans text-base font-normal uppercase tracking-normal text-black/55">
           {title}
         </h2>
         <div className="relative">

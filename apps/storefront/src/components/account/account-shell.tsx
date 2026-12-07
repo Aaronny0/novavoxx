@@ -1,5 +1,5 @@
 'use client';
-import { useEffect } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useTranslations } from 'next-intl';
 import { useQueryClient } from '@tanstack/react-query';
 import { Link, usePathname, useRouter } from '@/i18n/navigation';
@@ -30,6 +30,11 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const qc = useQueryClient();
+  // Menu horizontal sur mobile : la rubrique ouverte est amenée à l'écran.
+  const showActive = useCallback((nav: HTMLElement | null) => {
+    const link = nav?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (nav && link) nav.scrollLeft = link.offsetLeft - (nav.clientWidth - link.offsetWidth) / 2;
+  }, []);
 
   useEffect(() => {
     if (!isLoading && !user) router.replace('/login');
@@ -49,18 +54,18 @@ export function AccountShell({ children }: { children: React.ReactNode }) {
       <div className="mb-8 flex flex-wrap items-end justify-between gap-4">
         <div>
           <p className="eyebrow">{t('title')}</p>
-          <h1 className="mt-1 text-3xl font-bold">{t('hello', { name: user.firstName })}</h1>
+          <h1 className="mt-1 text-[clamp(1.5rem,1.1rem+1.8vw,1.875rem)] font-bold">{t('hello', { name: user.firstName })}</h1>
         </div>
         <button type="button" onClick={logout} className="btn-secondary btn-sm">{ta('logout')}</button>
       </div>
-      <div className="grid gap-8 lg:grid-cols-[220px_1fr]">
-        <nav aria-label={t('title')} className="-mx-4 overflow-x-auto px-4 lg:mx-0 lg:px-0">
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8">
+        <nav ref={showActive} aria-label={t('title')} className="relative -mx-4 overflow-x-auto px-4 [scrollbar-width:thin] sm:-mx-6 sm:px-6 lg:mx-0 lg:px-0">
           <ul className="flex gap-1 lg:flex-col">
             {NAV.map((n) => {
               const active = n.href === '/account' ? pathname === '/account' : pathname.startsWith(n.href);
               return (
                 <li key={n.href}>
-                  <Link href={n.href as '/account'} aria-current={active ? 'page' : undefined} className={cx('block whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium', active ? 'bg-navy text-white' : 'text-ink hover:bg-white')}>
+                  <Link href={n.href as '/account'} aria-current={active ? 'page' : undefined} className={cx('flex items-center whitespace-nowrap rounded-md px-3 py-2 text-sm font-medium pointer-coarse:min-h-11', active ? 'bg-navy text-white' : 'text-ink hover:bg-white')}>
                     {t(n.key)}
                   </Link>
                 </li>

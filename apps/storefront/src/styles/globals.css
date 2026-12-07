@@ -44,6 +44,12 @@
   --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
 
+  /*
+   * Mise en page « ordinateur » dès 980 px : c'est la largeur qu'utilisent les navigateurs mobiles
+   * quand on demande la « version pour ordinateur ». Au défaut (1024 px), ce mode restait en mise en page mobile.
+   */
+  --breakpoint-lg: 61.25rem;
+
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 10px;
@@ -68,26 +74,49 @@
   }
 }
 
+/* Écrans peu hauts (téléphone en paysage, petites fenêtres) : moins d'éléments figés. */
+@custom-variant short (@media (max-height: 640px));
+
 @layer base {
-  html { -webkit-text-size-adjust: 100%; scroll-padding-top: 8rem; }
+  /* Hauteur de l'en-tête collant, partagée par tout ce qui se place dessous. */
+  :root { --header-h: 6.8125rem; }
+  @media (min-width: 48rem) { :root { --header-h: 4.0625rem; } }
+  @media (min-width: 61.25rem) { :root { --header-h: 8.0625rem; } }
+
+  @media (max-height: 30rem) and (max-width: 61.2rem) {
+    :root { --header-h: 0px; }
+    body > header { position: relative; }
+  }
+
+  /* `clip` (et non `hidden`) : empêche tout glissement latéral sans casser les éléments collants. */
+  /* Boutique seulement (contenu principal directement dans body) : le back-office garde son comportement. */
+  html:has(> body > main), body:has(> main) { overflow-x: clip; }
+  html { -webkit-text-size-adjust: 100%; scroll-padding-top: calc(var(--header-h) + 1rem); }
   body {
     @apply bg-snow text-ink font-sans antialiased;
     font-feature-settings: 'cv11', 'ss01';
+    overflow-wrap: break-word;
   }
+  /* Place réservée aux barres fixées en bas d'écran (achat, comparateur) : dans le pied de page quand il existe. */
+  body:not(:has(> footer)) { padding-bottom: calc(var(--buybar, 0px) + var(--comparebar, 0px)); }
+  button, a, label, summary, select { touch-action: manipulation; }
   h1, h2, h3, h4 { @apply font-display text-navy tracking-tight; }
   :focus-visible { outline: 2px solid var(--color-slate); outline-offset: 2px; border-radius: 2px; }
   ::selection { background: var(--color-glacier); color: var(--color-navy); }
   [hidden] { display: none !important; }
 }
 
-@utility container-page { @apply mx-auto w-full max-w-[1320px] px-4 sm:px-6 lg:px-8; }
+/* 1320 px jusqu'aux écrans d'ordinateur courants, puis s'élargit avec l'écran (grands moniteurs). */
+@utility container-page { @apply mx-auto w-full max-w-[clamp(1320px,92vw,1760px)] px-4 sm:px-6 lg:px-8; }
+/* Cible tactile d'au moins 44 px, uniquement au doigt : la souris garde la mise en page dense. */
+@utility tap { @apply pointer-coarse:min-h-11 pointer-coarse:min-w-11; }
 @utility eyebrow { @apply font-display text-xs font-semibold uppercase tracking-[0.18em] text-slate; }
 @utility btn { @apply inline-flex items-center justify-center gap-2 rounded-md px-5 h-11 text-sm font-semibold font-display transition-[background-color,color,box-shadow,transform] duration-200 disabled:cursor-not-allowed disabled:opacity-55 active:translate-y-px; }
 @utility btn-primary { @apply btn bg-navy text-white hover:bg-slate; }
 @utility btn-secondary { @apply btn bg-white text-navy ring-1 ring-line-strong hover:ring-navy; }
 @utility btn-ghost { @apply btn bg-transparent text-navy hover:bg-frost; }
 @utility btn-gold { @apply btn bg-gold text-navy hover:brightness-95; }
-@utility btn-sm { @apply h-9 px-3 text-[13px]; }
+@utility btn-sm { @apply h-9 px-3 text-[13px] pointer-coarse:h-11; }
 @utility field { @apply block w-full h-11 rounded-md border border-line-strong bg-white px-3 text-[15px] text-ink placeholder:text-muted-soft transition-colors focus:border-slate focus:outline-none focus:ring-2 focus:ring-glacier aria-[invalid=true]:border-danger-soft; }
 @utility label { @apply mb-1.5 block text-sm font-medium text-ink; }
 @utility card { @apply rounded-lg bg-white ring-1 ring-line; }
@@ -103,6 +132,15 @@
 .prose-nv blockquote { margin: 1rem 0; border-left: 2px solid var(--color-gold); background: var(--color-white); padding: 0.75rem 1rem; font-size: 0.875rem; }
 .prose-nv strong { font-weight: 600; color: var(--color-navy); }
 .prose-nv a { color: var(--color-slate); text-decoration: underline; text-underline-offset: 4px; }
+
+body:has(> footer) > footer::after { content: ''; display: block; height: calc(var(--buybar, 0px) + var(--comparebar, 0px)); }
+
+/* Au doigt : champs d'au moins 16 px (sinon iOS zoome à la saisie) et cases plus grandes. Hors calque pour primer. */
+@media (pointer: coarse) {
+  input:not([type='checkbox'], [type='radio']), select, textarea { font-size: max(16px, 1em); }
+  input[type='checkbox'], input[type='radio'] { width: 1.25rem; height: 1.25rem; flex-shrink: 0; }
+  label:has(> input[type='checkbox'], > input[type='radio']) { min-height: 2.75rem; }
+}
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

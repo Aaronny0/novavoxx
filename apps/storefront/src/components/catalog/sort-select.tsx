@@ -12,7 +12,7 @@ export function SortSelect({ value }: { value: string }) {
   return (
     <div className="flex items-center gap-2">
       <label htmlFor={id} className="text-sm text-muted">{t('sort')}</label>
-      <select id={id} value={value} onChange={(e) => set({ sort: e.target.value === 'relevance' ? null : e.target.value })} className="field h-10 w-auto py-0 pr-8 text-sm">
+      <select id={id} value={value} onChange={(e) => set({ sort: e.target.value === 'relevance' ? null : e.target.value })} className="field h-10 w-auto min-w-0 max-w-full py-0 pr-8 text-sm pointer-coarse:h-11">
         {SORTS.map((s) => (
           <option key={s} value={s}>{t(`sorts.${s}`)}</option>
         ))}

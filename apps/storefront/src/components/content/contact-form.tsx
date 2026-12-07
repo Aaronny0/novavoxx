@@ -79,7 +79,7 @@ export function ContactForm() {
             <button
               type="submit"
               disabled={send.isPending}
-              className="group inline-flex h-[47px] w-[250px] items-center justify-between rounded-full bg-white pl-[17px] pr-[2px] text-[15px] font-medium leading-[26px] text-black transition-all duration-300 hover:bg-snow disabled:cursor-not-allowed disabled:opacity-60"
+              className="group inline-flex h-[47px] w-[250px] max-w-full items-center justify-between rounded-full bg-white pl-[17px] pr-[2px] text-[15px] font-medium leading-[26px] text-black transition-all duration-300 hover:bg-snow disabled:cursor-not-allowed disabled:opacity-60"
             >
               <span>{t('send')}</span>
               <span className="flex size-[43px] shrink-0 items-center justify-center rounded-full bg-ember text-white transition-transform duration-300 group-hover:-translate-y-1 group-hover:translate-x-1">

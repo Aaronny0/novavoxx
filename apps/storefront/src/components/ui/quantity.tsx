@@ -6,8 +6,8 @@ export function Quantity({ value, max, onChange, disabled, label }: { value: num
   const t = useTranslations('common');
   const top = Math.max(1, Math.min(max ?? 99, 99));
   return (
-    <div className="inline-flex h-10 items-center rounded-md ring-1 ring-line-strong" role="group" aria-label={label ?? t('quantity')}>
-      <button type="button" disabled={disabled || value <= 1} onClick={() => onChange(value - 1)} className="inline-flex size-10 items-center justify-center text-navy disabled:opacity-40" aria-label={t('decrease')}>
+    <div className="inline-flex h-10 shrink-0 items-center rounded-md ring-1 ring-line-strong pointer-coarse:h-11" role="group" aria-label={label ?? t('quantity')}>
+      <button type="button" disabled={disabled || value <= 1} onClick={() => onChange(value - 1)} className="inline-flex size-10 items-center justify-center text-navy disabled:opacity-40 pointer-coarse:size-11" aria-label={t('decrease')}>
         <MinusIcon size={16} />
       </button>
       <input
@@ -24,7 +24,7 @@ export function Quantity({ value, max, onChange, disabled, label }: { value: num
         }}
         className="h-10 w-10 bg-transparent text-center text-sm font-semibold text-navy [appearance:textfield] focus:outline-none [&::-webkit-inner-spin-button]:appearance-none"
       />
-      <button type="button" disabled={disabled || value >= top} onClick={() => onChange(value + 1)} className="inline-flex size-10 items-center justify-center text-navy disabled:opacity-40" aria-label={t('increase')}>
+      <button type="button" disabled={disabled || value >= top} onClick={() => onChange(value + 1)} className="inline-flex size-10 items-center justify-center text-navy disabled:opacity-40 pointer-coarse:size-11" aria-label={t('increase')}>
         <PlusIcon size={16} />
       </button>
     </div>

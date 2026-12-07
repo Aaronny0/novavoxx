@@ -126,7 +126,7 @@ export function HeaderSearch({ categories: scopes = [] }: { categories?: Array<{
             aria-controls={listId}
             aria-autocomplete="list"
             aria-activedescendant={active >= 0 ? optId(active) : undefined}
-            className="h-full min-w-0 flex-1 rounded-full bg-transparent pl-12 pr-4 text-[15px] text-black placeholder:text-stone focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+            className="h-full min-w-0 flex-1 rounded-full bg-transparent pl-11 pr-3 text-[15px] text-black sm:pl-12 sm:pr-4 placeholder:text-stone focus:outline-none [&::-webkit-search-cancel-button]:hidden"
           />
           {scopes.length ? (
             <div className="relative hidden h-full shrink-0 items-center border-l border-black/10 2xl:flex">
@@ -150,13 +150,13 @@ export function HeaderSearch({ categories: scopes = [] }: { categories?: Array<{
             </div>
           ) : null}
         </div>
-        <button type="submit" aria-label={th('searchButton')} className="flex h-11 shrink-0 items-center justify-center rounded-full bg-navy px-4 text-[15px] font-semibold text-white transition-colors hover:bg-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glacier focus-visible:ring-offset-2 lg:h-12 lg:px-8">
-          <SearchIcon size={18} className="sm:hidden" />
-          <span className="hidden sm:inline">{th('searchButton')}</span>
+        <button type="submit" aria-label={th('searchButton')} className="flex h-11 shrink-0 items-center justify-center rounded-full bg-navy px-4 text-[15px] font-semibold text-white transition-colors hover:bg-slate focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-glacier focus-visible:ring-offset-2 lg:h-12 xl:px-8">
+          <SearchIcon size={18} className="xl:hidden" />
+          <span className="hidden xl:inline">{th('searchButton')}</span>
         </button>
       </form>
       {showPanel ? (
-        <div id={listId} role="listbox" aria-label={t('suggestions')} className="absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[70vh] animate-fade-up overflow-auto rounded-lg bg-white p-2 shadow-pop ring-1 ring-line">
+        <div id={listId} role="listbox" aria-label={t('suggestions')} className="absolute inset-x-0 top-[calc(100%+6px)] z-50 max-h-[min(70dvh,32rem,100dvh_-_10rem)] animate-fade-up overflow-auto overscroll-contain [&_a]:min-h-11 [&_button]:min-h-11 rounded-lg bg-white p-2 shadow-pop ring-1 ring-line">
           {debounced.length >= 2 && !isFetching && !products.length && !categories.length && !brands.length ? (
             <p className="px-3 py-4 text-sm text-muted">{t('noResults', { q: debounced })}</p>
           ) : null}

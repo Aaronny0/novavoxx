@@ -15,6 +15,7 @@ import { CompareIcon, HeartIcon, TruckIcon } from '@/components/ui/icons';
 import { formatDate, money, cx } from '@/lib/format';
 import { addBusinessDays } from '@/lib/delivery';
 import { Price } from './price';
+import { MobileBuyBar } from './mobile-buy-bar';
 
 /**
  * Sélection de variante sans rechargement : prix, stock, SKU et images suivent la combinaison choisie.
@@ -43,6 +44,7 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
   }, [p.variants]);
   const [sel, setSel] = useState<Record<string, string>>(initial);
   const [qty, setQty] = useState(1);
+  const [buyRow, setBuyRow] = useState<HTMLDivElement | null>(null);
 
   const variant = p.variants.find((v) => p.variantAxes.every((a) => v.axes[a.code]?.value === sel[a.code])) ?? (p.variantAxes.length === 0 ? p.variants[0] : undefined);
   useEffect(() => onVariantImage?.(variant?.imageIds[0]), [variant, onVariantImage]);
@@ -94,7 +96,7 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
                 <label
                   key={o.value}
                   className={cx(
-                    'relative inline-flex cursor-pointer items-center gap-2 rounded-md px-3.5 py-2 text-sm ring-1 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-slate',
+                    'tap relative inline-flex cursor-pointer items-center justify-center gap-2 rounded-md px-3.5 py-2 text-sm ring-1 transition has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-slate',
                     active ? 'bg-navy text-white ring-navy' : 'bg-white text-ink ring-line-strong hover:ring-navy',
                     state === 'none' && 'cursor-not-allowed opacity-35',
                     state === 'oos' && !active && 'text-muted line-through',
@@ -122,9 +124,9 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
         )}
       </div>
 
-      <div className="flex flex-wrap items-center gap-3">
+      <div ref={setBuyRow} className="flex flex-wrap items-center gap-3">
         <Quantity value={qty} max={maxQty} onChange={setQty} disabled={!canBuy} />
-        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('drawer')} className="btn-primary min-w-48 flex-1">
+        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('drawer')} className="btn-primary min-w-40 flex-1">
           {add.isPending ? t('adding') : t('addToCart')}
         </button>
       </div>
@@ -132,16 +134,16 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
         <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('checkout')} className="btn-gold col-span-2 sm:flex-1">
           {t('buyNow')}
         </button>
-        <button type="button" onClick={() => wish.toggle(p.id)} aria-pressed={inWish} className="btn-secondary whitespace-nowrap px-3! text-[13px]! sm:px-5! sm:text-sm!">
-          <HeartIcon size={18} filled={inWish} className={inWish ? 'text-danger-soft' : ''} /> {inWish ? t('wishlistRemove') : t('wishlistAdd')}
+        <button type="button" onClick={() => wish.toggle(p.id)} aria-pressed={inWish} className="btn-secondary h-auto! min-h-11 px-3! py-1.5 text-center text-[13px]! leading-tight sm:px-5! sm:text-sm!">
+          <HeartIcon size={18} filled={inWish} className={cx('shrink-0', inWish && 'text-danger-soft')} /> {inWish ? t('wishlistRemove') : t('wishlistAdd')}
         </button>
         <button
           type="button"
           aria-pressed={inCompare}
           onClick={() => toggleCompare(p.id, max) === 'full' && notify('info', tcmp('limit', { max }))}
-          className={cx('btn-secondary whitespace-nowrap px-3! text-[13px]! sm:px-5! sm:text-sm!', inCompare && 'ring-navy')}
+          className={cx('btn-secondary h-auto! min-h-11 px-3! py-1.5 text-center text-[13px]! leading-tight sm:px-5! sm:text-sm!', inCompare && 'ring-navy')}
         >
-          <CompareIcon size={18} /> {inCompare ? tcard('inCompare') : tcard('addToCompare')}
+          <CompareIcon size={18} className="shrink-0" /> {inCompare ? tcard('inCompare') : tcard('addToCompare')}
         </button>
       </div>
 
@@ -158,6 +160,14 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
           <p className="text-sm text-muted">{t('deliveryUnavailable')}</p>
         )}
       </div>
+
+      <MobileBuyBar
+        anchor={buyRow}
+        price={<Price price={(variant ?? p.variants[0])!.price} locale={locale} size="sm" />}
+        label={add.isPending ? t('adding') : canBuy ? t('addToCart') : variant ? ta(variant.availability) : t('unavailable')}
+        disabled={!canBuy || add.isPending}
+        onAdd={() => addToCart('drawer')}
+      />
     </div>
   );
 }

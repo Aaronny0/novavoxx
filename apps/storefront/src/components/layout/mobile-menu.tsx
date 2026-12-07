@@ -21,7 +21,7 @@ function Thumb({ c, onDark }: { c: CategoryNode; onDark?: boolean }) {
 }
 
 /** Navigation tactile (mobile / tablette) : tiroir arrondi, raccourcis compte, catégories illustrées avec sous-niveaux en glissé. */
-export function MobileMenu({ categories, nav }: { categories: CategoryNode[]; nav: Array<{ href: NavHref; label: string }> }) {
+export function MobileMenu({ categories, nav, market }: { categories: CategoryNode[]; nav: Array<{ href: NavHref; label: string }>; market?: React.ReactNode }) {
   const t = useTranslations('nav');
   const th = useTranslations('header');
   const ta = useTranslations('account');
@@ -47,7 +47,7 @@ export function MobileMenu({ categories, nav }: { categories: CategoryNode[]; na
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="group -ml-1.5 inline-flex size-10 items-center justify-center rounded-full transition-colors hover:bg-black/[0.05] lg:hidden"
+        className="group -ml-2.5 inline-flex size-11 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-black/[0.05] lg:hidden"
         aria-label={t('openMenu')}
       >
         <span aria-hidden className="flex w-[18px] flex-col items-start gap-[5px]">
@@ -59,18 +59,18 @@ export function MobileMenu({ categories, nav }: { categories: CategoryNode[]; na
         {/* En-tête */}
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           {current ? (
-            <button type="button" onClick={() => setCurrentId(null)} className="-ml-2 inline-flex items-center gap-1 rounded-full py-2 pl-1 pr-3 text-sm font-semibold text-black hover:bg-black/[0.05]">
+            <button type="button" onClick={() => setCurrentId(null)} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full py-2 pl-1 pr-3 text-sm font-semibold text-black hover:bg-black/[0.05]">
               <ChevronLeft size={18} /> {t('back')}
             </button>
           ) : (
             <span className="font-display text-xl font-bold text-black">{t('menu')}</span>
           )}
-          <button type="button" onClick={() => setOpen(false)} className="inline-flex size-10 items-center justify-center rounded-full bg-black/[0.05] text-black hover:bg-black/[0.09]" aria-label={t('closeMenu')}>
+          <button type="button" onClick={() => setOpen(false)} className="inline-flex size-11 items-center justify-center rounded-full bg-black/[0.05] text-black hover:bg-black/[0.09]" aria-label={t('closeMenu')}>
             <CloseIcon size={18} />
           </button>
         </div>
 
-        <nav aria-label={t('categories')} className="flex-1 overflow-y-auto px-3 pb-6">
+        <nav aria-label={t('categories')} className="flex-1 overflow-y-auto overscroll-contain px-3 pb-6">
           {current ? (
             /* Sous-niveau : catégorie choisie */
             <div key={current.id} className="animate-fade-up [animation-duration:200ms]">
@@ -92,7 +92,7 @@ export function MobileMenu({ categories, nav }: { categories: CategoryNode[]; na
                     {s.children.length ? (
                       <div className="flex flex-wrap gap-2 px-3 pb-3">
                         {s.children.map((leaf) => (
-                          <Link key={leaf.id} href={catHref(leaf.slug)} className="rounded-full bg-black/[0.05] px-3.5 py-1.5 text-[13px] text-ink hover:bg-black/[0.09]">
+                          <Link key={leaf.id} href={catHref(leaf.slug)} className="tap inline-flex items-center justify-center rounded-full bg-black/[0.05] px-3.5 py-1.5 text-[13px] text-ink hover:bg-black/[0.09]">
                             {leaf.name}
                           </Link>
                         ))}
@@ -144,15 +144,16 @@ export function MobileMenu({ categories, nav }: { categories: CategoryNode[]; na
                   <Link
                     key={n.href}
                     href={n.href}
-                    className={n.href === '/promotions' ? 'rounded-full bg-danger px-4 py-2 text-[13px] font-semibold text-white' : 'rounded-full px-4 py-2 text-[13px] font-medium text-black ring-1 ring-black/15 hover:bg-black/[0.04]'}
+                    className={`tap inline-flex items-center rounded-full px-4 py-2 text-[13px] ${n.href === '/promotions' ? 'bg-danger font-semibold text-white' : 'font-medium text-black ring-1 ring-black/15 hover:bg-black/[0.04]'}`}
                   >
                     {n.label}
                   </Link>
                 ))}
               </div>
 
-              {/* Langue */}
-              <div className="mx-4 mt-7 flex items-center justify-between rounded-2xl bg-black/[0.04] p-1.5 pl-4">
+              {/* Destination (absente de l'en-tête sur les écrans les plus étroits) et langue */}
+              {market ? <div className="mx-4 mt-7 min-[360px]:hidden">{market}</div> : null}
+              <div className="mx-4 mt-7 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/[0.04] p-1.5 pl-4">
                 <span className="text-[13px] text-stone">{th('language')}</span>
                 <div className="flex gap-1">
                   {(['fr', 'es'] as const).map((l) => (
@@ -162,7 +163,7 @@ export function MobileMenu({ categories, nav }: { categories: CategoryNode[]; na
                       locale={l}
                       lang={l}
                       aria-current={l === locale ? 'true' : undefined}
-                      className={`rounded-xl px-3.5 py-2 text-[13px] font-medium ${l === locale ? 'bg-carbon text-white' : 'text-stone hover:text-black'}`}
+                      className={`tap inline-flex items-center rounded-xl px-3 py-2 text-[13px] font-medium ${l === locale ? 'bg-carbon text-white' : 'text-stone hover:text-black'}`}
                     >
                       {l === 'fr' ? 'Français' : 'Español'}
                     </Link>

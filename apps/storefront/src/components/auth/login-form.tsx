@@ -33,7 +33,7 @@ export function LoginForm() {
           <PasswordInput icon={<LockIcon size={18} />} placeholder="••••••••" id="password" autoComplete="current-password" aria-invalid={!!e.password} {...form.register('password')} />
         </Field>
         <div className="-mt-1 text-right text-[13px]">
-          <Link href="/forgot-password" className="font-medium text-stone underline-offset-4 hover:text-black hover:underline">{t('forgot')}</Link>
+          <Link href="/forgot-password" className="tap inline-flex items-center justify-end font-medium text-stone underline-offset-4 hover:text-black hover:underline">{t('forgot')}</Link>
         </div>
         {m.isError ? <p role="alert" className="rounded-2xl bg-danger-soft/10 px-4 py-2.5 text-sm text-danger">{errorMessage(m.error)}</p> : null}
         <button type="submit" disabled={m.isPending} className="btn-primary w-full">{t('login')}</button>

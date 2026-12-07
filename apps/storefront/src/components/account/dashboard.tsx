@@ -38,9 +38,9 @@ export function AccountDashboard() {
         <Link href="/account/notifications" className="card p-5 hover:ring-navy"><p className="text-sm text-muted">{t('notifications')}</p><p className="mt-1 text-sm font-medium text-navy">{t('unreadNotifications', { count: data.unreadNotifications })}</p></Link>
       </div>
       <section className="card p-5 sm:p-6">
-        <div className="mb-4 flex items-center justify-between">
+        <div className="mb-4 flex items-center justify-between gap-3">
           <h2 className="text-lg font-semibold">{t('recentOrders')}</h2>
-          <Link href="/account/orders" className="text-sm font-semibold text-slate hover:underline">{t('viewAll')}</Link>
+          <Link href="/account/orders" className="tap inline-flex shrink-0 items-center justify-end text-sm font-semibold text-slate hover:underline">{t('viewAll')}</Link>
         </div>
         {data.recentOrders.length ? (
           <ul className="divide-y divide-line">

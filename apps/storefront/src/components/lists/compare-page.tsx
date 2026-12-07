@@ -49,22 +49,22 @@ export function ComparePage() {
           {data ? <p className="mt-1 text-sm text-muted">{t('limit', { max: data.max })}</p> : null}
         </div>
         <div className="flex flex-wrap items-center gap-4">
-          <label className="flex items-center gap-2 text-sm"><input type="checkbox" className="size-4 accent-navy" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} />{t('differencesOnly')}</label>
+          <label className="flex items-center gap-2 text-sm pointer-coarse:min-h-11"><input type="checkbox" className="size-4 accent-navy" checked={diffOnly} onChange={(e) => setDiffOnly(e.target.checked)} />{t('differencesOnly')}</label>
           <button type="button" className="btn-ghost btn-sm" onClick={clear}>{t('clear')}</button>
         </div>
       </div>
       {data?.mixedFamilies ? <p className="mt-4 rounded-md bg-frost px-4 py-3 text-sm text-slate">{t('mixedFamilies')}</p> : null}
       <p className="mt-4 text-xs text-muted md:hidden">{t('scrollHint')}</p>
-      <div className="mt-4 overflow-x-auto rounded-lg ring-1 ring-line">
-        <table className="w-full min-w-[640px] border-collapse bg-white text-sm">
+      <div className="relative mt-4 overflow-x-auto overscroll-x-contain rounded-lg ring-1 ring-line" tabIndex={0} role="region" aria-label={t('title')}>
+        <table className="w-full border-collapse bg-white text-sm">
           <caption className="sr-only">{t('title')}</caption>
           <thead>
             <tr>
-              <td className="w-44 border-b border-line p-4" />
+              <td className="sticky left-0 z-20 w-24 border-b border-line bg-white p-3 sm:w-44 sm:p-4" />
               {products.map((p) => (
-                <th key={p.id} scope="col" className="border-b border-l border-line p-4 text-left align-top font-normal">
+                <th key={p.id} scope="col" className="min-w-36 border-b border-l border-line p-3 text-left align-top font-normal sm:min-w-52 sm:p-4">
                   <div className="relative">
-                    <button type="button" onClick={() => removeCompare(p.id)} aria-label={t('remove', { name: p.name })} className="absolute right-0 top-0 z-10 grid size-8 place-items-center rounded-full bg-white/90 text-muted ring-1 ring-line hover:text-navy">
+                    <button type="button" onClick={() => removeCompare(p.id)} aria-label={t('remove', { name: p.name })} className="absolute right-0 top-0 z-10 grid size-8 pointer-coarse:size-11 place-items-center rounded-full bg-white/90 text-muted ring-1 ring-line hover:text-navy">
                       <CloseIcon size={14} />
                     </button>
                     <Link href={{ pathname: '/product/[slug]', params: { slug: p.slug } }} className="group block">
@@ -98,7 +98,7 @@ export function ComparePage() {
 function Row({ label, children, highlight }: { label: string; children: React.ReactNode; highlight?: boolean }) {
   return (
     <tr className={highlight ? 'bg-frost/40' : undefined}>
-      <th scope="row" className="border-t border-line p-4 text-left text-xs font-semibold uppercase tracking-wide text-muted">{label}</th>
+      <th scope="row" className="sticky left-0 z-10 border-t border-line bg-white p-3 text-left text-[11px] font-semibold uppercase tracking-wide text-muted sm:p-4 sm:text-xs">{label}</th>
       {children}
     </tr>
   );

@@ -41,12 +41,12 @@ export function MegaMenu({ categories, label }: { categories: CategoryNode[]; la
   if (!categories.length) return null;
 
   return (
-    <div ref={ref} className="relative" onMouseEnter={enter} onMouseLeave={leave}>
+    <div ref={ref} className="flex h-full items-center" onMouseEnter={enter} onMouseLeave={leave}>
       <button type="button" aria-expanded={open} aria-controls={id} onClick={() => setOpen((o) => !o)} className="flex max-w-[118px] items-center gap-1 rounded-md py-1 text-left text-[13px] leading-[1.15] text-stone transition-colors hover:text-black">
         <span>{label}</span> <ChevronDown size={16} className={`shrink-0 transition-transform ${open ? 'rotate-180' : ''}`} />
       </button>
-      <div id={id} hidden={!open} className="absolute left-0 top-[calc(100%+18px)] z-50 w-[min(1080px,calc(100vw-4rem))] animate-fade-up overflow-hidden rounded-lg bg-white shadow-pop ring-1 ring-line">
-        <div className="grid grid-cols-[260px_1fr_240px]">
+      <div id={id} hidden={!open} className="container-page absolute inset-x-0 top-[84px] z-50 animate-fade-up">
+        <div className="grid max-h-[calc(100dvh-11rem)] max-w-[1080px] grid-cols-[220px_minmax(0,1fr)] overflow-y-auto overscroll-contain rounded-lg bg-white shadow-pop ring-1 ring-line xl:grid-cols-[260px_minmax(0,1fr)_240px]">
           <ul className="border-r border-line bg-snow py-3">
             {categories.map((c, i) => (
               <li key={c.id}>
@@ -87,7 +87,7 @@ export function MegaMenu({ categories, label }: { categories: CategoryNode[]; la
               </Link>
             </div>
           ) : null}
-          <div className="border-l border-line p-5">
+          <div className="hidden border-l border-line p-5 xl:block">
             <p className="eyebrow mb-3">{t('quickAccess')}</p>
             <ul className="space-y-2 text-sm">
               <li><Link href="/new" className="hover:text-navy">{t('new')}</Link></li>

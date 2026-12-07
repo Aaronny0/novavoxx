@@ -20,6 +20,7 @@ interface ReviewItem { id: string; rating: number; title: string | null; comment
 /** Avis clients publiés après modération ; dépôt réservé aux acheteurs dont la commande est livrée (vérifié côté serveur). */
 export function Reviews({ productId, rating }: { productId: string; rating: { average: number; count: number; distribution: Record<number, number> } }) {
   const t = useTranslations('reviews');
+  const tc = useTranslations('common');
   const locale = useLocale() as Locale;
   const [sort, setSort] = useState<'recent' | 'rating_desc'>('recent');
   const [page, setPage] = useState(1);
@@ -28,7 +29,7 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
   const eligibility = useQuery({ queryKey: ['reviews', productId, 'eligibility'], queryFn: () => api<{ canReview: boolean; reason?: string }>('GET', `/reviews/product/${productId}/eligibility`), enabled: !!user });
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[280px_1fr]">
+    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
       <div>
         <p className="font-display text-4xl font-bold text-navy">{rating.count ? rating.average.toFixed(1) : '—'}</p>
         <Stars value={rating.average} size={18} />
@@ -88,8 +89,8 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
         </ul>
         {data && data.totalPages > 1 ? (
           <div className="mt-4 flex gap-2">
-            <button type="button" className="btn-secondary btn-sm" disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>←</button>
-            <button type="button" className="btn-secondary btn-sm" disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>→</button>
+            <button type="button" className="btn-secondary btn-sm tap" aria-label={tc('previous')} disabled={page <= 1} onClick={() => setPage((p) => p - 1)}>←</button>
+            <button type="button" className="btn-secondary btn-sm tap" aria-label={tc('next')} disabled={page >= data.totalPages} onClick={() => setPage((p) => p + 1)}>→</button>
           </div>
         ) : null}
       </div>
@@ -108,7 +109,7 @@ function ReportButton({ id }: { id: string }) {
   return (
     <button
       type="button"
-      className="mt-2 text-xs text-muted underline underline-offset-4 hover:text-navy"
+      className="tap mt-2 text-xs text-muted underline underline-offset-4 hover:text-navy"
       onClick={async () => {
         const reason = window.prompt(t('reportReason'));
         if (!reason || reason.trim().length < 3) return;
@@ -148,7 +149,7 @@ function ReviewForm({ productId, locale }: { productId: string; locale: Locale }
         <legend className="label">{t('rating')}</legend>
         <div className="flex gap-1">
           {[1, 2, 3, 4, 5].map((s) => (
-            <label key={s} className="cursor-pointer text-gold">
+            <label key={s} className="tap flex cursor-pointer items-center justify-center text-gold has-[:focus-visible]:outline has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-slate">
               <input type="radio" className="sr-only" value={s} checked={rating === s} onChange={() => form.setValue('rating', s)} />
               <StarIcon size={24} filled={rating >= s} className={rating >= s ? '' : 'text-line-strong'} />
               <span className="sr-only">{t('stars', { count: s })}</span>

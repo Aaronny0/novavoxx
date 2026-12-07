@@ -51,7 +51,7 @@ export function OrderDetail({ order, token, owner }: { order: Order; token?: str
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold sm:text-3xl">{t('title', { number: order.orderNumber })}</h1>
+          <h1 className="text-[clamp(1.375rem,1.1rem+1.4vw,1.875rem)] font-bold">{t('title', { number: order.orderNumber })}</h1>
           <p className="mt-1 text-sm text-muted">{t('placedOn', { date: formatDate(order.createdAt, locale, { dateStyle: 'long', timeStyle: 'short' }) })}</p>
         </div>
         <StatusBadge status={order.status} />
@@ -60,7 +60,7 @@ export function OrderDetail({ order, token, owner }: { order: Order; token?: str
       {order.status === 'PENDING_PAYMENT' ? (
         <div className="card flex flex-wrap items-center justify-between gap-4 p-5">
           <p className="text-sm text-ink">{tp('pendingHint')}</p>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
             <button type="button" className="btn-primary btn-sm" disabled={pay.isPending} onClick={() => pay.mutate()}>{t('pay')}</button>
             {owner ? (
               <button type="button" className="btn-secondary btn-sm" disabled={cancel.isPending} onClick={() => window.confirm(t('confirmCancel')) && cancel.mutate()}>{t('cancel')}</button>
@@ -90,7 +90,7 @@ export function OrderDetail({ order, token, owner }: { order: Order; token?: str
               {s.events.length ? (
                 <ul className="mt-3 space-y-2">
                   {s.events.map((e) => (
-                    <li key={e.id} className="flex gap-3 text-xs">
+                    <li key={e.id} className="flex flex-col gap-0.5 text-xs sm:flex-row sm:gap-3">
                       <span className="w-36 shrink-0 text-muted">{formatDate(e.occurredAt, locale, { dateStyle: 'short', timeStyle: 'short' })}</span>
                       <span className="text-ink">{e.description ?? e.status}{e.location ? ` — ${e.location}` : ''}</span>
                     </li>
@@ -102,19 +102,19 @@ export function OrderDetail({ order, token, owner }: { order: Order; token?: str
         </section>
       ) : null}
 
-      <div className="grid gap-6 lg:grid-cols-[1fr_340px]">
-        <section className="card px-5 sm:px-6" aria-labelledby="lines">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <section className="card px-4 sm:px-6" aria-labelledby="lines">
           <h2 id="lines" className="pt-5 text-lg font-semibold">{t('lines')}</h2>
           <ul className="divide-y divide-line">
             {order.lines.map((l) => (
-              <li key={l.id} className="flex gap-4 py-4">
+              <li key={l.id} className="flex gap-3 py-4 sm:gap-4">
                 <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-snow">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : null}</span>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-medium text-navy">{l.name}</p>
                   <p className="text-xs text-muted">{[l.variantLabel, l.sku].filter(Boolean).join(' · ')}</p>
                   <p className="mt-1 text-xs text-muted">{l.quantity} × {m(l.unitPrice - l.unitDiscount)}</p>
                   {owner && order.status === 'DELIVERED' && l.productSnapshot.slug ? (
-                    <Link href={{ pathname: '/product/[slug]', params: { slug: l.productSnapshot.slug }, hash: 'reviews' }} className="mt-1 inline-block text-xs font-semibold text-slate underline underline-offset-4">{t('review')}</Link>
+                    <Link href={{ pathname: '/product/[slug]', params: { slug: l.productSnapshot.slug }, hash: 'reviews' }} className="tap mt-1 inline-flex items-center text-xs font-semibold text-slate underline underline-offset-4">{t('review')}</Link>
                   ) : null}
                 </div>
                 <p className="text-sm font-semibold">{m(l.total)}</p>
