@@ -30,8 +30,37 @@ const fmt = (n, locale) => new Intl.NumberFormat(locale, { maximumFractionDigits
 const fiches = new Map();
 for (const dir of DIRS) {
   for (const f of parse(readFileSync(join(dir, 'fiches.csv'), 'utf8'), { columns: true, delimiter: ';', bom: true, relax_quotes: true, skip_empty_lines: true })) {
-    if (f.statut === 'ok') fiches.set(f.asin, f);
+    if (f.statut === 'ok') fiches.set(f.asin, { ...f, dir });
   }
+}
+
+// ── Tableau technique relu dans la page enregistrée (html/<ASIN>.html) ───────
+// Certaines collectes ne remplissent pas `caracteristiques` alors que la page sauvegardée contient
+// le tableau d'Amazon : « Detalles del producto », « Información técnica » et le résumé produit.
+const htmlText = (s) => clean(s.replace(/<(script|style)[\s\S]*?<\/\1>/gi, ' ').replace(/<[^>]+>/g, ' ')
+  .replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&quot;/g, '"').replace(/&#39;/g, "'").replace(/&lrm;|&rlm;/g, ''));
+const section = (html, id) => {
+  const i = html.indexOf(`id="${id}"`);
+  return i < 0 ? '' : html.slice(i, i + 60000);
+};
+function htmlSpecs(f) {
+  const file = join(f.dir, 'html', `${f.asin}.html`);
+  if (!existsSync(file)) return [];
+  const html = readFileSync(file, 'utf8');
+  const out = [];
+  // Liste « Libellé : valeur »
+  const bullets = section(html, 'detailBullets_feature_div');
+  for (const m of bullets.matchAll(/<span class="a-text-bold">([\s\S]*?)<\/span>\s*<span[^>]*>([\s\S]*?)<\/span>/g)) {
+    out.push({ libelle: htmlText(m[1]).replace(/[\s:]+$/, ''), valeur: htmlText(m[2]) });
+  }
+  // Tableaux (en-tête + cellule, ou deux cellules)
+  for (const id of ['productOverview_feature_div', 'prodDetails', 'productDetails_techSpec_section_1', 'productDetails_detailBullets_sections1']) {
+    for (const row of section(html, id).matchAll(/<tr[^>]*>([\s\S]*?)<\/tr>/g)) {
+      const cells = [...row[1].matchAll(/<t[hd][^>]*>([\s\S]*?)<\/t[hd]>/g)].map((c) => htmlText(c[1]));
+      if (cells.length === 2 && cells[0] && cells[1] && cells[0].length <= 60) out.push({ libelle: cells[0], valeur: cells[1] });
+    }
+  }
+  return out;
 }
 
 // ── Traductions de valeurs fréquentes ────────────────────────────────────────
@@ -80,7 +109,7 @@ const COMPUTING = /^(laptops|desktops|gaming-pc|tablets|refurbished-computing|sm
 
 function facts(f) {
   const out = {};
-  for (const c of json(f.caracteristiques)) {
+  for (const c of [...json(f.caracteristiques), ...htmlSpecs(f)]) {
     const label = clean(c.libelle);
     const value = clean(c.valeur);
     if (!value || /desconocido|^-$/.test(value)) continue;
@@ -109,7 +138,8 @@ function facts(f) {
   const litres = /(\d{1,3}(?:[.,]\d{1,2})?)\s*(?:L|litros)\b/i.exec(f.titre);
   if (litres && num(litres[1]) > 0 && num(litres[1]) < 1000) out.capacity_l = num(litres[1]);
   // Poids : « Peso del producto » sinon la partie poids de « Dimensions du colis » (… ; 1,59 kg).
-  const w = out.weight ?? /;\s*([\d.,]+\s*(?:kg|g))\s*$/i.exec(out.package_dimensions ?? '')?.[1];
+  const w = (out.weight ?? /;\s*([\d.,]+\s*(?:kg|g))\s*$/i.exec(out.package_dimensions ?? '')?.[1])
+    ?.replace(/\s*kilogramos?\b/i, ' kg').replace(/\s*gramos?\b/i, ' g');
   if (w) {
     const m = /([\d.,]+)\s*(kg|g)/i.exec(w);
     if (m) { const g = num(m[1].replace(/\.(?=\d{3})/, '')) * (m[2].toLowerCase() === 'kg' ? 1000 : 1); if (g > 0 && g < 500000) out.weight_g = Math.round(g); }
@@ -118,6 +148,21 @@ function facts(f) {
   if (out.dimensions) out.dimensions = out.dimensions.replace(/;\s*[\d.,]+\s*(?:kg|g)\s*$/i, '').trim();
   out.condition = condition(f);
   return out;
+}
+
+// --check : couverture de la fiche technique par collecte, sans toucher à la base.
+if (process.argv.includes('--check')) {
+  const KEYS = ['manufacturer', 'model_number', 'dimensions', 'package_dimensions', 'country_of_origin', 'batteries', 'weight_g', 'color', 'material'];
+  const stats = {};
+  for (const f of fiches.values()) {
+    const s = (stats[f.dir.split(/[\\/]/).pop()] ??= { fiches: 0, sans_fiche_technique: 0, sans_avant: 0 });
+    const n = (x) => KEYS.filter((k) => x[k] != null).length;
+    s.fiches++;
+    if (n(facts(f)) === 0) s.sans_fiche_technique++;
+    if (n(facts({ ...f, dir: '' })) === 0) s.sans_avant++;
+  }
+  console.log(stats);
+  process.exit(0);
 }
 
 // ── Base ─────────────────────────────────────────────────────────────────────
