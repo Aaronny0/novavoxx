@@ -142,6 +142,12 @@ body:has(> footer) > footer::after { content: ''; display: block; height: calc(v
   label:has(> input[type='checkbox'], > input[type='radio']) { min-height: 2.75rem; }
 }
 
+/* Back-office au doigt : boutons, champs et liens de tableau denses à la souris passent à 44 px. */
+@media (pointer: coarse) {
+  .admin-shell main :is(button, select, input:not([type='checkbox'], [type='radio'])) { min-height: 2.75rem; min-width: 2.75rem; }
+  .admin-shell main a:not([class*='btn']) { display: inline-flex; align-items: center; min-height: 2.75rem; }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {
     animation-duration: 1ms !important;

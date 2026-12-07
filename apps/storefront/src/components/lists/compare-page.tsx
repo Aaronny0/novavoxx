@@ -10,6 +10,7 @@ import { useLocalLists } from '@/stores/local-lists';
 import { Price } from '@/components/product/price';
 import { Stars } from '@/components/product/stars';
 import { CloseIcon } from '@/components/ui/icons';
+import { cx } from '@/lib/format';
 
 interface CompareView {
   max: number;
@@ -54,15 +55,15 @@ export function ComparePage() {
         </div>
       </div>
       {data?.mixedFamilies ? <p className="mt-4 rounded-md bg-frost px-4 py-3 text-sm text-slate">{t('mixedFamilies')}</p> : null}
-      <p className="mt-4 text-xs text-muted md:hidden">{t('scrollHint')}</p>
+      {products.length > 3 ? <p className="mt-4 text-xs text-muted md:hidden">{t('scrollHint')}</p> : null}
       <div className="relative mt-4 overflow-x-auto overscroll-x-contain rounded-lg ring-1 ring-line" tabIndex={0} role="region" aria-label={t('title')}>
         <table className="w-full border-collapse bg-white text-sm">
           <caption className="sr-only">{t('title')}</caption>
           <thead>
             <tr>
-              <td className="sticky left-0 z-20 w-24 border-b border-line bg-white p-3 sm:w-44 sm:p-4" />
+              <td className="sticky left-0 z-20 w-44 border-b border-line bg-white p-4 max-sm:hidden" />
               {products.map((p) => (
-                <th key={p.id} scope="col" className="min-w-36 border-b border-l border-line p-3 text-left align-top font-normal sm:min-w-52 sm:p-4">
+                <th key={p.id} scope="col" className="w-1/4 min-w-24 border-b border-l border-line p-2 text-left align-top font-normal max-sm:first-of-type:border-l-0 sm:min-w-32 sm:p-4 lg:min-w-40">
                   <div className="relative">
                     <button type="button" onClick={() => removeCompare(p.id)} aria-label={t('remove', { name: p.name })} className="absolute right-0 top-0 z-10 grid size-8 pointer-coarse:size-11 place-items-center rounded-full bg-white/90 text-muted ring-1 ring-line hover:text-navy">
                       <CloseIcon size={14} />
@@ -79,13 +80,13 @@ export function ComparePage() {
             </tr>
           </thead>
           <tbody>
-            <Row label={t('price')}>{products.map((p) => <td key={p.id} className="border-l border-t border-line p-4"><Price price={p.price} locale={locale} size="sm" /></td>)}</Row>
-            <Row label={t('availability')}>{products.map((p) => <td key={p.id} className="border-l border-t border-line p-4">{ta(p.availability)}</td>)}</Row>
-            <Row label={t('brand')}>{products.map((p) => <td key={p.id} className="border-l border-t border-line p-4">{p.brand?.name ?? '—'}</td>)}</Row>
-            <Row label={t('rating')}>{products.map((p) => <td key={p.id} className="border-l border-t border-line p-4">{p.rating.count ? <span className="flex items-center gap-2"><Stars value={p.rating.average} label={tr('stars', { count: Math.round(p.rating.average) })} /><span className="text-xs text-muted">({p.rating.count})</span></span> : '—'}</td>)}</Row>
+            <Row label={t('price')} span={products.length}>{products.map((p) => <td key={p.id} className={CELL}><Price price={p.price} locale={locale} size="sm" /></td>)}</Row>
+            <Row label={t('availability')} span={products.length}>{products.map((p) => <td key={p.id} className={CELL}>{ta(p.availability)}</td>)}</Row>
+            <Row label={t('brand')} span={products.length}>{products.map((p) => <td key={p.id} className={CELL}>{p.brand?.name ?? '—'}</td>)}</Row>
+            <Row label={t('rating')} span={products.length}>{products.map((p) => <td key={p.id} className={CELL}>{p.rating.count ? <span className="flex flex-wrap items-center gap-2"><Stars value={p.rating.average} label={tr('stars', { count: Math.round(p.rating.average) })} /><span className="text-xs text-muted">({p.rating.count})</span></span> : '—'}</td>)}</Row>
             {rows.map((r) => (
-              <Row key={r.code} label={r.name} highlight={r.differs}>
-                {products.map((p) => <td key={p.id} className="border-l border-t border-line p-4">{r.values[p.id] ?? '—'}</td>)}
+              <Row key={r.code} label={r.name} highlight={r.differs} span={products.length}>
+                {products.map((p) => <td key={p.id} className={CELL}>{r.values[p.id] ?? '—'}</td>)}
               </Row>
             ))}
           </tbody>
@@ -95,11 +96,20 @@ export function ComparePage() {
   );
 }
 
-function Row({ label, children, highlight }: { label: string; children: React.ReactNode; highlight?: boolean }) {
+const CELL = 'border-l border-t border-line p-2 align-top max-sm:first-of-type:border-l-0 sm:p-4';
+
+function Row({ label, children, highlight, span }: { label: string; children: React.ReactNode; highlight?: boolean; span: number }) {
+  const tone = highlight ? 'bg-frost/40' : undefined;
   return (
-    <tr className={highlight ? 'bg-frost/40' : undefined}>
-      <th scope="row" className="sticky left-0 z-10 border-t border-line bg-white p-3 text-left text-[11px] font-semibold uppercase tracking-wide text-muted sm:p-4 sm:text-xs">{label}</th>
-      {children}
-    </tr>
+    <>
+      {/* Mobile : le libellé devient un intertitre sur toute la largeur. */}
+      <tr className={cx('sm:hidden', tone)}>
+        <th colSpan={span} scope="colgroup" className="border-t border-line px-2 pt-3 text-left text-[11px] font-semibold uppercase tracking-wide text-muted">{label}</th>
+      </tr>
+      <tr className={tone}>
+        <th scope="row" className="sticky left-0 z-10 border-t border-line bg-white p-4 text-left text-xs font-semibold uppercase tracking-wide text-muted max-sm:hidden">{label}</th>
+        {children}
+      </tr>
+    </>
   );
 }

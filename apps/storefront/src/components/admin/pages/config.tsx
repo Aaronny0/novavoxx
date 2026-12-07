@@ -174,7 +174,7 @@ export function AdminStaff() {
   return (
     <>
       <PageHeader title="Équipe & rôles" intro="Accès par rôles et permissions, vérifiés par l’API à chaque requête. Le rôle Propriétaire n’est ni attribuable ni modifiable ici." />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Box title="Membres" actions={<button type="button" className="btn-primary btn-sm" onClick={() => setMember('new')}>Ajouter</button>}>
           <Loading q={staff} />
           <Table rows={staff.data} columns={[

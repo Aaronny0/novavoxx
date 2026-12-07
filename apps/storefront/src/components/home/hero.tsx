@@ -89,9 +89,9 @@ export function Hero({ campaigns }: { campaigns: HeroCampaign[] }) {
         ))}
         {n > 1 ? (
           <>
-            <div className="absolute inset-x-0 bottom-5 flex justify-start gap-0.5 pl-4 sm:justify-center sm:pl-0">
+            <div className="absolute inset-x-0 bottom-5 flex justify-start gap-0.5 pl-4 sm:justify-center sm:pl-0 pointer-coarse:bottom-3">
               {campaigns.map((c, idx) => (
-                <button key={c.id} type="button" onClick={() => setI(idx)} aria-label={t('goToCampaign', { index: idx + 1 })} aria-current={idx === i} className="flex size-7 items-center justify-center pointer-coarse:size-8">
+                <button key={c.id} type="button" onClick={() => setI(idx)} aria-label={t('goToCampaign', { index: idx + 1 })} aria-current={idx === i} className="flex size-7 items-center justify-center pointer-coarse:h-11 pointer-coarse:w-8">
                   <span className={cx('rounded-full transition-all duration-300', idx === i ? 'size-2.5 bg-white' : 'size-2 bg-white/45 hover:bg-white/75')} />
                 </button>
               ))}

@@ -42,13 +42,13 @@ export function AdminDashboard() {
       <Loading q={q} />
       {d ? (
         <div className="space-y-6">
-          <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <Kpi label="Chiffre d’affaires" value={d.revenue.length ? d.revenue.map((r) => fmtMoney(r.amount, r.currency)).join(' · ') : fmtMoney(0)} />
             <Kpi label="Commandes payées" value={String(d.orders)} sub={main ? `Panier moyen ${fmtMoney(main.averageOrder, main.currency)}` : undefined} />
             <Kpi label="Articles vendus" value={String(d.unitsSold)} />
             <Kpi label="Vues produit" value={String(d.productViews)} sub={d.productViews && d.orders ? `Conversion ≈ ${((d.orders / d.productViews) * 100).toFixed(1)} % (commandes / vues)` : undefined} />
           </div>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
             <Kpi label="À préparer" value={String(d.ordersToPrepare)} href="/admin/orders?status=PAID" />
             <Kpi label="Paiements en attente" value={String(d.pendingPayments)} href="/admin/orders?status=PENDING_PAYMENT" />
             <Kpi label="Alertes de stock" value={String(d.lowStock.count)} href="/admin/inventory?low=true" tone={d.lowStock.count ? 'warn' : undefined} />
@@ -65,7 +65,7 @@ export function AdminDashboard() {
               </div>
             ) : <p className="text-sm text-muted">Aucune vente payée sur la période.</p>}
           </Box>
-          <div className="grid gap-6 xl:grid-cols-2">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
             <Box title="Meilleures ventes">
               <Table rows={d.topProducts} rowKey={(r) => r.productId} empty="Aucune vente sur la période." columns={[
                 { key: 'name', label: 'Produit', render: (r) => <ALink href={`/admin/products/${r.productId}`}>{r.name}</ALink> },

@@ -191,10 +191,10 @@ function Editor({ product, categories, attributes, brands }: { product: ProductF
           <ALink href="/admin/products" className="text-sm">← Produits</ALink>
         </>}
       />
-      <form onSubmit={(e) => { e.preventDefault(); save.mutate(undefined); }} className="grid gap-6 xl:grid-cols-[1fr_340px]" noValidate>
+      <form onSubmit={(e) => { e.preventDefault(); save.mutate(undefined); }} className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_340px]" noValidate>
         <div className="space-y-6">
           <Box title="Informations">
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div><label className="label" htmlFor="p-ref">Référence *</label><input id="p-ref" className="field" value={d.reference} onChange={(e) => set('reference', e.target.value)} /></div>
               <div>
                 <label className="label" htmlFor="p-cat">Catégorie *</label>
@@ -223,7 +223,7 @@ function Editor({ product, categories, attributes, brands }: { product: ProductF
               {(['fr', 'es'] as const).map((l) => <button key={l} type="button" role="tab" aria-selected={tab === l} onClick={() => setTab(l)} className={cx('rounded px-3 py-1 text-xs font-semibold', tab === l ? 'bg-navy text-white' : 'text-ink')}>{l.toUpperCase()}{!d.tr[l].name.trim() ? ' •' : ''}</button>)}
             </div>
           }>
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <div><label className="label" htmlFor="t-name">Nom ({tab.toUpperCase()}) {tab === 'fr' ? '*' : ''}</label><input id="t-name" className="field" value={t.name} onChange={(e) => setTr('name', e.target.value)} /></div>
               <div><label className="label" htmlFor="t-slug">Slug ({tab.toUpperCase()})</label><input id="t-slug" className="field" value={t.slug} onChange={(e) => setTr('slug', e.target.value)} /><p className="mt-1 text-xs text-muted">Généré depuis le nom si vide. Un changement crée une redirection.</p></div>
               <div className="sm:col-span-2"><label className="label" htmlFor="t-short">Description courte</label><textarea id="t-short" rows={2} className="field h-auto py-2" value={t.shortDescription} onChange={(e) => setTr('shortDescription', e.target.value)} /></div>
@@ -236,7 +236,7 @@ function Editor({ product, categories, attributes, brands }: { product: ProductF
           <Box title="Caractéristiques">
             {!d.categoryId ? <p className="text-sm text-muted">Choisissez une catégorie pour voir ses attributs.</p> : null}
             {d.categoryId && !applicable.filter((a) => !a.isVariantAxis).length ? <p className="text-sm text-muted">Aucun attribut défini pour cette catégorie.</p> : null}
-            <div className="grid gap-4 sm:grid-cols-2">
+            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               {applicable.filter((a) => !a.isVariantAxis).map((a) => {
                 const v = d.attrs[a.id];
                 const lid = `a-${a.code}`;
@@ -287,7 +287,7 @@ function Editor({ product, categories, attributes, brands }: { product: ProductF
               {d.images.map((img, i) => (
                 <li key={i} className="grid gap-3 rounded-md p-3 ring-1 ring-line sm:grid-cols-[72px_1fr]">
                   {img.url && img.kind === 'image' ? <img src={img.url} alt="" className="size-[72px] rounded bg-snow object-cover" /> : <span className="grid size-[72px] place-items-center rounded bg-snow text-xs text-muted">{img.kind}</span>}
-                  <div className="grid gap-2 sm:grid-cols-2">
+                  <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
                     <input aria-label={`URL du média ${i + 1}`} placeholder="URL *" className="field h-9 sm:col-span-2" value={img.url} onChange={(e) => setImage(i, { url: e.target.value })} />
                     <input aria-label="Texte alternatif FR" placeholder="Texte alternatif FR" className="field h-9" value={img.altFr} onChange={(e) => setImage(i, { altFr: e.target.value })} />
                     <input aria-label="Texte alternatif ES" placeholder="Texte alternatif ES" className="field h-9" value={img.altEs} onChange={(e) => setImage(i, { altEs: e.target.value })} />

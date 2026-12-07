@@ -94,7 +94,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     window.location.assign('/fr');
   };
   return (
-    <div className="min-h-dvh bg-snow lg:grid lg:grid-cols-[248px_1fr]">
+    <div className="admin-shell min-h-dvh bg-snow lg:grid lg:grid-cols-[248px_minmax(0,1fr)]">
       <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:rounded focus:bg-white focus:px-4 focus:py-2">Aller au contenu</a>
       <aside className="border-b border-line bg-navy text-white lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-b-0">
         <div className="flex items-center justify-between px-5 py-4">
@@ -111,7 +111,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 {items.map((i) => {
                   const active = i.href === '/admin' ? pathname === '/admin' : pathname.startsWith(i.href);
                   return (
-                    <NextLink key={i.href} href={i.href} aria-current={active ? 'page' : undefined} className={cx('block whitespace-nowrap rounded-md px-3 py-1.5 text-sm', active ? 'bg-white text-navy' : 'text-white/85 hover:bg-white/10')}>
+                    <NextLink key={i.href} href={i.href} aria-current={active ? 'page' : undefined} className={cx('block whitespace-nowrap rounded-md px-3 py-1.5 text-sm pointer-coarse:py-3', active ? 'bg-white text-navy' : 'text-white/85 hover:bg-white/10')}>
                       {i.label}
                     </NextLink>
                   );
@@ -120,11 +120,12 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
             );
           })}
         </nav>
-        <div className="hidden border-t border-white/10 px-5 py-4 text-xs text-white/70 lg:block">
-          <p className="truncate">{user.email}</p>
-          <div className="mt-2 flex gap-3">
-            <a href="/fr" className="underline-offset-4 hover:underline">Voir la boutique</a>
-            <button type="button" onClick={logout} className="underline-offset-4 hover:underline">Se déconnecter</button>
+        {/* Visible aussi sur mobile : sans cela, impossible de se déconnecter. */}
+        <div className="flex flex-wrap items-center justify-between gap-x-4 border-t border-white/10 px-5 py-2 text-xs text-white/70 lg:block lg:py-4">
+          <p className="min-w-0 truncate">{user.email}</p>
+          <div className="flex gap-4 lg:mt-2">
+            <a href="/fr" className="tap inline-flex items-center underline-offset-4 hover:underline">Voir la boutique</a>
+            <button type="button" onClick={logout} className="tap underline-offset-4 hover:underline">Se déconnecter</button>
           </div>
         </div>
       </aside>

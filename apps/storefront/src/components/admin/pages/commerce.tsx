@@ -208,7 +208,7 @@ export function AdminSearch() {
   return (
     <>
       <PageHeader title="Recherche & traductions" intro="Les synonymes élargissent la recherche (FR/ES, tolérance aux fautes gérée par le moteur)." />
-      <div className="grid gap-6 xl:grid-cols-2">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-2">
         <Box title="Synonymes">
           <form className="mb-4 flex gap-2" onSubmit={(e) => { e.preventDefault(); add.mutate(undefined); }}>
             <label htmlFor="syn" className="sr-only">Termes équivalents</label>

@@ -24,7 +24,7 @@ export function CartLines({ lines, compact = false, cards = false }: { lines: Ca
             {/* Prix sous le nom quand la ligne est étroite, à droite sinon. */}
             <div className="flex flex-col gap-1 @[19rem]:flex-row @[19rem]:items-start @[19rem]:justify-between @[19rem]:gap-3">
               <div className="min-w-0">
-                <Link href={{ pathname: '/product/[slug]', params: { slug: l.slug } }} className="line-clamp-2 text-sm font-semibold text-navy hover:underline">
+                <Link href={{ pathname: '/product/[slug]', params: { slug: l.slug } }} className="line-clamp-2 text-sm font-semibold text-navy hover:underline pointer-coarse:min-h-10">
                   {l.name}
                 </Link>
                 {l.variantLabel ? <p className="mt-0.5 text-xs text-muted">{l.variantLabel}</p> : null}

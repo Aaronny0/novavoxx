@@ -49,7 +49,7 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
         </ul>
         <div className="mt-6 text-sm">
           {!user ? (
-            <p className="text-muted"><Link href="/login" className="link">{t('signInToReview')}</Link></p>
+            <p className="text-muted"><Link href="/login" className="tap link inline-flex items-center">{t('signInToReview')}</Link></p>
           ) : eligibility.data?.canReview ? (
             <ReviewForm productId={productId} locale={locale} />
           ) : (

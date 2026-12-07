@@ -150,7 +150,7 @@ function OptionsEditor({ value, onChange }: { value: OptDraft[]; onChange: (v: O
       <legend className="label">Valeurs possibles</legend>
       <ul className="space-y-2">
         {value.map((o, i) => (
-          <li key={o.id ?? i} className="grid grid-cols-[1fr_1fr_1fr_90px_auto] gap-2">
+          <li key={o.id ?? i} className="grid grid-cols-2 gap-2 sm:grid-cols-[repeat(3,minmax(0,1fr))_90px_auto]">
             <input aria-label="Code" placeholder="code" className="field h-9" value={o.code} onChange={(e) => upd(i, { code: e.target.value.toLowerCase() })} />
             <input aria-label="Libellé FR" placeholder="Libellé FR" className="field h-9" value={o.fr} onChange={(e) => upd(i, { fr: e.target.value })} />
             <input aria-label="Libellé ES" placeholder="Libellé ES" className="field h-9" value={o.es} onChange={(e) => upd(i, { es: e.target.value })} />

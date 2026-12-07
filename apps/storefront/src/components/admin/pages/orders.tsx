@@ -90,7 +90,7 @@ export function AdminOrder({ id }: { id: string }) {
         intro={<>Créée le {fmtDate(o.createdAt, true)} · marché {o.market.name} · langue {o.locale.toUpperCase()} {o.isDemo ? <DemoTag /> : null}</>}
         actions={<><Pill status={o.status} /><ALink href="/admin/orders" className="text-sm">← Toutes les commandes</ALink></>}
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_360px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
           <Box title="Articles (instantané de commande)">
             <Table rows={o.lines} columns={[

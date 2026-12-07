@@ -80,9 +80,9 @@ export function PageHeader({ title, intro, actions }: { title: string; intro?: R
 
 export function Box({ title, children, actions, className }: { title?: string; children: ReactNode; actions?: ReactNode; className?: string }) {
   return (
-    <section className={cx('rounded-lg bg-white p-5 ring-1 ring-line', className)}>
+    <section className={cx('min-w-0 rounded-lg bg-white p-4 ring-1 ring-line sm:p-5', className)}>
       {title || actions ? (
-        <div className="mb-4 flex items-center justify-between gap-3">
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
           {title ? <h2 className="text-sm font-semibold uppercase tracking-wide text-slate">{title}</h2> : <span />}
           {actions}
         </div>
@@ -126,7 +126,7 @@ export function Table<T extends object>({ rows, columns, empty = 'Aucun élémen
   if (!rows) return null;
   if (!rows.length) return <p className="py-6 text-sm text-muted">{empty}</p>;
   return (
-    <div className="overflow-x-auto rounded-lg ring-1 ring-line">
+    <div className="relative overflow-x-auto rounded-lg ring-1 ring-line">
       <table className="w-full border-collapse bg-white text-sm">
         <thead className="bg-snow text-left text-xs uppercase tracking-wide text-muted">
           <tr>{columns.map((c) => <th key={c.key} scope="col" className={cx('px-3 py-2.5 font-semibold', c.className)}>{c.label}</th>)}</tr>
@@ -146,7 +146,7 @@ export function Table<T extends object>({ rows, columns, empty = 'Aucun élémen
 export function Pager({ data, page, setPage }: { data?: Paginated<unknown>; page: number; setPage: (p: number) => void }) {
   if (!data || data.totalPages <= 1) return data ? <p className="mt-3 text-xs text-muted">{data.total} résultat(s)</p> : null;
   return (
-    <div className="mt-3 flex items-center justify-between text-sm">
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-3 text-sm">
       <span className="text-xs text-muted">{data.total} résultat(s) — page {page} / {data.totalPages}</span>
       <div className="flex gap-2">
         <button type="button" className="btn-secondary btn-sm" disabled={page <= 1} onClick={() => setPage(page - 1)}>Précédent</button>
@@ -237,7 +237,7 @@ export function ResourceForm({ fields, initial, onSubmit, submitLabel = 'Enregis
   };
 
   return (
-    <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid gap-4 sm:grid-cols-2" noValidate>
+    <form onSubmit={(e) => { e.preventDefault(); submit(); }} className="grid grid-cols-1 gap-4 sm:grid-cols-2" noValidate>
       {fields.map((f) => {
         const id = `f-${f.name.replace(/\W/g, '-')}`;
         const val = getPath(values, f.name);
@@ -264,7 +264,7 @@ export function ResourceForm({ fields, initial, onSubmit, submitLabel = 'Enregis
           control = (
             <div id={id} className="flex max-h-48 flex-wrap gap-2 overflow-y-auto rounded-md p-2 ring-1 ring-line">
               {f.options.map((o) => (
-                <label key={o.value} className={cx('cursor-pointer rounded-full px-3 py-1 text-xs ring-1', arr.includes(o.value) ? 'bg-navy text-white ring-navy' : 'ring-line hover:bg-snow')}>
+                <label key={o.value} className={cx('cursor-pointer rounded-full px-3 py-1 text-xs ring-1 pointer-coarse:py-2.5', arr.includes(o.value) ? 'bg-navy text-white ring-navy' : 'ring-line hover:bg-snow')}>
                   <input type="checkbox" className="sr-only" checked={arr.includes(o.value)} onChange={(e) => set(f.name, e.target.checked ? [...arr, o.value] : arr.filter((x) => x !== o.value))} />
                   {o.label}
                 </label>

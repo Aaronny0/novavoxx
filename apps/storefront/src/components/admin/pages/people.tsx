@@ -93,7 +93,7 @@ export function AdminCustomer({ id }: { id: string }) {
           ? <button type="button" className="btn-ghost btn-sm text-danger" onClick={() => window.confirm('Suspendre ce compte ? Ses sessions seront révoquées.') && setStatus.mutate('SUSPENDED')}>Suspendre</button>
           : <button type="button" className="btn-secondary btn-sm" onClick={() => setStatus.mutate('ACTIVE')}>Réactiver</button>}</>}
       />
-      <div className="grid gap-6 xl:grid-cols-[1fr_320px]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[minmax(0,1fr)_320px]">
         <Box title={`Commandes (${c.orders.length})`}>
           <Table rows={c.orders} empty="Aucune commande." columns={[
             { key: 'n', label: 'N°', render: (o) => <ALink href={`/admin/orders/${o.id}`}>{o.orderNumber}</ALink> },

@@ -189,7 +189,7 @@ export function AdminImports() {
   return (
     <>
       <PageHeader title="Imports de catalogue" intro="Étape 1 : déposer un CSV. Étape 2 : vérifier les lignes (valides, invalides, doublons). Étape 3 : valider — les produits sont créés en brouillon, jamais publiés automatiquement." />
-      <div className="grid gap-6 xl:grid-cols-[380px_1fr]">
+      <div className="grid grid-cols-1 gap-6 xl:grid-cols-[380px_minmax(0,1fr)]">
         <div className="space-y-6">
           <Box title="Nouveau fichier">
             <form className="space-y-3" onSubmit={(e) => { e.preventDefault(); upload.mutate(undefined, { onError: (er) => notify('error', er instanceof Error && !('status' in er) ? er.message : errorText(er)) }); }}>
@@ -201,7 +201,7 @@ export function AdminImports() {
               <button type="submit" className="btn-primary btn-sm" disabled={!file || upload.isPending}>{upload.isPending ? 'Analyse…' : 'Analyser le fichier'}</button>
             </form>
             <details className="mt-4 text-xs text-muted">
-              <summary className="cursor-pointer font-semibold text-ink">Colonnes attendues</summary>
+              <summary className="cursor-pointer py-3 font-semibold text-ink">Colonnes attendues</summary>
               <p className="mt-2">Obligatoires : <code>reference, sku, category_code, name_fr, price</code></p>
               <p className="mt-1">Facultatives : <code>name_es, brand, short_description_fr, short_description_es, description_fr, description_es, stock, image_urls</code> (séparées par |), <code>supplier_reference, cost, mode</code> (STOCKED, MADE_TO_ORDER, DROPSHIP, HYBRID).</p>
               <p className="mt-1">Prix et coût en unités (ex. 129.90). Format Excel : enregistrez la feuille en CSV UTF-8.</p>

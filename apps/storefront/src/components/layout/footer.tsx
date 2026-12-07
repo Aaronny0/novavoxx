@@ -69,7 +69,7 @@ export async function Footer({ locale }: { locale: Locale }) {
               <ul className="space-y-2.5 pointer-coarse:space-y-0">
                 {col.links.map((l) => (
                   <li key={l.label}>
-                    {'mail' in l ? <a className={`${link} break-all text-[12px] sm:text-[13px]`} href={`mailto:${l.mail}`}>{l.label}</a> : <Link className={link} href={l.href}>{l.label}</Link>}
+                    {'mail' in l ? <a className={`${link} break-all text-[10.5px] min-[360px]:text-[12px] sm:text-[13px]`} href={`mailto:${l.mail}`}>{l.label}</a> : <Link className={link} href={l.href}>{l.label}</Link>}
                   </li>
                 ))}
               </ul>
