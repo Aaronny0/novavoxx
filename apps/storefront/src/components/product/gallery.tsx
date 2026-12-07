@@ -8,12 +8,11 @@ import { cx } from '@/lib/format';
 
 export interface GalleryImage { id: string; url: string; alt: string }
 
-/** Galerie : miniatures, zoom au survol (desktop), plein écran, flèches clavier et balayage tactile. */
+/** Galerie : miniatures, plein écran, flèches clavier et balayage tactile. */
 export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId?: string }) {
   const t = useTranslations('product');
   const [i, setI] = useState(0);
   const [full, setFull] = useState(false);
-  const [zoom, setZoom] = useState<{ x: number; y: number } | null>(null);
   const touch = useRef<number | null>(null);
   useEffect(() => {
     if (!activeId) return;
@@ -48,13 +47,7 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
           </ul>
         ) : null}
         <div
-          className="relative aspect-square w-full min-w-0 cursor-zoom-in self-start overflow-hidden rounded-lg bg-frost md:w-auto md:flex-1"
-          onPointerMove={(e) => {
-            if (e.pointerType !== 'mouse') return;
-            const r = e.currentTarget.getBoundingClientRect();
-            setZoom({ x: ((e.clientX - r.left) / r.width) * 100, y: ((e.clientY - r.top) / r.height) * 100 });
-          }}
-          onPointerLeave={() => setZoom(null)}
+          className="relative aspect-square w-full min-w-0 self-start overflow-hidden rounded-lg bg-frost md:w-auto md:flex-1"
           onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
           onTouchEnd={(e) => {
             if (touch.current == null) return;
@@ -69,8 +62,7 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
             fill
             priority
             sizes="(min-width:980px) 50vw, 100vw"
-            className="object-cover transition-transform duration-200"
-            style={zoom ? { transform: 'scale(1.8)', transformOrigin: `${zoom.x}% ${zoom.y}%` } : undefined}
+            className="object-cover"
           />
           <p className="sr-only" aria-live="polite">{t('image', { index: i + 1, total: images.length })}</p>
           <button type="button" onClick={() => setFull(true)} className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line hover:bg-white" aria-label={t('fullscreen')}>

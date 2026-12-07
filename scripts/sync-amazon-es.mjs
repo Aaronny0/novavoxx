@@ -34,7 +34,7 @@ const DRY = process.argv.includes('--dry-run');
 // La colonne `categorie` doit contenir un code de catégorie NOVAVOX (ex. « smartphones ») ;
 // les fiches de l'ancienne collecte par rayon Amazon sont hors périmètre et ignorées.
 // Les appareils de marque Amazon (Kindle, Echo, Fire TV, Ring, Blink…) sont exclus.
-const AMAZON_DEVICE = /(kindle|echo (?:dot|show|spot|pop|studio|time)|fire tv|fire hd|alexa|amazon kids|ring (?:video|intercom|c[áa]mara|indoor|stick)|blink)/i;
+const AMAZON_DEVICE = /(kindle|echo (?:dot|show|spot|pop|studio|time)|fire tv|fire hd|amazon kids|ring (?:video|intercom|c[áa]mara|indoor|stick)|blink)/i;
 const numericCode = new Set(['gift-cards']);
 
 // ── Lecture des fiches ─────────────────────────────────────────────────────
