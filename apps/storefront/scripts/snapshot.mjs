@@ -30,12 +30,24 @@ const pages = new Set([...sitemap.text.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m)
 for (const l of LOCALES) for (const p of ['', '/recherche', '/buscar', '/comparateur', '/comparador']) pages.add(`/${l}${p}`);
 
 let done = 0;
-const failed = [];
+let failed = [];
 await pool([...pages], 4, async (path) => {
   const r = await get(WEB + path);
-  if (!r.ok && r.status !== 404) failed.push(`${r.status} ${path}`);
+  if (!r.ok && r.status !== 404) failed.push({ status: r.status, path });
   if (++done % 20 === 0) console.log(`${done}/${pages.size} pages`);
 });
+// Les erreurs passagères (serveur de capture surchargé) sont rejouées une par une, jusqu'à 3 fois.
+for (let attempt = 1; attempt <= 3 && failed.length; attempt++) {
+  console.log(`Nouvel essai ${attempt} : ${failed.length} page(s)`);
+  await new Promise((r) => setTimeout(r, 2000));
+  const again = [];
+  for (const { path } of failed) {
+    const r = await get(WEB + path);
+    if (!r.ok && r.status !== 404) again.push({ status: r.status, path });
+  }
+  failed = again;
+}
+failed = failed.map(({ status, path }) => `${status} ${path}`);
 console.log(`${done} pages parcourues${failed.length ? ` — en échec : ${failed.join(', ')}` : ''}`);
 
 // 2. Lectures faites côté navigateur, directement depuis l'API.
