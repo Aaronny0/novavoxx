@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { isOutsideIvaTerritory, isSpanishPostalCode, isSpanishProvince, isSpanishTaxId, normalizeTaxId, provinceFromPostalCode } from './spain';
 
 /** Schémas de validation partagés entre l'API (validation serveur) et la boutique (formulaires). */
 
@@ -30,6 +31,28 @@ export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200)
 /** Téléphone international E.164 (+ indicatif). */
 export const phoneSchema = z.string().trim().regex(/^\+[1-9]\d{6,14}$/, 'phone.e164');
 
+/**
+ * Règles d'une adresse en Espagne : code postal à 5 chiffres, province cohérente avec le code postal,
+ * identifiant fiscal (DNI / NIE / NIF) valide. Les messages sont des clés traduites par la boutique.
+ */
+export function checkSpanishAddress(a: { countryCode?: string; postalCode?: string; region?: string; taxId?: string }, ctx: z.RefinementCtx) {
+  if ((a.countryCode ?? '').toUpperCase() !== 'ES') return;
+  if (!isSpanishPostalCode(a.postalCode)) ctx.addIssue({ code: 'custom', path: ['postalCode'], message: 'postal.es' });
+  else {
+    const expected = provinceFromPostalCode(a.postalCode);
+    if (!a.region || !isSpanishProvince(a.region)) ctx.addIssue({ code: 'custom', path: ['region'], message: 'region.es' });
+    else if (expected && a.region.trim() !== expected) ctx.addIssue({ code: 'custom', path: ['region'], message: 'region.mismatch' });
+  }
+  if (!isSpanishTaxId(a.taxId)) ctx.addIssue({ code: 'custom', path: ['taxId'], message: 'taxId.es' });
+}
+
+/** Livraison refusée aux Canaries, à Ceuta et à Melilla (hors IVA, formalités douanières). */
+export function checkDeliveryTerritory(a: { countryCode?: string; postalCode?: string } | undefined, ctx: z.RefinementCtx, path: string[]) {
+  if (a && (a.countryCode ?? '').toUpperCase() === 'ES' && isOutsideIvaTerritory(a.postalCode)) {
+    ctx.addIssue({ code: 'custom', path: [...path, 'postalCode'], message: 'territory.es' });
+  }
+}
+
 export const addressSchema = z.object({
   label: z.string().trim().max(60).optional(),
   firstName: z.string().trim().min(1).max(80),
@@ -43,8 +66,15 @@ export const addressSchema = z.object({
   streetNo: z.string().trim().max(20).optional(),
   line2: z.string().trim().max(200).optional(),
   phone: phoneSchema,
+  /** DNI, NIE ou NIF : obligatoire pour une adresse en Espagne (facture, transporteur). */
+  taxId: z
+    .string()
+    .trim()
+    .max(20)
+    .transform((v) => normalizeTaxId(v))
+    .optional(),
   isDefault: z.boolean().optional(),
-});
+}).superRefine(checkSpanishAddress);
 export type AddressInput = z.infer<typeof addressSchema>;
 
 export const profileSchema = z.object({
@@ -71,7 +101,7 @@ export const checkoutSchema = z.object({
   shippingMethodId: z.string().uuid(),
   paymentProvider: z.string().min(1).max(40),
   acceptTerms: z.literal(true),
-});
+}).superRefine((v, ctx) => checkDeliveryTerritory(v.shippingAddress, ctx, ['shippingAddress']));
 export type CheckoutInput = z.infer<typeof checkoutSchema>;
 
 export const reviewSchema = z.object({

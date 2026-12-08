@@ -2,10 +2,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useLocale, useTranslations } from 'next-intl';
 import { useQuery } from '@tanstack/react-query';
-import { useForm, useWatch, type FieldError, type UseFormRegister, type FieldErrors } from 'react-hook-form';
+import { useForm, useWatch, type Control, type FieldError, type UseFormRegister, type UseFormSetValue, type FieldErrors } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { addressSchema, type Locale, type ShippingOptionView } from '@novavox/shared';
+import { addressSchema, checkDeliveryTerritory, ES_PROVINCES, provinceFromPostalCode, type Locale, type ShippingOptionView } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useCart } from '@/hooks/use-cart';
@@ -25,7 +25,8 @@ const formSchema = z
     paymentProvider: z.string().min(1),
     acceptTerms: z.literal(true),
   })
-  .refine((v) => v.billingSame || !!v.billingAddress, { path: ['billingAddress'] });
+  .refine((v) => v.billingSame || !!v.billingAddress, { path: ['billingAddress'] })
+  .superRefine((v, ctx) => checkDeliveryTerritory(v.shippingAddress, ctx, ['shippingAddress']));
 type FormValues = z.infer<typeof formSchema>;
 
 interface SavedAddress extends z.infer<typeof addressSchema> { id: string; isDefault: boolean }
@@ -158,7 +159,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
               </select>
             </div>
           ) : null}
-          <AddressFields prefix="shippingAddress" register={register} errors={errors.shippingAddress} countries={countries} countryNames={countryNames} />
+          <AddressFields prefix="shippingAddress" register={register} control={control} setValue={setValue} errors={errors.shippingAddress} countries={countries} countryNames={countryNames} />
           <label className="mt-5 flex items-center gap-2.5 text-sm pointer-coarse:min-h-11">
             <input type="checkbox" className="size-4 accent-navy" {...register('billingSame')} />
             {t('billingSame')}
@@ -166,7 +167,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
           {!billingSame ? (
             <div className="mt-5 border-t border-line pt-5">
               <h3 className="mb-4 text-sm font-semibold">{t('billingTitle')}</h3>
-              <AddressFields prefix="billingAddress" register={register} errors={errors.billingAddress as FieldErrors<FormValues['shippingAddress']> | undefined} countries={null} countryNames={countryNames} />
+              <AddressFields prefix="billingAddress" register={register} control={control} setValue={setValue} errors={errors.billingAddress as FieldErrors<FormValues['shippingAddress']> | undefined} countries={null} countryNames={countryNames} />
             </div>
           ) : null}
         </Step>
@@ -184,7 +185,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
                   <input type="radio" value={o.id} className="accent-navy" {...register('shippingMethodId')} />
                   <span className="flex-1">
                     <span className="block text-sm font-medium text-navy">{o.name}</span>
-                    <span className="text-xs text-muted">{o.carrier} · {t('days', { min: o.minDays, max: o.maxDays })}</span>
+                    <span className="text-xs text-muted">{o.carrier && !o.carrier.startsWith('demo') ? `${o.carrier} · ` : ''}{t('days', { min: o.minDays, max: o.maxDays })}</span>
                   </span>
                   <span className="text-sm font-semibold">{o.isFree ? <span className="text-success">{t('free')}</span> : money(o.price, locale)}</span>
                 </label>
@@ -274,8 +275,12 @@ export function Field({ label, error, id, children, hint, optional }: { label: s
   );
 }
 
-export function validationMessage(error: { message?: string; type?: string }, tv: (k: 'required' | 'email' | 'phone' | 'password' | 'invalid' | 'min' | 'max') => string) {
+type ValidationKey = 'required' | 'email' | 'phone' | 'password' | 'invalid' | 'min' | 'max' | 'taxIdEs' | 'postalEs' | 'regionEs' | 'regionMismatch' | 'territoryEs';
+const SPAIN_MESSAGES: Record<string, ValidationKey> = { 'taxId.es': 'taxIdEs', 'postal.es': 'postalEs', 'region.es': 'regionEs', 'region.mismatch': 'regionMismatch', 'territory.es': 'territoryEs' };
+
+export function validationMessage(error: { message?: string; type?: string }, tv: (k: ValidationKey) => string) {
   const m = error.message ?? '';
+  if (SPAIN_MESSAGES[m]) return tv(SPAIN_MESSAGES[m]);
   if (m.startsWith('password')) return tv('password');
   if (/phone|e164|E\.164/i.test(m)) return tv('phone');
   if (/email/i.test(m)) return tv('email');
@@ -287,12 +292,16 @@ export function validationMessage(error: { message?: string; type?: string }, tv
 function AddressFields({
   prefix,
   register,
+  control,
+  setValue,
   errors,
   countries,
   countryNames,
 }: {
   prefix: 'shippingAddress' | 'billingAddress';
   register: UseFormRegister<FormValues>;
+  control: Control<FormValues>;
+  setValue: UseFormSetValue<FormValues>;
   errors?: FieldErrors<FormValues['shippingAddress']>;
   countries: string[] | null;
   countryNames: Intl.DisplayNames;
@@ -301,6 +310,16 @@ function AddressFields({
   const f = (k: keyof FormValues['shippingAddress']) => `${prefix}.${k}` as const;
   const id = (k: string) => `${prefix}-${k}`;
   const ac = prefix === 'shippingAddress' ? 'shipping' : 'billing';
+  const country = (useWatch({ control, name: f('countryCode') }) ?? '').toString().toUpperCase();
+  const postalCode = useWatch({ control, name: f('postalCode') });
+  const isSpain = country === 'ES';
+  // En Espagne, la province découle du code postal (deux premiers chiffres) : on la remplit pour le client.
+  useEffect(() => {
+    if (!isSpain) return;
+    const province = provinceFromPostalCode(postalCode as string | undefined);
+    if (province) setValue(f('region'), province, { shouldValidate: true });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isSpain, postalCode]);
   return (
     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
       <Field label={t('firstName')} error={errors?.firstName} id={id('firstName')}>
@@ -312,7 +331,7 @@ function AddressFields({
       <Field label={t('company')} error={errors?.company} id={id('company')} optional>
         <input id={id('company')} autoComplete={`${ac} organization`} className="field" {...register(f('company'))} />
       </Field>
-      <Field label={t('phone')} error={errors?.phone} id={id('phone')} hint={t('phoneHint')}>
+      <Field label={t('phone')} error={errors?.phone} id={id('phone')} hint={isSpain ? t('phoneHintEs') : t('phoneHint')}>
         <input id={id('phone')} type="tel" autoComplete={`${ac} tel`} className="field" aria-invalid={!!errors?.phone} {...register(f('phone'), { setValueAs: (v: string) => v.replace(/[\s.-]/g, '') })} />
       </Field>
       <Field label={t('country')} error={errors?.countryCode} id={id('countryCode')}>
@@ -324,9 +343,25 @@ function AddressFields({
           <input id={id('countryCode')} autoComplete={`${ac} country`} maxLength={2} className="field uppercase" {...register(f('countryCode'))} />
         )}
       </Field>
-      <Field label={t('region')} error={errors?.region} id={id('region')} optional>
-        <input id={id('region')} autoComplete={`${ac} address-level1`} className="field" {...register(f('region'))} />
-      </Field>
+      {isSpain ? (
+        <Field label={t('province')} error={errors?.region} id={id('region')}>
+          <select id={id('region')} autoComplete={`${ac} address-level1`} className="field" aria-invalid={!!errors?.region} {...register(f('region'))}>
+            <option value="">—</option>
+            {ES_PROVINCES.map((p) => <option key={p.code} value={p.name}>{p.name}</option>)}
+          </select>
+        </Field>
+      ) : (
+        <Field label={t('region')} error={errors?.region} id={id('region')} optional>
+          <input id={id('region')} autoComplete={`${ac} address-level1`} className="field" {...register(f('region'))} />
+        </Field>
+      )}
+      {isSpain ? (
+        <div className="sm:col-span-2">
+          <Field label={t('taxId')} error={errors?.taxId} id={id('taxId')} hint={t('taxIdHint')}>
+            <input id={id('taxId')} autoComplete="off" spellCheck={false} maxLength={20} className="field uppercase" aria-invalid={!!errors?.taxId} {...register(f('taxId'), { setValueAs: (v: string) => (v ? v.toUpperCase().replace(/[s.-]/g, '') : undefined) })} />
+          </Field>
+        </div>
+      ) : null}
       <div className="grid grid-cols-1 items-end gap-3 min-[420px]:grid-cols-[minmax(0,1fr)_9rem] sm:col-span-2">
         <Field label={t('street')} error={errors?.street} id={id('street')}>
           <input id={id('street')} autoComplete={`${ac} address-line1`} className="field" aria-invalid={!!errors?.street} {...register(f('street'))} />
@@ -341,7 +376,7 @@ function AddressFields({
         </Field>
       </div>
       <Field label={t('postalCode')} error={errors?.postalCode} id={id('postalCode')}>
-        <input id={id('postalCode')} autoComplete={`${ac} postal-code`} className="field" {...register(f('postalCode'))} />
+        <input id={id('postalCode')} autoComplete={`${ac} postal-code`} inputMode={isSpain ? 'numeric' : undefined} maxLength={isSpain ? 5 : 20} className="field" aria-invalid={!!errors?.postalCode} {...register(f('postalCode'))} />
       </Field>
       <Field label={t('city')} error={errors?.city} id={id('city')}>
         <input id={id('city')} autoComplete={`${ac} address-level2`} className="field" aria-invalid={!!errors?.city} {...register(f('city'))} />

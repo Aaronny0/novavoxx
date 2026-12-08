@@ -135,8 +135,21 @@ writeFileSync(OUT_CSV, '﻿' + lines.join('\n'), 'utf8');
 // ── Import via l'API du back-office, puis publication ───────────────────────
 const creds = readFileSync(join(ROOT, '.seed-credentials.local'), 'utf8');
 let cookie = '';
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+// L'API locale coupe parfois une connexion (ECONNRESET) et limite le débit (429) : on réessaie.
 const call = async (path, opts = {}) => {
-  const res = await fetch(API + path, { ...opts, headers: { 'content-type': 'application/json', origin: 'http://localhost:3000', cookie } });
+  let res;
+  for (let attempt = 1; ; attempt++) {
+    try {
+      res = await fetch(API + path, { ...opts, headers: { 'content-type': 'application/json', origin: 'http://localhost:3000', cookie } });
+    } catch (e) {
+      if (attempt >= 5) throw e;
+      await wait(2000 * attempt);
+      continue;
+    }
+    if (res.status === 429 && attempt < 8) { await res.text(); await wait(15000); continue; }
+    break;
+  }
   const set = res.headers.getSetCookie?.() ?? [];
   if (set.length) cookie = set.map((c) => c.split(';')[0]).join('; ');
   const text = await res.text();

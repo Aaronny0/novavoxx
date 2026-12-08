@@ -313,6 +313,8 @@ model Address {
   streetNo    String?
   line2       String?
   phone       String
+  /// DNI, NIE ou NIF (obligatoire pour une adresse en Espagne).
+  taxId       String?
   isDefault   Boolean  @default(false)
   createdAt   DateTime @default(now()) @db.Timestamptz
   updatedAt   DateTime @updatedAt @db.Timestamptz

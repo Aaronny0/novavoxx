@@ -25,6 +25,9 @@ export class InventoryService {
     const v = await tx.productVariant.findUnique({ where: { id: variantId }, select: { fulfillmentMode: true, product: { select: { fulfillmentMode: true } }, inventory: { select: { variantId: true } } } });
     if (!v) return false;
     const mode = v.fulfillmentMode ?? v.product.fulfillmentMode;
+    // Expédition fournisseur / fabrication : pas de stock à réserver, même si une ligne d'inventaire (vide) existe.
+    // Même règle que availabilityOf() côté catalogue et panier, qui les affiche « sur commande ».
+    if (mode === 'DROPSHIP' || mode === 'MADE_TO_ORDER') return false;
     return mode === 'STOCKED' || !!v.inventory;
   }
 

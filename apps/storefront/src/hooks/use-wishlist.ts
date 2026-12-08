@@ -20,16 +20,17 @@ export function useWishlist() {
   const remote = useQuery({ queryKey: wishlistIdsKey, queryFn: () => api<string[]>('GET', '/wishlist/ids'), enabled: !!user, staleTime: 60_000 });
   const ids = user ? (remote.data ?? []) : local;
 
+  // `has` est figé au clic : onMutate met le cache à jour (optimiste) avant mutationFn,
+  // qui ne doit donc pas relire le cache (sinon un ajout part en suppression).
   const toggleRemote = useMutation({
-    mutationFn: async (productId: string) => {
-      const has = (qc.getQueryData<string[]>(wishlistIdsKey) ?? []).includes(productId);
+    mutationFn: async ({ productId, has }: { productId: string; has: boolean }) => {
       if (has) await api('DELETE', `/wishlist/items/${productId}`);
       else await api('POST', '/wishlist/items', { body: { productId } });
       return { productId, has };
     },
-    onMutate: (productId) => {
+    onMutate: ({ productId, has }) => {
       const prev = qc.getQueryData<string[]>(wishlistIdsKey) ?? [];
-      qc.setQueryData(wishlistIdsKey, prev.includes(productId) ? prev.filter((x) => x !== productId) : [...prev, productId]);
+      qc.setQueryData(wishlistIdsKey, has ? prev.filter((x) => x !== productId) : [...prev.filter((x) => x !== productId), productId]);
       return { prev };
     },
     onError: (e, _v, ctx) => {
@@ -42,7 +43,7 @@ export function useWishlist() {
   return {
     ids,
     has: (id: string) => ids.includes(id),
-    toggle: (id: string) => (user ? toggleRemote.mutate(id) : toggleLocal(id)),
+    toggle: (id: string) => (user ? toggleRemote.mutate({ productId: id, has: ids.includes(id) }) : toggleLocal(id)),
     isGuest: !user,
   };
 }

@@ -50,10 +50,10 @@ export async function Header({ locale }: { locale: Locale }) {
       </div>
       {/* Ligne secondaire : liens centrés */}
       <nav aria-label={t('categories')} className="hidden lg:block">
-        <ul className="container-page flex h-11 items-center justify-[safe_center] gap-x-5 overflow-x-auto [scrollbar-width:none] xl:gap-x-7 [&::-webkit-scrollbar]:hidden">
-          {categories.slice(0, 7).map((c, i) => (
-            // De 980 à 1279 px, les dernières catégories restent accessibles par « Toutes les catégories ».
-            <li key={c.id} className={i >= 4 ? 'hidden xl:block' : undefined}>
+        <ul className="container-page flex h-11 items-center justify-[safe_center] gap-x-4 overflow-x-auto [scrollbar-width:none] xl:gap-x-7 [&::-webkit-scrollbar]:hidden">
+          {categories.map((c) => (
+            // Les 12 rayons : la ligne défile horizontalement sur les écrans trop étroits.
+            <li key={c.id}>
               <Link href={{ pathname: '/category/[slug]', params: { slug: c.slug } }} className={link}>
                 {c.name}
               </Link>

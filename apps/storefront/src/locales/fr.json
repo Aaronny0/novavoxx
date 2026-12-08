@@ -372,7 +372,11 @@
     "reservation": "Les articles sont réservés pendant 30 minutes après la validation.",
     "secure": "Les montants sont vérifiés par nos serveurs ; le paiement est confirmé uniquement par le prestataire.",
     "countryNotServed": "Ce pays n’est pas desservi par le marché sélectionné.",
-    "notes": "Instructions de livraison"
+    "notes": "Instructions de livraison",
+    "province": "Province",
+    "taxId": "DNI / NIE / NIF",
+    "taxIdHint": "Obligatoire en Espagne pour la facture et le transporteur, ex. 12345678Z ou X1234567L.",
+    "phoneHintEs": "Format international, ex. +34 612 34 56 78"
   },
   "payment": {
     "testTitle": "Paiement de test",
@@ -586,10 +590,15 @@
     "email": "Adresse e-mail invalide.",
     "min": "Trop court.",
     "max": "Trop long.",
-    "phone": "Numéro au format international (+33…).",
+    "phone": "Numéro au format international (ex. +34…).",
     "password": "10 caractères minimum, avec au moins une lettre et un chiffre.",
     "terms": "Vous devez accepter les conditions générales.",
-    "invalid": "Valeur invalide."
+    "invalid": "Valeur invalide.",
+    "taxIdEs": "DNI, NIE ou NIF invalide : vérifiez les chiffres et la lettre.",
+    "postalEs": "Code postal espagnol à 5 chiffres.",
+    "regionEs": "Choisissez la province.",
+    "regionMismatch": "La province ne correspond pas au code postal.",
+    "territoryEs": "Nous ne livrons pas encore les Canaries, Ceuta et Melilla (hors IVA, formalités douanières)."
   },
   "errors": {
     "generic": "Une erreur est survenue. Réessayez dans un instant.",

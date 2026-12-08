@@ -372,7 +372,11 @@
     "reservation": "Los artículos quedan reservados 30 minutos tras la validación.",
     "secure": "Nuestros servidores verifican los importes; solo el proveedor de pago confirma el pago.",
     "countryNotServed": "Este país no está cubierto por el mercado seleccionado.",
-    "notes": "Instrucciones de entrega"
+    "notes": "Instrucciones de entrega",
+    "province": "Provincia",
+    "taxId": "DNI / NIE / NIF",
+    "taxIdHint": "Obligatorio en España para la factura y el transportista, p. ej. 12345678Z o X1234567L.",
+    "phoneHintEs": "Formato internacional, p. ej. +34 612 34 56 78"
   },
   "payment": {
     "testTitle": "Pago de prueba",
@@ -586,10 +590,15 @@
     "email": "Correo electrónico no válido.",
     "min": "Demasiado corto.",
     "max": "Demasiado largo.",
-    "phone": "Número en formato internacional (+34…).",
+    "phone": "Número en formato internacional (p. ej. +34…).",
     "password": "Mínimo 10 caracteres, con al menos una letra y un número.",
     "terms": "Debe aceptar las condiciones generales.",
-    "invalid": "Valor no válido."
+    "invalid": "Valor no válido.",
+    "taxIdEs": "DNI, NIE o NIF no válido: revisa los números y la letra.",
+    "postalEs": "Código postal español de 5 cifras.",
+    "regionEs": "Elige la provincia.",
+    "regionMismatch": "La provincia no corresponde al código postal.",
+    "territoryEs": "Todavía no enviamos a Canarias, Ceuta y Melilla (fuera del IVA, trámites aduaneros)."
   },
   "errors": {
     "generic": "Se ha producido un error. Inténtelo de nuevo en un momento.",

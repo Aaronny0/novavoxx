@@ -252,18 +252,18 @@ export async function seedDemo() {
 
   // ── Marchés, taxes, livraison (configuration de démonstration à valider) ──
   const markets = [
-    { code: 'FR', name: 'France', countryCodes: ['FR', 'MC'], defaultLocale: 'fr', locales: ['fr', 'es'], timezone: 'Europe/Paris', isDefault: true, vat: 2000 },
-    { code: 'ES', name: 'España', countryCodes: ['ES'], defaultLocale: 'es', locales: ['es', 'fr'], timezone: 'Europe/Madrid', isDefault: false, vat: 2100 },
+    { code: 'FR', name: 'France', countryCodes: ['FR', 'MC'], defaultLocale: 'fr', locales: ['fr', 'es'], timezone: 'Europe/Paris', isDefault: false, vat: 2000 },
+    { code: 'ES', name: 'España', countryCodes: ['ES'], defaultLocale: 'es', locales: ['es', 'fr'], timezone: 'Europe/Madrid', isDefault: true, vat: 2100 },
   ];
   for (const m of markets) {
     const { vat, ...data } = m;
     const market = await prisma.market.upsert({ where: { code: m.code }, create: { ...data, displayCurrency: 'EUR', transactionCurrency: 'EUR', pricesIncludeTax: true }, update: {} });
     await prisma.taxRate.upsert({ where: { marketId_taxCategory: { marketId: market.id, taxCategory: 'standard' } }, create: { marketId: market.id, taxCategory: 'standard', name: m.code === 'FR' ? 'TVA' : 'IVA', rateBps: vat }, update: {} });
     let zone = await prisma.shippingZone.findFirst({ where: { marketId: market.id } });
-    zone ??= await prisma.shippingZone.create({ data: { marketId: market.id, name: `${m.name} (démo)`, countryCodes: m.countryCodes } });
+    zone ??= await prisma.shippingZone.create({ data: { marketId: market.id, name: m.name, countryCodes: m.countryCodes } });
     const methods = [
-      { code: 'standard', carrier: 'demo-carrier', translations: { fr: { name: 'Livraison standard (démo)' }, es: { name: 'Envío estándar (demo)' } }, priceAmount: 490, freeOverAmount: 6000, minDays: 3, maxDays: 5, position: 0 },
-      { code: 'express', carrier: 'demo-carrier', translations: { fr: { name: 'Livraison express (démo)' }, es: { name: 'Envío exprés (demo)' } }, priceAmount: 1290, freeOverAmount: null, minDays: 1, maxDays: 2, position: 1 },
+      { code: 'standard', carrier: 'demo-carrier', translations: { fr: { name: 'Livraison standard' }, es: { name: 'Envío estándar' } }, priceAmount: 490, freeOverAmount: 6000, minDays: 3, maxDays: 5, position: 0 },
+      { code: 'express', carrier: 'demo-carrier', translations: { fr: { name: 'Livraison express' }, es: { name: 'Envío exprés' } }, priceAmount: 1290, freeOverAmount: null, minDays: 1, maxDays: 2, position: 1 },
     ];
     for (const sm of methods) {
       await prisma.shippingMethod.upsert({ where: { zoneId_code: { zoneId: zone.id, code: sm.code } }, create: { ...sm, zoneId: zone.id, currency: 'EUR', translations: json(sm.translations), trackingUrlTemplate: null }, update: {} });
@@ -450,8 +450,8 @@ export async function seedDemo() {
   }
 
   if ((await prisma.announcement.count()) === 0) {
-    await prisma.announcement.create({ data: { position: 0, translations: json({ fr: { text: 'Environnement de démonstration — les commandes utilisent un paiement de test.' }, es: { text: 'Entorno de demostración: los pedidos utilizan un pago de prueba.' } }) } });
-    await prisma.announcement.create({ data: { position: 1, linkUrl: '/promotions', translations: json({ fr: { text: 'Livraison standard offerte dès 60 € (configuration démo).' }, es: { text: 'Envío estándar gratuito desde 60 € (configuración demo).' } }) } });
+    await prisma.announcement.create({ data: { position: 0, translations: json({ fr: { text: 'Boutique en lancement : les paiements sont encore en mode test.' }, es: { text: 'Tienda en fase de lanzamiento: los pagos todavía están en modo de prueba.' } }) } });
+    await prisma.announcement.create({ data: { position: 1, linkUrl: '/promotions', translations: json({ fr: { text: 'Livraison standard offerte dès 60 € en Péninsule et aux Baléares.' }, es: { text: 'Envío estándar gratis desde 60 € a la Península y Baleares.' } }) } });
   }
 
   // ── Pages éditoriales (contenus à faire valider — voir QUESTIONS.md) ──
@@ -468,9 +468,9 @@ export async function seedDemo() {
     await prisma.contentPage.upsert({ where: { key: p.key }, create: { key: p.key, isPublished: true, translations: json({ fr: { slug: p.fr[0], title: p.fr[1], body: p.body.fr }, es: { slug: p.es[0], title: p.es[1], body: p.body.es } }) }, update: {} });
   }
 
-  await prisma.setting.upsert({ where: { key: 'returns.policy' }, create: { key: 'returns.policy', value: json({ days: 14, demo: true }) }, update: {} });
+  await prisma.setting.upsert({ where: { key: 'returns.policy' }, create: { key: 'returns.policy', value: json({ days: 14 }) }, update: {} });
   await prisma.setting.upsert({ where: { key: 'payments.methods' }, create: { key: 'payments.methods', value: json([{ provider: 'test', method: 'card', label: { fr: 'Carte (paiement de test)', es: 'Tarjeta (pago de prueba)' }, testMode: true }]) }, update: {} });
-  await prisma.setting.upsert({ where: { key: 'support.contact' }, create: { key: 'support.contact', value: json({ email: 'support@novavox.local', hours: { fr: 'Lun–ven, 9 h–18 h (démo)', es: 'Lun–vie, 9–18 h (demo)' } }) }, update: {} });
+  await prisma.setting.upsert({ where: { key: 'support.contact' }, create: { key: 'support.contact', value: json({ email: 'support@novavox.local', hours: { fr: 'Lun–ven, 9 h–18 h', es: 'Lun–vie, 9–18 h' } }) }, update: {} });
 
   // Client de démonstration
   if (!(await prisma.user.findUnique({ where: { email: 'client.demo@novavox.local' } }))) {

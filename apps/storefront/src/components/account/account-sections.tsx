@@ -1,12 +1,12 @@
 'use client';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import Image from 'next/image';
 import { useLocale, useTranslations } from 'next-intl';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useForm } from 'react-hook-form';
+import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
-import { addressSchema, changePasswordSchema, profileSchema, type Locale, type Paginated, type ProductCardView } from '@novavox/shared';
+import { addressSchema, ES_PROVINCES, provinceFromPostalCode, changePasswordSchema, profileSchema, type Locale, type Paginated, type ProductCardView } from '@novavox/shared';
 import { Link } from '@/i18n/navigation';
 import { api } from '@/services/api-client';
 import { useErrorMessage } from '@/hooks/use-error-message';
@@ -130,7 +130,14 @@ function AddressForm({ initial, onDone }: { initial: Address | null; onDone: () 
   const tc = useTranslations('common');
   const qc = useQueryClient();
   const n = useNotifyMutation();
-  const form = useForm<AddressValues>({ resolver: zodResolver(addressSchema), defaultValues: initial ? toAddressValues(initial) : ({ countryCode: 'FR', isDefault: false } as AddressValues) });
+  const form = useForm<AddressValues>({ resolver: zodResolver(addressSchema), defaultValues: initial ? toAddressValues(initial) : ({ countryCode: 'ES', isDefault: false } as AddressValues) });
+  const isSpain = (useWatch({ control: form.control, name: 'countryCode' }) ?? '').toUpperCase() === 'ES';
+  const postalCode = useWatch({ control: form.control, name: 'postalCode' });
+  // En Espagne, la province découle du code postal.
+  useEffect(() => {
+    const province = isSpain ? provinceFromPostalCode(postalCode) : null;
+    if (province) form.setValue('region', province, { shouldValidate: true });
+  }, [isSpain, postalCode, form]);
   const save = useMutation({
     mutationFn: (v: AddressValues) => (initial ? api('PUT', `/account/addresses/${initial.id}`, { body: v }) : api('POST', '/account/addresses', { body: v })),
     onSuccess: () => {
@@ -158,9 +165,23 @@ function AddressForm({ initial, onDone }: { initial: Address | null; onDone: () 
       {f('line2', tk('line2'), { optional: true, ac: 'address-line2' })}
       {f('postalCode', tk('postalCode'), { ac: 'postal-code' })}
       {f('city', tk('city'), { ac: 'address-level2' })}
-      {f('region', tk('region'), { optional: true })}
+      {isSpain ? (
+        <Field label={tk('province')} id="a-region" error={e.region as never}>
+          <select id="a-region" autoComplete="address-level1" className="field" aria-invalid={!!e.region} {...form.register('region')}>
+            <option value="">—</option>
+            {ES_PROVINCES.map((p) => <option key={p.code} value={p.name}>{p.name}</option>)}
+          </select>
+        </Field>
+      ) : (
+        f('region', tk('region'), { optional: true })
+      )}
       {f('countryCode', tk('country'), { ac: 'country' })}
-      {f('phone', tk('phone'), { type: 'tel', ac: 'tel', hint: tk('phoneHint') })}
+      {f('phone', tk('phone'), { type: 'tel', ac: 'tel', hint: isSpain ? tk('phoneHintEs') : tk('phoneHint') })}
+      {isSpain ? (
+        <Field label={tk('taxId')} id="a-taxId" error={e.taxId as never} hint={tk('taxIdHint')}>
+          <input id="a-taxId" autoComplete="off" spellCheck={false} maxLength={20} className="field uppercase" aria-invalid={!!e.taxId} {...form.register('taxId', { setValueAs: (v: string) => (v ? v.toUpperCase().replace(/[s.-]/g, '') : undefined) })} />
+        </Field>
+      ) : null}
       <label className="flex items-center gap-2.5 text-sm sm:col-span-2"><input type="checkbox" className="size-4 accent-navy" {...form.register('isDefault')} />{t('defaultShipping')}</label>
       <div className="flex gap-2 sm:col-span-2">
         <button type="submit" className="btn-primary" disabled={save.isPending}>{tc('save')}</button>
