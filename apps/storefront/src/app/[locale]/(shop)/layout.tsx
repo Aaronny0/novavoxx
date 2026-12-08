@@ -5,7 +5,9 @@ import { Header } from '@/components/layout/header';
 import { Footer } from '@/components/layout/footer';
 import { HideOnAuth } from '@/components/layout/hide-on-auth';
 import { CartDrawer } from '@/components/cart/cart-drawer';
+import { AddedToCart } from '@/components/cart/added-to-cart';
 import { CompareBar } from '@/components/product/compare-bar';
+import { Snowfall } from '@/components/layout/snowfall';
 
 export default async function ShopLayout({ children, params }: LayoutProps<'/[locale]'>) {
   const { locale } = (await params) as { locale: Locale };
@@ -27,7 +29,9 @@ export default async function ShopLayout({ children, params }: LayoutProps<'/[lo
         <Footer locale={locale} />
       </HideOnAuth>
       <CartDrawer />
+      <AddedToCart />
       <CompareBar />
+      <Snowfall />
     </>
   );
 }

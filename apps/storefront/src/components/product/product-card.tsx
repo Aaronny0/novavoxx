@@ -27,7 +27,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
   const toggleCompare = useLocalLists((s) => s.toggleCompare);
   const max = useCompareMax();
   const notify = useUi((s) => s.notify);
-  const openCart = useUi((s) => s.openCart);
+  const showAdded = useUi((s) => s.showAdded);
   const inWish = wish.has(p.id);
   const inCompare = compare.includes(p.id);
   const href = { pathname: '/product/[slug]' as const, params: { slug: p.slug } };
@@ -85,7 +85,7 @@ export function ProductCard({ product: p, priority = false }: { product: Product
             <button
               type="button"
               disabled={add.isPending}
-              onClick={() => add.mutate({ variantId: p.defaultVariantId!, quantity: 1 }, { onSuccess: openCart })}
+              onClick={() => add.mutate({ variantId: p.defaultVariantId!, quantity: 1 }, { onSuccess: () => showAdded({ productId: p.id, name: p.name, imageUrl: p.image?.url, price: p.price.current }) })}
               className="btn-primary btn-sm min-w-0 flex-1 whitespace-nowrap px-2! text-[12px]! sm:px-3! sm:text-[13px]!"
             >
               <CartIcon size={16} className="hidden shrink-0 @[13rem]:block" /> {t('addToCart')}

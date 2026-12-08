@@ -33,6 +33,7 @@ export const LockIcon = (p: P) => (<Base {...p}><rect x="5" y="10.5" width="14" 
 export const CheckIcon =(p: P) => (<Base {...p}><path d="m5 12.5 4.5 4.5L19 7.5" /></Base>);
 export const MinusIcon = (p: P) => (<Base {...p}><path d="M6 12h12" /></Base>);
 export const PlusIcon = (p: P) => (<Base {...p}><path d="M12 6v12M6 12h12" /></Base>);
+export const CardIcon = (p: P) => (<Base {...p}><rect x="3" y="5.5" width="18" height="13" rx="2" /><path d="M3 10h18M7 15h3" /></Base>);
 export const TrashIcon = (p: P) => (<Base {...p}><path d="M5 7h14M10 7V5h4v2M7 7l.8 12h8.4L17 7" /></Base>);
 export const ExpandIcon = (p: P) => (<Base {...p}><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" /></Base>);
 export const FilterIcon = (p: P) => (<Base {...p}><path d="M4 6h16M7 12h10M10 18h4" /></Base>);

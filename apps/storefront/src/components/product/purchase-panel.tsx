@@ -33,7 +33,7 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
   const wish = useWishlist();
   const { data: user } = useSession();
   const notify = useUi((s) => s.notify);
-  const openCart = useUi((s) => s.openCart);
+  const showAdded = useUi((s) => s.showAdded);
   const compare = useLocalLists((s) => s.compare);
   const toggleCompare = useLocalLists((s) => s.toggleCompare);
   const max = useCompareMax();
@@ -69,7 +69,7 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
     if (!variant) return;
     add.mutate(
       { variantId: variant.id, quantity: qty },
-      { onSuccess: () => (then === 'checkout' ? router.push('/checkout') : openCart()) },
+      { onSuccess: () => (then === 'checkout' ? router.push('/checkout') : showAdded({ productId: p.id, name: p.name, imageUrl: (p.images.find((i) => variant.imageIds.includes(i.id)) ?? p.images[0])?.url, price: variant.price.current })) },
     );
   }
 

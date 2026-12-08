@@ -40,6 +40,7 @@
   --color-fog: #b1b1b1; /* textes secondaires sur fond sombre */
   --color-ember: #f47639; /* accent : boutons flèche, astérisques */
   --color-ember-deep: #d9632a; /* survol de l'accent */
+  --color-holly: #d62f3a; /* rouge du bonnet de Noël du logo */
 
   --font-display: 'Manrope', ui-sans-serif, system-ui, sans-serif;
   --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;

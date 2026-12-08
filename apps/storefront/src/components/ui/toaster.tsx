@@ -9,6 +9,8 @@ export function Toaster() {
   const toast = useUi((s) => s.toast);
   const dismiss = useUi((s) => s.dismissToast);
   const cartOpen = useUi((s) => s.cartOpen);
+  // La fenêtre « Produit ajouté au panier » confirme déjà l'ajout : seules les erreurs restent affichées par-dessus.
+  const addedOpen = useUi((s) => !!s.added);
   const t = useTranslations('common');
   useEffect(() => {
     if (!toast) return;
@@ -17,7 +19,7 @@ export function Toaster() {
   }, [toast, dismiss]);
   return (
     <div aria-live="polite" className={cx('pointer-events-none fixed inset-x-0 z-[80] flex justify-center px-4', cartOpen ? 'top-[4.5rem] sm:justify-start sm:px-6' : 'bottom-[calc(var(--buybar,0px)+var(--comparebar,0px)+1rem)] sm:justify-end sm:px-6')}>
-      {toast ? (
+      {toast && !(addedOpen && toast.kind === 'success') ? (
         <div
           key={toast.id}
           role={toast.kind === 'error' ? 'alert' : 'status'}

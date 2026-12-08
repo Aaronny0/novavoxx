@@ -116,7 +116,11 @@
     "social": "Réseaux sociaux",
     "socialPending": "Comptes officiels à venir.",
     "rights": "© {year} NOVAVOX. Tous droits réservés.",
-    "payments": "Paiements acceptés"
+    "payments": "Paiements acceptés",
+    "departments": "Nos rayons",
+    "information": "Informations",
+    "myReturns": "Mes retours",
+    "wishlist": "Liste de souhaits"
   },
   "home": {
     "heroNav": "Campagnes",
@@ -325,7 +329,11 @@
     "hasIssues": "Certains articles nécessitent votre attention avant de commander.",
     "serverPrices": "Les montants sont recalculés par nos serveurs à chaque modification.",
     "continueShopping": "Continuer mes achats",
-    "updating": "Mise à jour du panier…"
+    "updating": "Mise à jour du panier…",
+    "detailTitle": "Détail de votre panier",
+    "summary": "Récapitulatif ({count, plural, one {# produit} other {# produits}})",
+    "chooseDelivery": "Choisir ma livraison",
+    "recommended": "Recommandé avec vos produits"
   },
   "checkout": {
     "title": "Commande",
@@ -376,7 +384,21 @@
     "province": "Province",
     "taxId": "DNI / NIE / NIF",
     "taxIdHint": "Obligatoire en Espagne pour la facture et le transporteur, ex. 12345678Z ou X1234567L.",
-    "phoneHintEs": "Format international, ex. +34 612 34 56 78"
+    "phoneHintEs": "Format international, ex. +34 612 34 56 78",
+    "deliveryAddress": "Adresse de livraison",
+    "editAddress": "Modifier l’adresse",
+    "editShipping": "Modifier",
+    "homeDelivery": "À domicile",
+    "payOnce": "Paiement en une fois",
+    "payByCard": "Par carte bancaire",
+    "pay": {
+      "paypal": "Par PayPal",
+      "bizum": "Par Bizum",
+      "wallet": "Apple Pay / Google Pay"
+    },
+    "soon": "Bientôt disponible",
+    "toShipping": "Continuer vers la livraison",
+    "toPayment": "Continuer vers le paiement"
   },
   "payment": {
     "testTitle": "Paiement de test",
@@ -489,7 +511,10 @@
     "or": "ou",
     "newHere": "Nouveau sur NOVAVOX ?",
     "emailPlaceholder": "vous@exemple.com",
-    "secure": "Connexion sécurisée · vos données restent chiffrées"
+    "secure": "Connexion sécurisée · vos données restent chiffrées",
+    "emailStep": "Saisissez votre e-mail pour vous identifier.",
+    "changeEmail": "Modifier",
+    "createAccount": "Créer votre compte"
   },
   "account": {
     "title": "Mon compte",
@@ -679,5 +704,20 @@
     "account": "Le statut de votre compte a changé.",
     "generic": "Nouvelle notification",
     "empty": "Aucune notification."
+  },
+  "added": {
+    "title": "Produit ajouté au panier",
+    "complete": "Complétez votre achat",
+    "recommended": "Recommandé avec ce produit",
+    "add": "Ajouter",
+    "addedShort": "Ajouté",
+    "continue": "Continuer mes achats",
+    "viewCart": "Voir mon panier"
+  },
+  "stepper": {
+    "label": "Étapes de la commande",
+    "cart": "Panier",
+    "delivery": "Livraison",
+    "payment": "Paiement"
   }
 }

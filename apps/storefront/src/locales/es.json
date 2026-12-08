@@ -116,7 +116,11 @@
     "social": "Redes sociales",
     "socialPending": "Cuentas oficiales próximamente.",
     "rights": "© {year} NOVAVOX. Todos los derechos reservados.",
-    "payments": "Pagos aceptados"
+    "payments": "Pagos aceptados",
+    "departments": "Nuestras secciones",
+    "information": "Información",
+    "myReturns": "Mis devoluciones",
+    "wishlist": "Lista de deseos"
   },
   "home": {
     "heroNav": "Campañas",
@@ -325,7 +329,11 @@
     "hasIssues": "Algunos artículos requieren su atención antes de realizar el pedido.",
     "serverPrices": "Nuestros servidores recalculan los importes en cada modificación.",
     "continueShopping": "Seguir comprando",
-    "updating": "Actualizando el carrito…"
+    "updating": "Actualizando el carrito…",
+    "detailTitle": "Detalle de tu cesta",
+    "summary": "Resumen ({count, plural, one {# producto} other {# productos}})",
+    "chooseDelivery": "Elegir el envío",
+    "recommended": "Recomendado con tus productos"
   },
   "checkout": {
     "title": "Pedido",
@@ -376,7 +384,21 @@
     "province": "Provincia",
     "taxId": "DNI / NIE / NIF",
     "taxIdHint": "Obligatorio en España para la factura y el transportista, p. ej. 12345678Z o X1234567L.",
-    "phoneHintEs": "Formato internacional, p. ej. +34 612 34 56 78"
+    "phoneHintEs": "Formato internacional, p. ej. +34 612 34 56 78",
+    "deliveryAddress": "Dirección de entrega",
+    "editAddress": "Modificar la dirección",
+    "editShipping": "Modificar",
+    "homeDelivery": "A domicilio",
+    "payOnce": "Pago en una vez",
+    "payByCard": "Con tarjeta bancaria",
+    "pay": {
+      "paypal": "Con PayPal",
+      "bizum": "Con Bizum",
+      "wallet": "Apple Pay / Google Pay"
+    },
+    "soon": "Próximamente",
+    "toShipping": "Continuar al envío",
+    "toPayment": "Continuar al pago"
   },
   "payment": {
     "testTitle": "Pago de prueba",
@@ -489,7 +511,10 @@
     "or": "o",
     "newHere": "¿Nuevo en NOVAVOX?",
     "emailPlaceholder": "tu@ejemplo.com",
-    "secure": "Conexión segura · tus datos permanecen cifrados"
+    "secure": "Conexión segura · tus datos permanecen cifrados",
+    "emailStep": "Introduce tu e-mail para identificarte.",
+    "changeEmail": "Cambiar",
+    "createAccount": "Crear tu cuenta"
   },
   "account": {
     "title": "Mi cuenta",
@@ -679,5 +704,20 @@
     "account": "El estado de su cuenta ha cambiado.",
     "generic": "Nueva notificación",
     "empty": "Ninguna notificación."
+  },
+  "added": {
+    "title": "Producto añadido a la cesta",
+    "complete": "Completa tu compra",
+    "recommended": "Recomendado con este producto",
+    "add": "Añadir",
+    "addedShort": "Añadido",
+    "continue": "Seguir comprando",
+    "viewCart": "Ver mi cesta"
+  },
+  "stepper": {
+    "label": "Pasos del pedido",
+    "cart": "Cesta",
+    "delivery": "Envío",
+    "payment": "Pago"
   }
 }

@@ -14,6 +14,9 @@ import { useErrorMessage } from '@/hooks/use-error-message';
 import { CartTotals } from '@/components/cart/cart-totals';
 import { money, cx } from '@/lib/format';
 import { saveGuestToken } from '@/lib/order-types';
+import { LockIcon, TruckIcon } from '@/components/ui/icons';
+import { PaymentMarks } from '@/components/ui/payment-marks';
+import { CheckoutStepper } from './checkout-stepper';
 
 const formSchema = z
   .object({
@@ -97,6 +100,19 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
 
   const selectedShipping = shipping.data?.options.find((o) => o.id === shippingMethodId);
 
+  // Tunnel en trois temps, comme les étapes affichées : adresse → mode de livraison → paiement.
+  const [stage, setStage] = useState<'address' | 'shipping' | 'payment'>('address');
+  function go(s: 'address' | 'shipping' | 'payment') {
+    setStage(s);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  async function next() {
+    if (stage === 'address') {
+      const fields = ['email', 'shippingAddress', ...(form.getValues('billingSame') ? [] : ['billingAddress'])] as Array<'email' | 'shippingAddress' | 'billingAddress'>;
+      if (await form.trigger(fields, { shouldFocus: true })) go('shipping');
+    } else if (stage === 'shipping' && selectedShipping) go('payment');
+  }
+
   async function onSubmit(v: FormValues) {
     setSubmitError(null);
     setPlacing(true);
@@ -127,92 +143,138 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
   }
 
   const total = selectedShipping ? { amount: cart.total.amount - (cart.shippingEstimate?.amount ?? 0) + selectedShipping.price.amount, currency: cart.total.currency } : cart.total;
+  const addr = form.getValues('shippingAddress');
+  const unavailableMethods = ['paypal', 'bizum', 'wallet'] as const;
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1fr)_360px] lg:gap-8 xl:grid-cols-[minmax(0,1fr)_400px]">
+      <div className="lg:col-span-2"><CheckoutStepper current={stage === 'payment' ? 2 : 1} /></div>
       <div className="space-y-6">
-        <Step n={1} title={t('steps.identification')}>
-          {user ? (
-            <p className="text-sm text-ink">{t('signedInAs', { email: user.email })}</p>
-          ) : (
-            <div className="space-y-3">
-              <p className="text-sm text-muted">
-                {t('haveAccount')} <Link href={{ pathname: '/login', query: { next: 'checkout' } }} className="link">{tc('continue')}</Link>
-              </p>
-              <Field label={t('email')} error={errors.email} id="email">
-                <input id="email" type="email" autoComplete="email" className="field" aria-invalid={!!errors.email} {...register('email')} />
-              </Field>
-              <p className="text-xs text-muted">{t('guestHint')}</p>
-            </div>
-          )}
-        </Step>
+        {/* Étape « Livraison » 1/2 : identification et adresse */}
+        <div className={cx('space-y-6', stage !== 'address' && 'hidden')}>
+          <Step n={1} title={t('steps.identification')}>
+            {user ? (
+              <p className="text-sm text-ink">{t('signedInAs', { email: user.email })}</p>
+            ) : (
+              <div className="space-y-3">
+                <p className="text-sm text-muted">
+                  {t('haveAccount')} <Link href={{ pathname: '/login', query: { next: 'checkout' } }} className="link">{tc('continue')}</Link>
+                </p>
+                <Field label={t('email')} error={errors.email} id="email">
+                  <input id="email" type="email" autoComplete="email" className="field" aria-invalid={!!errors.email} {...register('email')} />
+                </Field>
+                <p className="text-xs text-muted">{t('guestHint')}</p>
+              </div>
+            )}
+          </Step>
 
-        <Step n={2} title={`${t('steps.information')} & ${t('steps.address')}`}>
-          {saved.data?.length ? (
-            <div className="mb-4">
-              <label htmlFor="saved" className="label">{t('useSaved')}</label>
-              <select id="saved" className="field" defaultValue="" onChange={(e) => { const a = saved.data?.find((x) => x.id === e.target.value); if (a) applyAddress(a); }}>
-                <option value="" disabled>—</option>
-                {saved.data.filter((a) => countries.includes(a.countryCode)).map((a) => (
-                  <option key={a.id} value={a.id}>{[a.label, `${a.firstName} ${a.lastName}`, a.street, a.city].filter(Boolean).join(' · ')}</option>
+          <Step n={2} title={`${t('steps.information')} & ${t('steps.address')}`}>
+            {saved.data?.length ? (
+              <div className="mb-4">
+                <label htmlFor="saved" className="label">{t('useSaved')}</label>
+                <select id="saved" className="field" defaultValue="" onChange={(e) => { const a = saved.data?.find((x) => x.id === e.target.value); if (a) applyAddress(a); }}>
+                  <option value="" disabled>—</option>
+                  {saved.data.filter((a) => countries.includes(a.countryCode)).map((a) => (
+                    <option key={a.id} value={a.id}>{[a.label, `${a.firstName} ${a.lastName}`, a.street, a.city].filter(Boolean).join(' · ')}</option>
+                  ))}
+                </select>
+              </div>
+            ) : null}
+            <AddressFields prefix="shippingAddress" register={register} control={control} setValue={setValue} errors={errors.shippingAddress} countries={countries} countryNames={countryNames} />
+            <label className="mt-5 flex items-center gap-2.5 text-sm pointer-coarse:min-h-11">
+              <input type="checkbox" className="size-4 accent-navy" {...register('billingSame')} />
+              {t('billingSame')}
+            </label>
+            {!billingSame ? (
+              <div className="mt-5 border-t border-line pt-5">
+                <h3 className="mb-4 text-sm font-semibold">{t('billingTitle')}</h3>
+                <AddressFields prefix="billingAddress" register={register} control={control} setValue={setValue} errors={errors.billingAddress as FieldErrors<FormValues['shippingAddress']> | undefined} countries={null} countryNames={countryNames} />
+              </div>
+            ) : null}
+          </Step>
+        </div>
+
+        {stage !== 'address' ? (
+          <section className="card flex items-start justify-between gap-4 p-4 sm:p-6">
+            <div className="min-w-0 text-sm leading-6">
+              <h2 className="mb-1 text-base font-semibold">{t('deliveryAddress')}</h2>
+              <p className="font-semibold text-navy">{addr.firstName} {addr.lastName}</p>
+              <p className="text-ink">{[addr.street, addr.streetNo].filter(Boolean).join(' ')}{addr.line2 ? `, ${addr.line2}` : ''}</p>
+              <p className="text-ink">{[addr.postalCode, addr.city].filter(Boolean).join(' ')}{addr.region ? ` (${addr.region})` : ''}</p>
+              <p className="text-muted">{addr.phone}{addr.taxId ? ` · ${addr.taxId}` : ''}</p>
+            </div>
+            <button type="button" onClick={() => go('address')} className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-navy ring-[1.5px] ring-navy transition-colors hover:bg-navy hover:text-white">{t('editAddress')}</button>
+          </section>
+        ) : null}
+
+        {/* Étape « Livraison » 2/2 : mode de livraison */}
+        <div className={stage !== 'shipping' ? 'hidden' : undefined}>
+          <Step n={3} title={t('steps.shipping')}>
+            {shipping.isLoading ? <p className="text-sm text-muted">{tc('loading')}</p> : null}
+            {shipping.data && !shipping.data.available ? (
+              <p role="alert" className="text-sm text-danger">{shipping.data.reason === 'market.country_not_served' ? t('countryNotServed') : t('noShipping')}</p>
+            ) : null}
+            <fieldset>
+              <legend className="mb-3 text-sm font-semibold text-navy">{t('homeDelivery')}</legend>
+              <div className="space-y-2.5">
+                {shipping.data?.options.map((o) => (
+                  <label key={o.id} className={cx('flex cursor-pointer items-center gap-4 rounded-2xl bg-white px-4 py-4 ring-1 transition-shadow', shippingMethodId === o.id ? 'ring-2 ring-navy' : 'ring-line hover:ring-line-strong')}>
+                    <input type="radio" value={o.id} className="size-5 accent-navy" {...register('shippingMethodId')} />
+                    <span className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-frost text-navy"><TruckIcon size={22} /></span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[15px] font-semibold text-navy">{o.name}</span>
+                      <span className="text-sm text-muted">{o.carrier && !o.carrier.startsWith('demo') ? `${o.carrier} · ` : ''}{t('days', { min: o.minDays, max: o.maxDays })}</span>
+                    </span>
+                    <span className="font-display text-lg font-bold">{o.isFree ? <span className="text-success">{t('free')}</span> : <span className="text-holly">{money(o.price, locale)}</span>}</span>
+                  </label>
                 ))}
-              </select>
-            </div>
-          ) : null}
-          <AddressFields prefix="shippingAddress" register={register} control={control} setValue={setValue} errors={errors.shippingAddress} countries={countries} countryNames={countryNames} />
-          <label className="mt-5 flex items-center gap-2.5 text-sm pointer-coarse:min-h-11">
-            <input type="checkbox" className="size-4 accent-navy" {...register('billingSame')} />
-            {t('billingSame')}
-          </label>
-          {!billingSame ? (
-            <div className="mt-5 border-t border-line pt-5">
-              <h3 className="mb-4 text-sm font-semibold">{t('billingTitle')}</h3>
-              <AddressFields prefix="billingAddress" register={register} control={control} setValue={setValue} errors={errors.billingAddress as FieldErrors<FormValues['shippingAddress']> | undefined} countries={null} countryNames={countryNames} />
-            </div>
-          ) : null}
-        </Step>
+              </div>
+            </fieldset>
+          </Step>
+        </div>
 
-        <Step n={3} title={t('steps.shipping')}>
-          {shipping.isLoading ? <p className="text-sm text-muted">{tc('loading')}</p> : null}
-          {shipping.data && !shipping.data.available ? (
-            <p role="alert" className="text-sm text-danger">{shipping.data.reason === 'market.country_not_served' ? t('countryNotServed') : t('noShipping')}</p>
-          ) : null}
-          <fieldset>
-            <legend className="sr-only">{t('chooseShipping')}</legend>
-            <div className="space-y-2">
-              {shipping.data?.options.map((o) => (
-                <label key={o.id} className={cx('flex cursor-pointer items-center gap-3 rounded-md px-4 py-3.5 ring-1', shippingMethodId === o.id ? 'bg-frost ring-slate' : 'ring-line hover:ring-line-strong')}>
-                  <input type="radio" value={o.id} className="accent-navy" {...register('shippingMethodId')} />
-                  <span className="flex-1">
-                    <span className="block text-sm font-medium text-navy">{o.name}</span>
-                    <span className="text-xs text-muted">{o.carrier && !o.carrier.startsWith('demo') ? `${o.carrier} · ` : ''}{t('days', { min: o.minDays, max: o.maxDays })}</span>
-                  </span>
-                  <span className="text-sm font-semibold">{o.isFree ? <span className="text-success">{t('free')}</span> : money(o.price, locale)}</span>
-                </label>
-              ))}
+        {stage === 'payment' && selectedShipping ? (
+          <section className="card flex items-center justify-between gap-4 p-4 sm:p-6">
+            <div className="text-sm">
+              <h2 className="mb-1 text-base font-semibold">{t('steps.shipping')}</h2>
+              <p className="text-ink">{selectedShipping.name} · {t('days', { min: selectedShipping.minDays, max: selectedShipping.maxDays })}</p>
             </div>
-          </fieldset>
-        </Step>
+            <button type="button" onClick={() => go('shipping')} className="shrink-0 rounded-full px-4 py-2 text-sm font-semibold text-navy ring-[1.5px] ring-navy transition-colors hover:bg-navy hover:text-white">{t('editShipping')}</button>
+          </section>
+        ) : null}
 
-        <Step n={4} title={t('steps.payment')}>
-          <fieldset>
-            <legend className="sr-only">{t('paymentMethod')}</legend>
-            <div className="space-y-2">
-              {methods.data?.map((m) => (
-                <label key={m.provider} className={cx('flex cursor-pointer items-center gap-3 rounded-md px-4 py-3.5 ring-1', paymentProvider === m.provider ? 'bg-frost ring-slate' : 'ring-line')}>
-                  <input type="radio" value={m.provider} className="accent-navy" {...register('paymentProvider')} />
-                  <span className="flex-1 text-sm font-medium text-navy">{m.provider === 'test' ? tp('testTitle') : m.provider}</span>
-                  {m.testMode ? <span className="chip bg-gold/20 text-navy">{t('testMode')}</span> : null}
-                </label>
-              ))}
-            </div>
-          </fieldset>
-        </Step>
+        {/* Étape « Paiement » */}
+        <div className={stage !== 'payment' ? 'hidden' : undefined}>
+          <Step n={4} title={t('steps.payment')}>
+            <fieldset>
+              <legend className="mb-3 text-sm font-semibold text-navy">{t('payOnce')}</legend>
+              <div className="space-y-2.5">
+                {methods.data?.map((m) => (
+                  <label key={m.provider} className={cx('flex cursor-pointer items-center gap-4 rounded-2xl bg-white px-4 py-4 ring-1', paymentProvider === m.provider ? 'ring-2 ring-navy' : 'ring-line')}>
+                    <input type="radio" value={m.provider} className="size-5 accent-navy" {...register('paymentProvider')} />
+                    <PaymentMarks marks={['visa', 'mastercard', 'amex']} />
+                    <span className="flex-1 text-[15px] font-semibold text-navy">{m.provider === 'test' ? t('payByCard') : m.provider}</span>
+                    {m.testMode ? <span className="chip bg-gold/20 text-navy">{t('testMode')}</span> : null}
+                  </label>
+                ))}
+                {unavailableMethods.map((k) => (
+                  <div key={k} aria-disabled className="flex items-center gap-4 rounded-2xl bg-white/60 px-4 py-4 ring-1 ring-line">
+                    <span className="size-5 shrink-0 rounded-full ring-1 ring-line-strong" aria-hidden />
+                    <PaymentMarks marks={k === 'wallet' ? ['applepay', 'googlepay'] : [k]} />
+                    <span className="flex-1 text-[15px] font-semibold text-muted">{t(`pay.${k}`)}</span>
+                    <span className="text-xs font-medium text-muted">{t('soon')}</span>
+                  </div>
+                ))}
+              </div>
+            </fieldset>
+            <p className="mt-4 flex items-center gap-2 text-xs text-muted"><LockIcon size={14} />{t('secure')}</p>
+          </Step>
+        </div>
       </div>
 
       {/* Le récapitulatif défile seul s'il est plus haut que l'écran : le bouton reste atteignable. */}
       <aside className="lg:sticky lg:top-36 lg:max-h-[calc(100dvh-10rem)] lg:self-start lg:overflow-y-auto lg:p-px">
-        <div className="card space-y-5 p-5 sm:p-6">
+        <div className="card space-y-5 rounded-2xl! p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="text-lg font-semibold">{t('summaryTitle')}</h2>
             <Link href="/cart" className="tap inline-flex items-center justify-end text-xs font-semibold text-slate underline underline-offset-4">{t('editCart')}</Link>
@@ -221,7 +283,7 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
             {cart.lines.map((l) => (
               <li key={l.variantId} className="flex justify-between gap-3 text-sm">
                 <span className="min-w-0">
-                  <span className="line-clamp-1 font-medium text-navy">{l.quantity} × {l.name}</span>
+                  <span className="line-clamp-2 font-medium text-navy">{l.quantity} × {l.name}</span>
                   {l.variantLabel ? <span className="block text-xs text-muted">{l.variantLabel}</span> : null}
                 </span>
                 <span className="shrink-0">{money(l.lineTotal, locale)}</span>
@@ -229,23 +291,32 @@ export function CheckoutForm({ countries }: { countries: string[] }) {
             ))}
           </ul>
           <CartTotals cart={cart} shipping={selectedShipping?.price ?? null} />
-          <label className="flex items-start gap-2.5 text-sm">
-            <input type="checkbox" className="mt-0.5 size-4 accent-navy" aria-invalid={!!errors.acceptTerms} {...register('acceptTerms')} />
-            <span>
-              {t.rich('acceptTerms', { terms: (chunks) => <Link href={{ pathname: '/page/[slug]', params: { slug: 'terms' } }} target="_blank" className="link">{chunks}</Link> })}
-            </span>
-          </label>
-          {errors.acceptTerms ? <p className="-mt-3 text-xs text-danger">{tv('terms')}</p> : null}
-          {submitError ? <p role="alert" className="rounded-md bg-danger-soft/10 px-3 py-2 text-sm text-danger">{submitError}</p> : null}
-          <button type="submit" disabled={placing || cart.hasIssues || !selectedShipping} className="btn-primary h-auto! min-h-11 w-full py-2 text-center">
-            {placing ? t('placing') : t('placeOrder', { amount: money(total, locale) })}
-          </button>
-          <p className="text-xs leading-5 text-muted">{t('reservation')} {t('secure')}</p>
+          {stage === 'payment' ? (
+            <>
+              <label className="flex items-start gap-2.5 text-sm">
+                <input type="checkbox" className="mt-0.5 size-4 accent-navy" aria-invalid={!!errors.acceptTerms} {...register('acceptTerms')} />
+                <span>
+                  {t.rich('acceptTerms', { terms: (chunks) => <Link href={{ pathname: '/page/[slug]', params: { slug: 'terms' } }} target="_blank" className="link">{chunks}</Link> })}
+                </span>
+              </label>
+              {errors.acceptTerms ? <p className="-mt-3 text-xs text-danger">{tv('terms')}</p> : null}
+              {submitError ? <p role="alert" className="rounded-md bg-danger-soft/10 px-3 py-2 text-sm text-danger">{submitError}</p> : null}
+              <button type="submit" disabled={placing || cart.hasIssues || !selectedShipping} className="flex min-h-12 w-full items-center justify-center rounded-full bg-navy px-4 py-2 text-center text-[15px] font-semibold text-white transition-colors hover:bg-slate disabled:opacity-55">
+                {placing ? t('placing') : t('placeOrder', { amount: money(total, locale) })}
+              </button>
+              <p className="text-xs leading-5 text-muted">{t('reservation')}</p>
+            </>
+          ) : (
+            <button type="button" onClick={next} disabled={cart.hasIssues || (stage === 'shipping' && !selectedShipping)} className="flex min-h-12 w-full items-center justify-center rounded-full bg-navy px-4 py-2 text-[15px] font-semibold text-white transition-colors hover:bg-slate disabled:opacity-55">
+              {stage === 'address' ? t('toShipping') : t('toPayment')}
+            </button>
+          )}
         </div>
       </aside>
     </form>
   );
 }
+
 
 function Step({ n, title, children }: { n: number; title: string; children: React.ReactNode }) {
   return (

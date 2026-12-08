@@ -1,35 +1,46 @@
 import type { Locale } from '@novavox/shared';
 import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
-import { getMarkets, getTrust } from '@/services/queries';
+import { getCategories, getMarkets, getTrust } from '@/services/queries';
+import { PaymentMarks } from '@/components/ui/payment-marks';
 import { Logo } from './logo';
 
 export async function Footer({ locale }: { locale: Locale }) {
-  const [t, trust, markets] = await Promise.all([getTranslations('footer'), getTrust(locale).catch(() => null), getMarkets(locale).catch(() => [])]);
+  const [t, trust, markets, categories] = await Promise.all([getTranslations('footer'), getTrust(locale).catch(() => null), getMarkets(locale).catch(() => []), getCategories(locale).catch(() => [])]);
   const page = (slug: string) => ({ pathname: '/page/[slug]' as const, params: { slug } });
   const link = 'inline-block text-[13px] text-stone transition-colors hover:text-black pointer-coarse:py-2.5';
   const heading = 'mb-4 font-sans text-[11px] font-bold uppercase tracking-wider text-black';
-  const payments = trust?.paymentMethods ?? [];
 
+  // Colonnes : rayons, service client, informations — même découpage que le parcours d'achat.
   const columns: Array<{ title: string; links: Array<{ label: string; href: Parameters<typeof Link>[0]['href'] } | { label: string; mail: string }> }> = [
+    {
+      title: t('departments'),
+      links: categories.slice(0, 8).map((c) => ({ label: c.name, href: { pathname: '/category/[slug]' as const, params: { slug: c.slug } } })),
+    },
     {
       title: t('service'),
       links: [
-        { label: t('contact'), href: '/contact' },
+        { label: t('account'), href: '/account' },
+        { label: t('orders'), href: '/account/orders' },
+        { label: t('myReturns'), href: '/account/returns' },
+        { label: t('wishlist'), href: '/wishlist' },
         { label: t('faq'), href: page('faq') },
-        { label: t('trackOrder'), href: '/account/orders' },
+        { label: t('shipping'), href: page('shipping') },
+        { label: t('contact'), href: '/contact' },
         ...(trust?.support?.email ? [{ label: trust.support.email, mail: trust.support.email }] : []),
       ],
     },
     {
-      title: t('shippingReturns'),
+      title: t('information'),
       links: [
-        { label: t('shipping'), href: page('shipping') },
+        { label: t('about'), href: page('about') },
+        { label: t('newArrivals'), href: '/new' },
+        { label: t('terms'), href: page('terms') },
         ...(trust?.returns ? [{ label: t('returns', { days: trust.returns.days }), href: page('shipping') }] : []),
+        { label: t('legalNotice'), href: page('legal') },
+        { label: t('privacy'), href: page('privacy') },
       ],
     },
-    { title: t('myAccount'), links: [{ label: t('account'), href: '/account' }, { label: t('orders'), href: '/account/orders' }] },
-    { title: t('discover'), links: [{ label: t('about'), href: page('about') }, { label: t('newArrivals'), href: '/new' }] },
   ];
 
   return (
@@ -62,7 +73,7 @@ export async function Footer({ locale }: { locale: Locale }) {
         </div>
 
         {/* Liens */}
-        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 border-t sm:gap-x-6 border-black/[0.06] pt-10 md:grid-cols-4">
+        <div className="mt-10 grid grid-cols-2 gap-x-4 gap-y-8 border-t sm:gap-x-6 border-black/[0.06] pt-10 md:grid-cols-3">
           {columns.map((col) => (
             <nav key={col.title} aria-label={col.title}>
               <h2 className={heading}>{col.title}</h2>
@@ -84,14 +95,10 @@ export async function Footer({ locale }: { locale: Locale }) {
             <Link className={`${link} underline underline-offset-4`} href={page('terms')}>{t('terms')}</Link>
             <Link className={`${link} underline underline-offset-4`} href={page('privacy')}>{t('privacy')}</Link>
           </nav>
-          {payments.length ? (
-            <div className="flex flex-wrap items-center gap-2 md:justify-end">
-              <span className="mr-1 text-[12px] text-stone">{t('payments')}</span>
-              {payments.map((m) => (
-                <span key={`${m.provider}-${m.method}`} className="rounded-[10px] bg-ash px-3 py-1.5 text-[12px] text-white">{m.label[locale] ?? m.method}</span>
-              ))}
-            </div>
-          ) : null}
+          <div className="flex flex-wrap items-center gap-2 md:justify-end">
+            <span className="mr-1 text-[12px] text-stone">{t('payments')}</span>
+            <PaymentMarks marks={['visa', 'mastercard', 'amex']} />
+          </div>
         </div>
       </div>
       <p className="mx-auto mt-6 max-w-[1171px] text-center text-xs text-fog">
