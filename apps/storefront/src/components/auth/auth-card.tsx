@@ -55,7 +55,7 @@ export function AuthCard({ title, children, intro }: { title: string; intro?: st
           ].join(' ')}
         >
           <div className="mx-auto w-full max-w-sm">
-            <div className="mb-5 sm:mb-8"><Logo /></div>
+            <div className="mb-5 flex justify-center sm:mb-8"><Logo /></div>
             <h1 className="font-display text-[28px] font-bold leading-tight text-black sm:text-[34px]">{title}</h1>
             {intro ? <p className="mt-2.5 hidden text-[15px] leading-6 text-stone sm:block">{intro}</p> : null}
             <div className="mt-5 sm:mt-8">{children}</div>
