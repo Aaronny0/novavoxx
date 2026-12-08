@@ -157,3 +157,16 @@ body:has(> footer) > footer::after { content: ''; display: block; height: calc(v
     scroll-behavior: auto !important;
   }
 }
+
+/* Passage du traîneau du Père Noël dans l'en-tête (components/layout/santa-sleigh.tsx). */
+@keyframes santa-flight {
+  0% { transform: translateX(-260px) translateY(6px); }
+  25% { transform: translateX(25vw) translateY(-2px); }
+  50% { transform: translateX(50vw) translateY(5px); }
+  75% { transform: translateX(75vw) translateY(-3px); }
+  100% { transform: translateX(calc(100vw + 40px)) translateY(4px); }
+}
+@keyframes santa-legs { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-14deg); } }
+.santa-flight { left: 0; animation-name: santa-flight; animation-timing-function: linear; animation-fill-mode: forwards; }
+.santa-legs { transform-box: fill-box; transform-origin: top; animation: santa-legs 0.35s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .santa-flight { display: none; } }

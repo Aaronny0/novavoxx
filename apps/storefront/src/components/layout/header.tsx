@@ -9,6 +9,7 @@ import { MegaMenu } from './mega-menu';
 import { MobileMenu } from './mobile-menu';
 import { MarketSelector } from './market-selector';
 import { Logo } from './logo';
+import { SantaSleigh } from './santa-sleigh';
 
 export async function Header({ locale }: { locale: Locale }) {
   const [categories, markets, market, t, th] = await Promise.all([
@@ -30,6 +31,7 @@ export async function Header({ locale }: { locale: Locale }) {
 
   return (
     <header className="sticky top-0 z-50 border-b border-line bg-white">
+      <SantaSleigh />
       {/* Ligne principale : marque, catégories, recherche, actions */}
       <div className="container-page flex h-14 items-center gap-1.5 md:h-16 md:gap-3 lg:h-[84px] lg:gap-4 xl:gap-6">
         <MobileMenu categories={categories} nav={nav} market={active ? <MarketSelector markets={markets} activeCode={active.code} variant="row" /> : null} />
