@@ -17,7 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { locale, slug } = await params;
   const p = await load(slug, locale);
   if (!p) return {};
-  const description = p.body.replace(/[#*>[]()_-]/g, '').replace(/s+/g, ' ').trim().slice(0, 155);
+  const description = p.body.replace(/[#*>|[\]()_-]/g, '').replace(/\s+/g, ' ').trim().slice(0, 155);
   return { title: p.title, description, alternates: alternates('/page/[slug]', p.slugs, locale) };
 }
 

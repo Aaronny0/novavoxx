@@ -93,7 +93,7 @@
   },
   "footer": {
     "discover": "Descubrir NOVAVOX",
-    "tagline": "NOVAVOX selecciona lo mejor de la moda, la tecnología y el hogar, con entrega allá donde esté.",
+    "tagline": "NOVAVOX reúne los más vendidos de cada sección, con envío a la España peninsular y Baleares.",
     "newArrivals": "Novedades",
     "account": "Mi área de cliente",
     "language": "Idioma",
@@ -120,7 +120,10 @@
     "departments": "Nuestras secciones",
     "information": "Información",
     "myReturns": "Mis devoluciones",
-    "wishlist": "Lista de deseos"
+    "wishlist": "Lista de deseos",
+    "warranty": "Garantías y servicio técnico",
+    "securePayment": "Pago seguro",
+    "cookies": "Cookies"
   },
   "home": {
     "heroNav": "Campañas",
@@ -691,7 +694,7 @@
     "validation": {
       "failed": "Algunos campos no son válidos."
     },
-    "read_only": "Demo en línea de solo lectura: el carrito, las cuentas y los pedidos están desactivados."
+    "read_only": "La tienda online abre pronto: el inicio de sesión, el carrito y los pedidos aún no están disponibles en este sitio."
   },
   "notifications": {
     "order": "Pedido {orderNumber}: {status}.",

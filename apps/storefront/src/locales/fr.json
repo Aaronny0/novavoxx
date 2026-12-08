@@ -93,7 +93,7 @@
   },
   "footer": {
     "discover": "Découvrir NOVAVOX",
-    "tagline": "NOVAVOX sélectionne le meilleur de la mode, de la technologie et de la maison, livré partout où vous êtes.",
+    "tagline": "NOVAVOX réunit les meilleures ventes de chaque rayon, livrées en Espagne péninsulaire et aux Baléares.",
     "newArrivals": "Nouveautés",
     "account": "Mon espace client",
     "language": "Langue",
@@ -120,7 +120,10 @@
     "departments": "Nos rayons",
     "information": "Informations",
     "myReturns": "Mes retours",
-    "wishlist": "Liste de souhaits"
+    "wishlist": "Liste de souhaits",
+    "warranty": "Garanties et SAV",
+    "securePayment": "Paiement sécurisé",
+    "cookies": "Cookies"
   },
   "home": {
     "heroNav": "Campagnes",
@@ -691,7 +694,7 @@
       "invalid_transition": "Cette action n’est pas possible pour le statut actuel.",
       "concurrent": "La commande a été modifiée entre-temps, rechargez."
     },
-    "read_only": "Démo en ligne en lecture seule : le panier, les comptes et les commandes sont désactivés."
+    "read_only": "La boutique en ligne ouvre bientôt : la connexion, le panier et les commandes ne sont pas encore disponibles sur ce site."
   },
   "notifications": {
     "order": "Commande {orderNumber} : {status}.",

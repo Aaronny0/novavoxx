@@ -22,8 +22,12 @@ export async function GET(req: NextRequest, ctx: { params: Promise<{ path: strin
 
 const readOnlyError = () => error(403, 'read_only', 'Vitrine en lecture seule : cette action est désactivée en ligne.');
 /** Écritures : session absente (401) sur les routes privées, sinon action désactivée (403). */
-const readOnly = async (_req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) =>
-  PRIVATE.test('/' + (await ctx.params).path.join('/')) ? error(401, 'auth.unauthenticated', 'Vitrine en lecture seule') : readOnlyError();
+// Connexion, inscription et mot de passe oublié : « action indisponible » (403), pas « veuillez vous connecter » (401).
+const AUTH_ACTIONS = /^\/auth\/(login|register|forgot-password|reset-password|verify-email)(\/|$)/;
+const readOnly = async (_req: NextRequest, ctx: { params: Promise<{ path: string[] }> }) => {
+  const path = '/' + (await ctx.params).path.join('/');
+  return PRIVATE.test(path) && !AUTH_ACTIONS.test(path) ? error(401, 'auth.unauthenticated', 'Vitrine en lecture seule') : readOnlyError();
+};
 export const POST = readOnly;
 export const PUT = readOnly;
 export const PATCH = readOnly;

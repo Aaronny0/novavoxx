@@ -6,7 +6,7 @@
  */
 import { normalizeSearchText, slugify } from '../../packages/shared/src/i18n';
 import { prisma } from './client';
-import { FAQ_BODY } from './faq';
+import { CONTENT_PAGES } from './pages';
 import { Prisma } from '../../generated/prisma/client';
 
 type L = { fr: string; es: string };
@@ -454,16 +454,8 @@ export async function seedDemo() {
     await prisma.announcement.create({ data: { position: 1, linkUrl: '/promotions', translations: json({ fr: { text: 'Livraison standard offerte dès 60 € en Péninsule et aux Baléares.' }, es: { text: 'Envío estándar gratis desde 60 € a la Península y Baleares.' } }) } });
   }
 
-  // ── Pages éditoriales (contenus à faire valider — voir QUESTIONS.md) ──
-  const todo = { fr: '> **À compléter** : ce contenu doit être rédigé et validé par NOVAVOX (informations légales réelles).', es: '> **Por completar**: este contenido debe ser redactado y validado por NOVAVOX.' };
-  const pages = [
-    { key: 'about', fr: ['a-propos', 'À propos'], es: ['sobre-nosotros', 'Sobre nosotros'], body: { fr: 'NOVAVOX sélectionne et vend directement un catalogue généraliste premium : électronique, mode, maison, beauté et loisirs.\n\n' + todo.fr, es: 'NOVAVOX selecciona y vende directamente un catálogo generalista premium.\n\n' + todo.es } },
-    { key: 'faq', fr: ['faq', 'Questions fréquentes'], es: ['preguntas-frecuentes', 'Preguntas frecuentes'], body: FAQ_BODY },
-    { key: 'legal', fr: ['mentions-legales', 'Mentions légales'], es: ['aviso-legal', 'Aviso legal'], body: todo },
-    { key: 'terms', fr: ['conditions-generales-de-vente', 'Conditions générales de vente'], es: ['condiciones-generales-de-venta', 'Condiciones generales de venta'], body: todo },
-    { key: 'shipping', fr: ['livraison-et-retours', 'Livraison et retours'], es: ['envios-y-devoluciones', 'Envíos y devoluciones'], body: { fr: 'Les modes, délais et tarifs de livraison affichés au paiement sont ceux réellement configurés pour votre pays.\n\n' + todo.fr, es: 'Los métodos, plazos y tarifas de envío mostrados en el pago son los configurados para su país.\n\n' + todo.es } },
-    { key: 'privacy', fr: ['confidentialite', 'Politique de confidentialité'], es: ['privacidad', 'Política de privacidad'], body: todo },
-  ];
+  // ── Pages éditoriales (prisma/seed/pages.ts et legal.ts ; « update: {} » préserve les modifications faites dans l’administration) ──
+  const pages = CONTENT_PAGES;
   for (const p of pages) {
     await prisma.contentPage.upsert({ where: { key: p.key }, create: { key: p.key, isPublished: true, translations: json({ fr: { slug: p.fr[0], title: p.fr[1], body: p.body.fr }, es: { slug: p.es[0], title: p.es[1], body: p.body.es } }) }, update: {} });
   }

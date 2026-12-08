@@ -26,6 +26,9 @@ export async function Footer({ locale }: { locale: Locale }) {
         { label: t('wishlist'), href: '/wishlist' },
         { label: t('faq'), href: page('faq') },
         { label: t('shipping'), href: page('shipping') },
+        { label: t('returns', { days: trust?.returns?.days ?? 14 }), href: page('returns') },
+        { label: t('warranty'), href: page('warranty') },
+        { label: t('securePayment'), href: page('payment') },
         { label: t('contact'), href: '/contact' },
         ...(trust?.support?.email ? [{ label: trust.support.email, mail: trust.support.email }] : []),
       ],
@@ -36,9 +39,9 @@ export async function Footer({ locale }: { locale: Locale }) {
         { label: t('about'), href: page('about') },
         { label: t('newArrivals'), href: '/new' },
         { label: t('terms'), href: page('terms') },
-        ...(trust?.returns ? [{ label: t('returns', { days: trust.returns.days }), href: page('shipping') }] : []),
         { label: t('legalNotice'), href: page('legal') },
         { label: t('privacy'), href: page('privacy') },
+        { label: t('cookies'), href: page('cookies') },
       ],
     },
   ];
@@ -94,6 +97,7 @@ export async function Footer({ locale }: { locale: Locale }) {
             <Link className={`${link} underline underline-offset-4`} href={page('legal')}>{t('legalNotice')}</Link>
             <Link className={`${link} underline underline-offset-4`} href={page('terms')}>{t('terms')}</Link>
             <Link className={`${link} underline underline-offset-4`} href={page('privacy')}>{t('privacy')}</Link>
+            <Link className={`${link} underline underline-offset-4`} href={page('cookies')}>{t('cookies')}</Link>
           </nav>
           <div className="flex flex-wrap items-center gap-2 md:justify-end">
             <span className="mr-1 text-[12px] text-stone">{t('payments')}</span>

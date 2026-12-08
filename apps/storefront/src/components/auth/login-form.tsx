@@ -1,5 +1,5 @@
 'use client';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import { useForm } from 'react-hook-form';
@@ -18,6 +18,7 @@ import { LockIcon, MailIcon } from '@/components/ui/icons';
 
 export function LoginForm() {
   const t = useTranslations('auth');
+  const tc = useTranslations('common');
   const next = useSearchParams().get('next');
   const errorMessage = useErrorMessage();
   const done = useAuthSuccess();
@@ -27,13 +28,19 @@ export function LoginForm() {
   // Sur mobile, la connexion se fait en deux temps : l'e-mail, puis le mot de passe. Sur ordinateur, les deux champs restent visibles.
   const [step, setStep] = useState<'email' | 'password'>('email');
   const atEmail = step === 'email';
+  // Le focus est donné après l'affichage du champ mot de passe (masqué tant qu'on est à l'étape e-mail).
+  const moved = useRef(false);
+  useEffect(() => {
+    if (!moved.current) return;
+    form.setFocus(atEmail ? 'email' : 'password');
+  }, [atEmail, form]);
   const isMobile = () => window.matchMedia('(max-width: 639px)').matches;
   async function onSubmit(ev: FormEvent<HTMLFormElement>) {
     if (atEmail && isMobile()) {
       ev.preventDefault();
       if (await form.trigger('email')) {
+        moved.current = true;
         setStep('password');
-        requestAnimationFrame(() => form.setFocus('password'));
       }
       return;
     }
@@ -51,7 +58,7 @@ export function LoginForm() {
         {!atEmail ? (
           <div className="flex items-center justify-between gap-3 rounded-full bg-snow py-1.5 pl-5 pr-1.5 text-sm sm:hidden">
             <span className="min-w-0 truncate text-black">{form.getValues('email')}</span>
-            <button type="button" onClick={() => setStep('email')} className="tap shrink-0 rounded-full px-3 text-[13px] font-semibold text-slate underline-offset-4 hover:underline">{t('changeEmail')}</button>
+            <button type="button" onClick={() => { moved.current = true; setStep('email'); }} className="tap shrink-0 rounded-full px-3 text-[13px] font-semibold text-slate underline-offset-4 hover:underline">{t('changeEmail')}</button>
           </div>
         ) : null}
         <div className={atEmail ? 'max-sm:hidden space-y-4 sm:space-y-5' : 'space-y-4 sm:space-y-5'}>
@@ -63,7 +70,7 @@ export function LoginForm() {
         </div>
         </div>
         {m.isError ? <p role="alert" className="rounded-2xl bg-danger-soft/10 px-4 py-2.5 text-sm text-danger">{errorMessage(m.error)}</p> : null}
-        <button type="submit" disabled={m.isPending} className="btn-primary w-full">{t('login')}</button>
+        <button type="submit" disabled={m.isPending} className="btn-primary w-full">{atEmail ? <><span className="sm:hidden">{tc('continue')}</span><span className="max-sm:hidden">{t('login')}</span></> : t('login')}</button>
       </form>
       <p className="mt-6 text-center text-sm text-black sm:hidden">
         <span className="font-semibold">{t('noAccount')}</span>{' '}
