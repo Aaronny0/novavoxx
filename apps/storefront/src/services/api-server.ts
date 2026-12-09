@@ -53,14 +53,27 @@ export async function apiGet<T>(path: string, opts: ServerFetchOptions): Promise
 }
 
 /** Mode capture (local uniquement) : chaque réponse publique lue est ajoutée à la capture du catalogue. */
-const recorded: Record<string, unknown> = {};
+// Fichier de travail : `pnpm --filter @novavox/storefront snapshot` le fusionne ensuite dans src/data/catalog-snapshot.json.
+// Il est écrit au plus toutes les 30 secondes : le réécrire en entier à chaque lecture (plusieurs dizaines de Mo)
+// ralentissait chaque page de plusieurs dizaines de secondes. Repris au rechargement du module pour ne rien perdre.
+let recorded: Record<string, unknown> | undefined;
+let flushTimer: ReturnType<typeof setTimeout> | undefined;
 async function recordSnapshot(key: string, body: unknown) {
-  const fs = await import('node:fs');
-  // Fichier de travail : `pnpm --filter @novavox/storefront snapshot` le fusionne ensuite dans src/data/catalog-snapshot.json.
-  const file = `${process.cwd()}/.snapshot-recording.json`;
   if (!/^(fr|es):/.test(key)) return;
+  const fs = await import('node:fs');
+  const file = `${process.cwd()}/.snapshot-recording.json`;
+  if (!recorded) {
+    try {
+      recorded = JSON.parse(fs.readFileSync(file, 'utf8')) as Record<string, unknown>;
+    } catch {
+      recorded = {};
+    }
+  }
   recorded[key] = body;
-  fs.writeFileSync(file, JSON.stringify(recorded));
+  flushTimer ??= setTimeout(() => {
+    flushTimer = undefined;
+    fs.writeFileSync(file, JSON.stringify(recorded));
+  }, 30_000);
 }
 
 /** Variante qui renvoie `null` sur 404 (pour `notFound()`). */

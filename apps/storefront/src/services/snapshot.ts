@@ -1,12 +1,18 @@
 /**
  * Vitrine en lecture seule : quand la boutique est déployée sans API (NOVAVOX_API_MISSING),
- * les lectures sont servies depuis une capture du catalogue (src/data/catalog-snapshot.json),
+ * les lectures sont servies depuis une capture compressée du catalogue (src/data/catalog-snapshot.json.gz),
  * enregistrée en local avec `pnpm --filter @novavox/storefront snapshot`.
  */
 type Snapshot = Record<string, unknown>;
 
 let data: Promise<Snapshot> | null = null;
-const load = () => (data ??= import('@/data/catalog-snapshot.json').then((m) => (m.default ?? m) as Snapshot));
+// Compressée : le JSON dépasse la limite de 100 Mo par fichier de GitHub. Lue une fois par instance.
+const load = () =>
+  (data ??= (async () => {
+    const [{ readFile }, { gunzipSync }, { join }] = await Promise.all([import('node:fs/promises'), import('node:zlib'), import('node:path')]);
+    const raw = await readFile(join(process.cwd(), 'src/data/catalog-snapshot.json.gz'));
+    return JSON.parse(gunzipSync(raw).toString('utf8')) as Snapshot;
+  })());
 
 /** Paramètres qui ne changent pas la réponse capturée (la langue fait partie de la clé). */
 const IGNORED = new Set(['locale', 'market']);
@@ -28,6 +34,7 @@ export async function snapshotLookup(path: string, params: URLSearchParams, loca
 }
 
 interface Item {
+  id: string;
   name: string;
   brand?: { slug: string; name: string } | null;
   availability?: string;
@@ -50,11 +57,17 @@ const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').to
  */
 function productList(snap: Snapshot, params: URLSearchParams, locale: string): List {
   const scope = new URLSearchParams();
-  for (const k of ['category', 'collection', 'onSale']) if (params.get(k)) scope.set(k, params.get(k)!);
+  const wanted = ['category', 'collection', 'onSale'].filter((k) => params.get(k) && params.get(k) !== 'false');
+  for (const k of wanted) scope.set(k, params.get(k)!);
   scope.set('pageSize', '24');
   const base = (snap[snapshotKey('/products', scope, locale)] ?? snap[`${locale}:/products?pageSize=24`] ?? { items: [], facets: [] }) as List;
 
-  let items = [...base.items];
+  // Liste complète du catalogue, restreinte au rayon, à la collection ou aux promotions demandés.
+  let items = [...((snap[`${locale}:#cards`] as Item[] | undefined) ?? base.items)];
+  for (const k of wanted) {
+    const ids = new Set((snap[`${locale}:#${k}:${params.get(k)}`] as string[] | undefined) ?? []);
+    items = items.filter((i) => ids.has(i.id));
+  }
   const q = norm(params.get('q') ?? '').trim();
   if (q) items = items.filter((i) => q.split(/\s+/).every((w) => norm(`${i.name} ${i.brand?.name ?? ''}`).includes(w)));
   const brands = params.get('brand')?.split(',').filter(Boolean);
@@ -64,5 +77,8 @@ function productList(snap: Snapshot, params: URLSearchParams, locale: string): L
   if (sort === 'price_asc') items.sort((a, b) => a.price.current.amount - b.price.current.amount);
   if (sort === 'price_desc') items.sort((a, b) => b.price.current.amount - a.price.current.amount);
 
-  return { ...base, items, total: items.length, page: 1, pageSize: 24, totalPages: 1 };
+  const pageSize = Math.min(Math.max(Number(params.get('pageSize')) || 24, 1), 100);
+  const totalPages = Math.max(1, Math.ceil(items.length / pageSize));
+  const page = Math.max(Number(params.get('page')) || 1, 1);
+  return { ...base, items: items.slice((page - 1) * pageSize, page * pageSize), total: items.length, page, pageSize, totalPages };
 }

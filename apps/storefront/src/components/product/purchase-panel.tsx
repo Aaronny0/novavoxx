@@ -60,7 +60,8 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
   };
 
   const canBuy = !!variant && variant.availability !== 'out_of_stock';
-  const maxQty = variant ? Math.max(1, Math.min(variant.availableQuantity, 99)) : 1;
+  // Sur commande : pas de stock physique, même plafond que le panier (999).
+  const maxQty = !variant ? 1 : variant.availability === 'made_to_order' ? 999 : Math.max(1, Math.min(variant.availableQuantity, 999));
   const inWish = wish.has(p.id);
   const inCompare = compare.includes(p.id);
   const now = new Date();

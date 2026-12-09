@@ -165,15 +165,34 @@ body:has(> footer) > footer::after { content: ''; display: block; height: calc(v
   }
 }
 
-/* Passage du traîneau du Père Noël dans l'en-tête (components/layout/santa-sleigh.tsx). */
-@keyframes santa-flight {
-  0% { transform: translateX(-260px) translateY(6px); }
-  25% { transform: translateX(25vw) translateY(-2px); }
-  50% { transform: translateX(50vw) translateY(5px); }
-  75% { transform: translateX(75vw) translateY(-3px); }
-  100% { transform: translateX(calc(100vw + 40px)) translateY(4px); }
+/* Passage du traîneau du Père Noël dans l'en-tête (components/layout/santa-sleigh.tsx) : de droite à gauche, rennes au galop. */
+@keyframes santa-flight { from { transform: translateX(100vw); } to { transform: translateX(calc(-100% - 40px)); } }
+@keyframes santa-arc {
+  0%, 100% { transform: translateY(4px); }
+  25% { transform: translateY(-3px); }
+  50% { transform: translateY(3px); }
+  75% { transform: translateY(-4px); }
 }
-@keyframes santa-legs { 0%, 100% { transform: skewX(0deg); } 50% { transform: skewX(-14deg); } }
-.santa-flight { left: 0; animation-name: santa-flight; animation-timing-function: linear; animation-fill-mode: forwards; }
-.santa-legs { transform-box: fill-box; transform-origin: top; animation: santa-legs 0.35s ease-in-out infinite; }
+.santa-flight { left: 0; animation-name: santa-flight; animation-timing-function: linear; animation-fill-mode: forwards; will-change: transform; }
+.santa-arc { animation: santa-arc 3.6s ease-in-out infinite; }
+/* Galop : cuisses et genoux en décalé, corps qui monte et descend au même rythme. */
+@keyframes santa-front-upper { 0%, 100% { transform: rotate(-42deg); } 50% { transform: rotate(32deg); } }
+@keyframes santa-front-lower { 0%, 100% { transform: rotate(8deg); } 40% { transform: rotate(0deg); } 65% { transform: rotate(78deg); } 85% { transform: rotate(40deg); } }
+@keyframes santa-back-upper { 0%, 100% { transform: rotate(34deg); } 50% { transform: rotate(-38deg); } }
+@keyframes santa-back-lower { 0%, 100% { transform: rotate(-6deg); } 30% { transform: rotate(-62deg); } 55% { transform: rotate(-30deg); } 75% { transform: rotate(0deg); } }
+@keyframes santa-bob { 0%, 100% { transform: translateY(0) rotate(0deg); } 30% { transform: translateY(-3px) rotate(-4deg); } 65% { transform: translateY(0.5px) rotate(3deg); } }
+.santa-front-upper, .santa-front-lower, .santa-back-upper, .santa-back-lower, .santa-bob { animation-duration: 0.42s; animation-timing-function: ease-in-out; animation-iteration-count: infinite; }
+.santa-front-upper { animation-name: santa-front-upper; }
+.santa-front-lower { animation-name: santa-front-lower; }
+.santa-back-upper { animation-name: santa-back-upper; }
+.santa-back-lower { animation-name: santa-back-lower; }
+.santa-bob { animation-name: santa-bob; transform-box: fill-box; transform-origin: center; }
+@keyframes santa-sway { 0%, 100% { transform: rotate(-1.5deg); } 50% { transform: rotate(1.5deg); } }
+.santa-sway { transform-box: fill-box; transform-origin: 80% 50%; animation: santa-sway 1.1s ease-in-out infinite; }
+@keyframes santa-twinkle { 0%, 100% { opacity: 0.15; transform: scale(0.4); } 50% { opacity: 1; transform: scale(1.15); } }
+.santa-twinkle { animation: santa-twinkle 0.9s ease-in-out infinite; }
+@keyframes santa-nose { 0%, 100% { opacity: 0.45; } 50% { opacity: 0.95; } }
+.santa-nose { animation: santa-nose 0.8s ease-in-out infinite; }
+@keyframes santa-dust { to { stroke-dashoffset: -14; } }
+.santa-dust-line { animation: santa-dust 0.6s linear infinite; }
 @media (prefers-reduced-motion: reduce) { .santa-flight { display: none; } }

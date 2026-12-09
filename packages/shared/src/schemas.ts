@@ -88,9 +88,9 @@ export const profileSchema = z.object({
 
 export const cartItemSchema = z.object({
   variantId: z.string().uuid(),
-  quantity: z.number().int().min(1).max(99),
+  quantity: z.number().int().min(1).max(999),
 });
-export const cartQuantitySchema = z.object({ quantity: z.number().int().min(0).max(99) });
+export const cartQuantitySchema = z.object({ quantity: z.number().int().min(0).max(999) });
 export const cartPromoSchema = z.object({ code: z.string().trim().toUpperCase().min(2).max(40) });
 
 export const checkoutSchema = z.object({

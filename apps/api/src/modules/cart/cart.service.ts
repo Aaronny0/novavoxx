@@ -12,7 +12,7 @@ import { availabilityOf } from '../catalog/products.service';
 import { ShippingService } from '../shipping/shipping.service';
 import { MarketsService } from '../markets/markets.service';
 
-const MAX_QTY = 99;
+const MAX_QTY = 999;
 
 const cartInclude = {
   items: {

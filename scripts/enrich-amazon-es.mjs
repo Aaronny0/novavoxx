@@ -15,6 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
 import { parse } from 'csv-parse/sync';
 import pg from 'pg';
+import { cpuOf } from './lib/cpu.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const DIRS = ['amazon-es-collecte', 'amazon-es-collecte-antigravity'].map((d) => join(ROOT, d)).filter((d) => existsSync(join(d, 'fiches.csv')));
@@ -132,6 +133,11 @@ function facts(f) {
     if (sto) out.storage = sto[0].includes('TB') ? `${sto[1].replace('.', ',')} To` : `${sto[2] ?? sto[1]} Go`;
     const cpu = CPU.exec(text);
     if (cpu) out.processor = cpu[1].replace(/\s+/g, ' ').replace(/-/g, ' ').trim();
+    else {
+      // Noms récents ou abrégés que l'expression ci-dessus ne connaît pas (chip M5, Core 5 120U, R7 5825U…).
+      const found = cpuOf({ title: f.titre, specs: json(f.caracteristiques), bullets });
+      if (found) out.processor = found;
+    }
   }
   const watt = /(\d{2,5})\s*(?:W|vatios)\b/i.exec(text);
   if (watt && !COMPUTING.test(f.categorie)) out.power_w = num(watt[1]);

@@ -1,0 +1,141 @@
+{
+  "menu_meta": {
+    "claviers-best-sellers": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-magnetiques": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-mecaniques": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-sans-fil": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-blancs": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "souris-best-sellers": {
+      "sources": "BestSellers(911111031), BestSellers(937890031)",
+      "status": "terminé"
+    },
+    "barebones": {
+      "sources": "Search(teclado barebone custom), Search(kit teclado mecanico barebone), Search(monsgeek barebone), Search(keychron barebone)",
+      "status": "épuisé (46/50 après toutes les sources)"
+    },
+    "claviers-iso-fr": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-65": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-75": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-tkl": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-fullsize": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "paves-numeriques": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "claviers-low-profile": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "keycaps": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "switches": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "pieces-clavier": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "outils-clavier": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "grips-clavier": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "repose-poignets-clavier": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "cables-clavier": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "tapis-control": {
+      "sources": "BestSellers(937818031), NewReleases(937818031)",
+      "status": "terminé"
+    },
+    "tapis-speed": {
+      "sources": "Search(alfombrilla gaming speed rapida)",
+      "status": "terminé"
+    },
+    "tapis-xl-xxl": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "tapis-verre-hybride": {
+      "sources": "Search(alfombrilla cristal vidrio gaming)",
+      "status": "terminé"
+    },
+    "streaming-best-sellers": {
+      "sources": "BestSellers(938011031)",
+      "status": "terminé"
+    },
+    "webcams": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "cartes-acquisition": {
+      "sources": "Search(capturadora video hdmi streaming)",
+      "status": "terminé"
+    },
+    "eclairage-streaming": {
+      "sources": "Search(luz streaming key light elgato)",
+      "status": "terminé"
+    },
+    "micros": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "mousses-acoustiques": {
+      "sources": "Search(paneles acusticos espuma estudio)",
+      "status": "terminé"
+    },
+    "stream-decks": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "supports-micro": {
+      "sources": "Search(brazo microfono escritorio)",
+      "status": "terminé"
+    },
+    "sieges-best-sellers": {
+      "sources": "BestSellers(3649642031), NewReleases(3649642031), Search(silla gaming)",
+      "status": "terminé"
+    }
+  },
+  "qc_trips": {}
+}

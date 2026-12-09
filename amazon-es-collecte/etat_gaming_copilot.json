@@ -1,0 +1,34 @@
+{
+  "menu_meta": {
+    "ecrans-best-sellers": {
+      "sources": "BestSellers(937992031), NewReleases(937992031), Search(monitor gaming)",
+      "status": "terminé"
+    },
+    "ecrans-360hz": {
+      "sources": "Search(monitor gaming 360hz), Search(monitor 360 hz gaming), Search(pantalla 360hz gaming)",
+      "status": "épuisé (30/100 après toutes les sources)"
+    },
+    "ecrans-240hz": {
+      "sources": "Search(monitor gaming 240hz), Search(monitor 240 hz gaming)",
+      "status": "terminé"
+    },
+    "ecrans-180hz": {
+      "status": "terminé",
+      "sources": "fiches existantes"
+    },
+    "ecrans-24": {
+      "sources": "Search(monitor gaming 24 pulgadas), Search(pantalla 24 pulgadas gaming)",
+      "status": "terminé"
+    },
+    "ecrans-27": {
+      "sources": "Search(monitor gaming 27 pulgadas)",
+      "status": "terminé"
+    },
+    "ecrans-32": {
+      "sources": "Search(monitor gaming 32 pulgadas), Search(pantalla 32 pulgadas gaming)"
+    }
+  },
+  "qc_trips": {
+    "ecrans-240hz": 1
+  }
+}

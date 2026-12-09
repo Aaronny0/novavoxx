@@ -4,7 +4,7 @@ import { Link } from '@/i18n/navigation';
 import { apiGet } from '@/services/api-server';
 import type { TrustView } from '@/services/queries';
 import { localizeContentUrl } from '@/lib/paths';
-import { Hero } from '@/components/home/hero';
+import { Hero, type HeroCampaign } from '@/components/home/hero';
 import { CategoryGrid } from '@/components/home/category-grid';
 import { SectionHeader } from '@/components/home/section-header';
 import { Trust } from '@/components/home/trust';
@@ -19,6 +19,17 @@ interface HomeData {
   trust: TrustView;
 }
 
+/** Visuels du carrousel (texte intégré à l'image), affichés après les campagnes administrées. */
+const IMAGE_SLIDES: HeroCampaign[] = [
+  'Envío rápido — Recibe tus compras a tiempo',
+  'Navidad — Sets de regalo, listos para sorprender',
+  'Navidad — Informática y tech, regalos para amantes de la tecnología',
+  'Navidad — Moda de invierno, encuentra el look perfecto para regalar',
+  'Navidad — Informática y tech, regalos para amantes de la tecnología',
+  'Navidad — Hasta -50 %, regalos para todos',
+  'Ofertas de Navidad — Hasta -40 % en tech, regalos que sorprenden',
+].map((title, i) => ({ id: `slide-${i + 1}`, title, imageUrl: `/hero/slide-${i + 1}.jpg`, imageAlt: title, imageOnly: true, primaryHref: null, secondaryHref: null }));
+
 const SECTION_LINKS: Record<string, '/new' | '/best-sellers' | '/promotions'> = { NEW_ARRIVALS: '/new', BEST_SELLERS: '/best-sellers', PROMOTIONS: '/promotions' };
 
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
@@ -29,7 +40,7 @@ export default async function HomePage({ params }: PageProps<'/[locale]'>) {
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'NOVAVOX', url: `${SITE_URL}/${locale}`, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/${locale}/${locale === 'fr' ? 'recherche' : 'buscar'}?q={q}`, 'query-input': 'required name=q' } }} />
       <Hero
-        campaigns={data.campaigns.map((c) => ({ ...c, primaryHref: localizeContentUrl(c.primaryUrl, locale), secondaryHref: localizeContentUrl(c.secondaryUrl, locale) }))}
+        campaigns={[...data.campaigns.map((c) => ({ ...c, primaryHref: localizeContentUrl(c.primaryUrl, locale), secondaryHref: localizeContentUrl(c.secondaryUrl, locale) })), ...IMAGE_SLIDES]}
       />
 
       {data.categories.length ? <CategoryGrid title={t('categoriesTitle')} categories={data.categories} /> : null}

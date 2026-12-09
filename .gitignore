@@ -20,3 +20,11 @@ generated/
 
 # Collecte eMAG.ro (fichiers de travail ; les photos retenues sont copiées dans la boutique)
 /emag-ro-collecte/
+
+# Données de collecte : trop volumineuses ou non publiables (voir la sauvegarde)
+amazon-es-collecte*/fiches*.csv
+amazon-es-collecte*/html/
+amazon-es-collecte*/images/
+amazon-es-collecte*/debug/
+__pycache__/
+*.pyc

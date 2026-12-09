@@ -16,7 +16,7 @@ import { WishlistService } from '../wishlist/wishlist.service';
 const returnSchema = z.object({
   orderNumber: z.string().min(5).max(40),
   reason: z.string().trim().min(5).max(1000),
-  lines: z.array(z.object({ orderLineId: z.string().uuid(), quantity: z.number().int().min(1).max(99) })).min(1).max(50),
+  lines: z.array(z.object({ orderLineId: z.string().uuid(), quantity: z.number().int().min(1).max(999) })).min(1).max(50),
 });
 
 @ApiTags('account')

@@ -12,6 +12,8 @@ const config: NextConfig = {
     NOVAVOX_API_MISSING: API_MISSING ? '1' : '',
   },
   reactStrictMode: true,
+  // La capture du catalogue est lue à l'exécution : elle doit accompagner les fonctions serveur.
+  outputFileTracingIncludes: { '/**': ['./src/data/catalog-snapshot.json.gz'] },
   poweredByHeader: false,
   transpilePackages: ['@novavox/shared'],
   images: {
