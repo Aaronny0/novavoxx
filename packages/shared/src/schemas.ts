@@ -6,7 +6,7 @@ import { isOutsideIvaTerritory, isSpanishPostalCode, isSpanishProvince, isSpanis
 export const emailSchema = z.string().trim().toLowerCase().email().max(254);
 export const passwordSchema = z
   .string()
-  .min(10, 'password.min')
+  .min(8, 'password.min')
   .max(128)
   .regex(/[A-Za-z]/, 'password.letter')
   .regex(/[0-9]/, 'password.digit');
@@ -26,7 +26,8 @@ export type LoginInput = z.infer<typeof loginSchema>;
 
 export const changePasswordSchema = z.object({ currentPassword: z.string().min(1), newPassword: passwordSchema });
 export const forgotPasswordSchema = z.object({ email: emailSchema });
-export const resetPasswordSchema = z.object({ token: z.string().min(20).max(200), newPassword: passwordSchema });
+/** Mot de passe oublié : code à 6 chiffres reçu par e-mail. */
+export const resetPasswordSchema = z.object({ email: emailSchema, code: z.string().trim().regex(/^\d{6}$/, 'code.digits'), newPassword: passwordSchema });
 
 /** Téléphone international E.164 (+ indicatif). */
 export const phoneSchema = z.string().trim().regex(/^\+[1-9]\d{6,14}$/, 'phone.e164');

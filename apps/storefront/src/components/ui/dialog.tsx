@@ -51,7 +51,7 @@ export function Dialog({ open, onClose, label, side = 'center', children, classN
         className={cx(
           'absolute flex flex-col bg-white shadow-pop focus:outline-none',
           side === 'right' && 'inset-y-0 right-0 w-full max-w-md animate-slide-in',
-          side === 'left' && 'inset-y-0 left-0 w-full max-w-sm animate-fade-up',
+          side === 'left' && 'inset-y-0 left-0 w-full max-w-sm animate-slide-in-left',
           side === 'center' && 'left-1/2 top-1/2 max-h-[90dvh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 overflow-auto rounded-lg',
           className,
         )}

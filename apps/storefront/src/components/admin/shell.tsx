@@ -1,12 +1,14 @@
 'use client';
 import { usePathname } from 'next/navigation';
 import NextLink from 'next/link';
+import { useEffect } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useSession } from '@/hooks/use-session';
 import { api } from '@/services/api-client';
 import { cx } from '@/lib/format';
 import { Logo } from '@/components/layout/logo';
 import { AdminCodeGate } from './code-gate';
+import { registerAdminSw } from './pwa';
 
 const NAV: Array<{ group: string; items: Array<{ href: string; label: string; perm: string }> }> = [
   { group: 'Pilotage', items: [
@@ -14,6 +16,8 @@ const NAV: Array<{ group: string; items: Array<{ href: string; label: string; pe
     { href: '/admin/orders', label: 'Commandes', perm: 'orders.read' },
     { href: '/admin/returns', label: 'Retours', perm: 'returns.write' },
     { href: '/admin/customers', label: 'Clients', perm: 'customers.read' },
+    { href: '/admin/analytics', label: 'Visites & clics', perm: 'dashboard.read' },
+    { href: '/admin/notifications', label: 'Notifications', perm: 'dashboard.read' },
     { href: '/admin/reviews', label: 'Avis', perm: 'reviews.moderate' },
   ] },
   { group: 'Catalogue', items: [
@@ -35,6 +39,7 @@ const NAV: Array<{ group: string; items: Array<{ href: string; label: string; pe
     { href: '/admin/markets', label: 'Marchés, taxes & livraison', perm: 'settings.write' },
     { href: '/admin/rates', label: 'Taux de change', perm: 'settings.write' },
     { href: '/admin/settings', label: 'Paramètres', perm: 'settings.write' },
+    { href: '/admin/payment-account', label: 'Compte de paiement', perm: 'admins.manage' },
     { href: '/admin/staff', label: 'Équipe & rôles', perm: 'admins.manage' },
     { href: '/admin/audit', label: 'Journal d’activité', perm: 'audit.read' },
   ] },
@@ -50,6 +55,14 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
     queryFn: () => api<{ allowed: boolean; verified: boolean }>('GET', '/auth/admin-access'),
     enabled: !!user?.isStaff,
   });
+  const verified = !!user?.isStaff && !!access.data?.allowed && !!access.data.verified;
+  const unread = useQuery({
+    queryKey: ['admin', 'unread-count'],
+    queryFn: () => api<{ unreadCount: number }>('GET', '/admin/notifications', { query: { unread: true } }),
+    enabled: verified,
+    refetchInterval: 20_000,
+  });
+  useEffect(() => { if (verified) void registerAdminSw(); }, [verified]);
   if (isLoading || (user?.isStaff && access.isLoading)) return <p className="p-10 text-sm text-muted">Chargement…</p>;
   if (!user) {
     return (
@@ -113,6 +126,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                   return (
                     <NextLink key={i.href} href={i.href} aria-current={active ? 'page' : undefined} className={cx('block whitespace-nowrap rounded-md px-3 py-1.5 text-sm pointer-coarse:py-3', active ? 'bg-white text-navy' : 'text-white/85 hover:bg-white/10')}>
                       {i.label}
+                      {i.href === '/admin/notifications' && unread.data?.unreadCount ? <span className="ml-2 rounded-full bg-gold px-1.5 py-0.5 text-[10px] font-bold text-navy">{unread.data.unreadCount}</span> : null}
                     </NextLink>
                   );
                 })}

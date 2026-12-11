@@ -29,12 +29,12 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
   const eligibility = useQuery({ queryKey: ['reviews', productId, 'eligibility'], queryFn: () => api<{ canReview: boolean; reason?: string }>('GET', `/reviews/product/${productId}/eligibility`), enabled: !!user });
 
   return (
-    <div className="grid grid-cols-1 gap-10 lg:grid-cols-[280px_minmax(0,1fr)]">
-      <div>
-        <p className="font-display text-4xl font-bold text-navy">{rating.count ? rating.average.toFixed(1) : '—'}</p>
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-0">
+      <div className="text-center lg:pr-8 [&_form]:text-left">
+        <p className="font-display text-5xl font-bold text-navy">{rating.count ? <>{rating.average.toFixed(1)}<span className="text-3xl text-muted">/5</span></> : '—'}</p>
         <Stars value={rating.average} size={18} />
         <p className="mt-1 text-sm text-muted">{t('summary', { average: rating.average.toFixed(1), count: rating.count })}</p>
-        <ul className="mt-4 space-y-1.5">
+        <ul className="mt-4 space-y-1.5 text-left">
           {[5, 4, 3, 2, 1].map((s) => {
             const n = rating.distribution[s] ?? 0;
             const pct = rating.count ? (n / rating.count) * 100 : 0;
@@ -57,7 +57,7 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
           )}
         </div>
       </div>
-      <div>
+      <div className="min-w-0 lg:border-l lg:border-line lg:pl-8">
         {data && data.total > 1 ? (
           <div className="mb-4 flex justify-end">
             <label className="flex items-center gap-2 text-sm text-muted">
@@ -70,7 +70,7 @@ export function Reviews({ productId, rating }: { productId: string; rating: { av
           </div>
         ) : null}
         {!data?.items.length ? <p className="text-sm text-muted">{t('none')}</p> : null}
-        <ul className="divide-y divide-line">
+        <ul className="grid grid-cols-1 divide-y divide-line md:grid-cols-2 md:gap-x-8 md:divide-y-0 xl:grid-cols-3">
           {data?.items.map((r) => (
             <li key={r.id} className="py-5">
               <div className="flex flex-wrap items-center gap-2">

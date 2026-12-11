@@ -9,3 +9,8 @@ export function formatDate(iso: string | Date, locale: string, opts: Intl.DateTi
 export function cx(...parts: Array<string | false | null | undefined>) {
   return parts.filter(Boolean).join(' ');
 }
+
+/** Nom du pays d'un marché dans la langue affichée (le nom enregistré peut être dans une autre langue). */
+export function countryName(market: { code: string; name: string }, locale: string): string {
+  return new Intl.DisplayNames([locale], { type: 'region' }).of(market.code) ?? market.name;
+}

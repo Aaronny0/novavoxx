@@ -1,5 +1,6 @@
 import { Inject, Injectable, Logger } from '@nestjs/common';
 import { randomUUID } from 'node:crypto';
+import { formatMoney } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { AppError, NotFound } from '../../common/errors';
 import { env } from '../../config/env';
@@ -7,6 +8,8 @@ import { OrdersService } from '../orders/orders.service';
 import { AuditService } from '../audit/audit.service';
 import { PAYMENT_PROVIDERS, type PaymentProvider, type ProviderEvent } from './payment-provider';
 import { TestPaymentProvider } from './test.provider';
+import { BeneficiaryService } from './beneficiary.service';
+import { AdminNotificationsService } from '../analytics/admin-notifications.service';
 
 @Injectable()
 export class PaymentsService {
@@ -15,6 +18,8 @@ export class PaymentsService {
     private readonly prisma: PrismaService,
     private readonly orders: OrdersService,
     private readonly audit: AuditService,
+    private readonly beneficiary: BeneficiaryService,
+    private readonly adminNotices: AdminNotificationsService,
     @Inject(PAYMENT_PROVIDERS) private readonly providers: Map<string, PaymentProvider>,
   ) {}
 
@@ -39,9 +44,10 @@ export class PaymentsService {
     const payment = await this.prisma.payment.create({
       data: { orderId, provider: provider.key, amount: order.total, currency: order.currency, idempotencyKey: randomUUID(), status: 'PENDING' },
     });
+    const beneficiary = (await this.beneficiary.current()) ?? undefined;
     const init = await provider.createPayment({
       paymentId: payment.id, orderNumber: order.orderNumber, amount: order.total, currency: order.currency,
-      email: order.email, locale: order.locale, returnUrl: `${env().STOREFRONT_URL}/${order.locale}/payment-result?order=${order.orderNumber}`,
+      email: order.email, locale: order.locale, returnUrl: `${env().STOREFRONT_URL}/${order.locale}/payment-result?order=${order.orderNumber}`, beneficiary,
     });
     await this.prisma.payment.update({ where: { id: payment.id }, data: { providerReference: init.providerReference, redirectUrl: init.redirectUrl ?? null, status: 'REQUIRES_ACTION' } });
     return { paymentId: payment.id, redirectUrl: init.redirectUrl ?? null, testMode: provider.testMode };
@@ -89,11 +95,13 @@ export class PaymentsService {
       return { received: true };
     }
 
+    let paidNow = false;
     await this.prisma.$transaction(async (tx) => {
       if (event.status === 'SUCCEEDED') {
         const r = await tx.payment.updateMany({ where: { id: payment.id, status: { in: ['PENDING', 'REQUIRES_ACTION', 'AUTHORIZED', 'FAILED'] } }, data: { status: 'SUCCEEDED', failureReason: null } });
         if (r.count === 1) {
           const moved = await this.orders.transition(tx, payment.orderId, 'PENDING_PAYMENT', 'PAID', 'PAYMENT', null, `Paiement ${payment.provider} confirmé`);
+          paidNow = !!moved;
           if (!moved && payment.order.status === 'CANCELLED') {
             // Paiement reçu après expiration : à rembourser (signalé à l'administration).
             await this.audit.log({ action: 'payment.received_after_cancel', entity: 'payment', entityId: payment.id, metadata: { orderNumber: payment.order.orderNumber } }, tx);
@@ -104,6 +112,15 @@ export class PaymentsService {
       }
     });
     await finish();
+    if (paidNow) {
+      await this.adminNotices.notify({
+        type: 'payment_received',
+        title: `Nouveau paiement : ${formatMoney({ amount: payment.amount, currency: payment.currency }, 'es-ES')}`,
+        body: `Commande ${payment.order.orderNumber} payée (${payment.provider}) par ${payment.order.email}`,
+        link: `/admin/orders/${payment.orderId}`,
+        data: { orderNumber: payment.order.orderNumber, amount: payment.amount, currency: payment.currency },
+      });
+    }
     return { received: true };
   }
 

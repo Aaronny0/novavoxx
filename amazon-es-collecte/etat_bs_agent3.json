@@ -1,0 +1,8 @@
+{
+  "agent": 3,
+  "status": "arrêtée",
+  "active_category": null,
+  "categories": {},
+  "stop_reason": "Agent 1 est bloqué par un CAPTCHA; collecte arrêtée.",
+  "updated_at": "2026-12-10T13:11:50.693207+00:00"
+}

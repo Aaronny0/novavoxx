@@ -201,8 +201,19 @@ export class ProductsService {
     let pageIds: string[];
     const needsMemorySort = query.sort === 'price_asc' || query.sort === 'price_desc' || query.sort === 'promotions' || (query.sort === 'relevance' && hits);
     if (needsMemorySort) {
+      // Au-delà du plafond, on présélectionne par prix en base : sinon les extrêmes du tri manquent.
+      let candidates = where;
+      if ((query.sort === 'price_asc' || query.sort === 'price_desc') && total > IN_MEMORY_SORT_CAP) {
+        const cheapestVariant = await this.prisma.productVariant.groupBy({
+          by: ['productId'],
+          where: { status: 'PUBLISHED', product: where },
+          orderBy: [{ _min: { priceAmount: query.sort === 'price_asc' ? 'asc' : 'desc' } }, { productId: 'asc' }],
+          take: IN_MEMORY_SORT_CAP,
+        });
+        candidates = { id: { in: cheapestVariant.map((v) => v.productId) } };
+      }
       const light = await this.prisma.product.findMany({
-        where,
+        where: candidates,
         take: IN_MEMORY_SORT_CAP,
         select: { id: true, categoryId: true, salesCount: true, variants: { where: { status: 'PUBLISHED' }, select: { priceAmount: true } } },
       });

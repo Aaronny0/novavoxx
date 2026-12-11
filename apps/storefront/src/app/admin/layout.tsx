@@ -10,7 +10,10 @@ import '@/styles/globals.css';
 export const metadata: Metadata = {
   title: { default: 'Administration', template: '%s · Admin NOVAVOX' },
   robots: { index: false, follow: false },
-  icons: { icon: '/favicon.svg' },
+  icons: { icon: '/favicon.svg', apple: '/admin/icon-192.png' },
+  // PWA : l'administration s'installe seule (portée /admin/), la boutique n'est pas une application.
+  manifest: '/admin/manifest.webmanifest',
+  appleWebApp: { capable: true, title: 'NV Admin', statusBarStyle: 'black-translucent' },
 };
 export const viewport: Viewport = { themeColor: '#101B2D', width: 'device-width', initialScale: 1 };
 

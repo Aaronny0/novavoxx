@@ -14,7 +14,7 @@
 //  - seules les fiches classées dans une catégorie NOVAVOX sont importées ; appareils Amazon et cartes cadeaux exclus ;
 //  - mode DROPSHIP : pas de stock local, disponibilité « sur commande » ;
 //  - titres en espagnol : utilisés pour fr et es tant qu'aucune traduction n'existe.
-import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, copyFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, basename, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { parse } from 'csv-parse/sync';
@@ -24,7 +24,9 @@ import pg from 'pg';
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SRC = join(ROOT, 'amazon-es-collecte');
 // Collecte partagée : Copilot écrit dans amazon-es-collecte/, Antigravity dans amazon-es-collecte-antigravity/.
-const SOURCES = [SRC, join(ROOT, 'amazon-es-collecte-antigravity')].filter((d) => existsSync(join(d, 'fiches.csv')));
+// Chaque dossier peut contenir fiches.csv et des fichiers par collecteur (fiches_bs_*.csv).
+const SOURCES = [SRC, join(ROOT, 'amazon-es-collecte-antigravity')].filter((d) => existsSync(d));
+const filesIn = (d) => readdirSync(d).filter((n) => /^fiches(_bs_\w+)?\.csv$/.test(n)).map((n) => join(d, n));
 const PUBLIC_DIR = join(ROOT, 'apps', 'storefront', 'public', 'catalog', 'amazon');
 const OUT_CSV = join(SRC, 'import_novavox_amazon.csv');
 const API = process.env.SYNC_API_URL ?? 'http://localhost:4000/api/v1';
@@ -67,7 +69,7 @@ const factsOf = (bullets) => bullets
   .filter((b) => b.length <= 90 && /^[^:]{2,40}:\s*\S/.test(b))
   .map((b) => b.replace(/\s+/g, ' ').trim());
 
-const fiches = SOURCES.flatMap((dir) => parse(readFileSync(join(dir, 'fiches.csv'), 'utf8'), { columns: true, delimiter: ';', bom: true, relax_quotes: true, skip_empty_lines: true }).map((f) => ({ ...f, dir })));
+const fiches = SOURCES.flatMap((dir) => filesIn(dir).flatMap((file) => parse(readFileSync(file, 'utf8'), { columns: true, delimiter: ';', bom: true, relax_quotes: true, skip_empty_lines: true }).map((f) => ({ ...f, dir }))));
 
 // ── Base : catégories et produits déjà importés ─────────────────────────────
 const db = new pg.Client(process.env.DATABASE_URL);
@@ -170,9 +172,12 @@ if (rows.length) {
 }
 
 // Fiche technique, descriptions fr/es et poids (dont le processeur exigé pour publier un PC portable).
-execFileSync(process.execPath, ['--env-file=' + join(ROOT, '.env'), join(ROOT, 'scripts', 'enrich-amazon-es.mjs')], { stdio: 'inherit' });
+// Seuls les produits importés par ce lancement sont enrichis et publiés : les brouillons plus anciens restent tels quels.
+const newRefs = rows.map((r) => r.ref);
+if (!newRefs.length) { await db.end(); process.exit(0); }
+execFileSync(process.execPath, ['--env-file=' + join(ROOT, '.env'), join(ROOT, 'scripts', 'enrich-amazon-es.mjs')], { stdio: 'inherit', env: { ...process.env, ENRICH_REFS: newRefs.join(',') } });
 
-const drafts = (await db.query(`select id from products where reference like 'AMZ-%' and status='DRAFT'`)).rows;
+const drafts = (await db.query(`select id from products where reference = any($1) and status='DRAFT'`, [newRefs])).rows;
 let published = 0; const why = {};
 for (const { id } of drafts) {
   try { await call(`/admin/products/${id}/publish`, { method: 'POST' }); published++; }

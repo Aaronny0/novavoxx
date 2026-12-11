@@ -27,7 +27,8 @@ export class ShippingService {
       const rate = m.currency === currency ? null : await this.markets.rate(m.currency, currency);
       const conv = (v: number) => (rate ? convertAmount(v, m.currency, currency, rate.rate) : v);
       const freeOver = m.freeOverAmount != null ? conv(m.freeOverAmount) : null;
-      const isFree = freeShipping || (freeOver != null && amountAfterDiscount >= freeOver);
+      // La promotion « livraison offerte » ne couvre que le mode standard : l’express reste payant.
+      const isFree = (freeShipping && m.code === 'standard') || (freeOver != null && amountAfterDiscount >= freeOver);
       const amount = isFree ? 0 : conv(m.priceAmount);
       const name = pickI18n<{ name: string }>(m.translations, locale).value?.name ?? m.code;
       out.push({

@@ -4,14 +4,11 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { Locale, ProductDetailView } from '@novavox/shared';
 import { useRouter } from '@/i18n/navigation';
 import { useCartMutations } from '@/hooks/use-cart';
-import { useWishlist } from '@/hooks/use-wishlist';
-import { useCompareMax } from '@/hooks/use-settings';
 import { useSession } from '@/hooks/use-session';
-import { useLocalLists } from '@/stores/local-lists';
 import { useUi } from '@/stores/ui';
 import { api } from '@/services/api-client';
 import { Quantity } from '@/components/ui/quantity';
-import { CompareIcon, HeartIcon, TruckIcon } from '@/components/ui/icons';
+import { CartIcon, TruckIcon } from '@/components/ui/icons';
 import { formatDate, money, cx } from '@/lib/format';
 import { addBusinessDays } from '@/lib/delivery';
 import { Price } from './price';
@@ -25,18 +22,11 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
   const t = useTranslations('product');
   const ta = useTranslations('availability');
   const tc = useTranslations('common');
-  const tcmp = useTranslations('compare');
-  const tcard = useTranslations('card');
   const locale = useLocale() as Locale;
   const router = useRouter();
   const { add } = useCartMutations();
-  const wish = useWishlist();
   const { data: user } = useSession();
-  const notify = useUi((s) => s.notify);
   const showAdded = useUi((s) => s.showAdded);
-  const compare = useLocalLists((s) => s.compare);
-  const toggleCompare = useLocalLists((s) => s.toggleCompare);
-  const max = useCompareMax();
 
   const initial = useMemo(() => {
     const v = p.variants.find((x) => x.availability !== 'out_of_stock') ?? p.variants[0];
@@ -62,8 +52,6 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
   const canBuy = !!variant && variant.availability !== 'out_of_stock';
   // Sur commande : pas de stock physique, même plafond que le panier (999).
   const maxQty = !variant ? 1 : variant.availability === 'made_to_order' ? 999 : Math.max(1, Math.min(variant.availableQuantity, 999));
-  const inWish = wish.has(p.id);
-  const inCompare = compare.includes(p.id);
   const now = new Date();
 
   function addToCart(then: 'drawer' | 'checkout') {
@@ -74,14 +62,19 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
     );
   }
 
+  const shown = (variant ?? p.variants[0])!;
+  const day = { day: 'numeric', month: 'short', weekday: 'short' } as const;
+
   return (
-    <div className="space-y-6">
-      <div>
-        {variant ? <Price price={variant.price} locale={locale} size="lg" /> : <Price price={p.variants[0]!.price} locale={locale} size="lg" />}
-        <p className="mt-1.5 text-xs text-muted">{t('taxInfo', { tax: (variant ?? p.variants[0])!.price.taxIncluded ? tc('taxIncluded') : tc('taxExcluded') })}</p>
-        {variant?.price.promotionEndsAt ? <p className="mt-1 text-xs font-medium text-danger">{variant.price.promotionLabel} · {t('promoEnds', { date: formatDate(variant.price.promotionEndsAt, locale) })}</p> : null}
-        {variant?.price.isConverted ? <p className="mt-1 text-xs text-muted">{tc('convertedNotice', { currency: variant.price.chargeCurrency })}</p> : null}
-      </div>
+    <div className="overflow-hidden rounded-xl bg-white shadow-card ring-1 ring-line">
+      <div className="space-y-5 p-4 sm:p-5">
+        <div>
+          {shown.price.original ? <p className="chip mb-2 rounded-full bg-danger px-3 text-white">{t('goodDeal')}</p> : null}
+          <Price price={shown.price} locale={locale} size="xl" />
+          <p className="mt-1.5 text-xs text-muted">{t('taxInfo', { tax: shown.price.taxIncluded ? tc('taxIncluded') : tc('taxExcluded') })}</p>
+          {variant?.price.promotionEndsAt ? <p className="mt-1 text-xs font-medium text-danger">{variant.price.promotionLabel} · {t('promoEnds', { date: formatDate(variant.price.promotionEndsAt, locale) })}</p> : null}
+          {variant?.price.isConverted ? <p className="mt-1 text-xs text-muted">{tc('convertedNotice', { currency: variant.price.chargeCurrency })}</p> : null}
+        </div>
 
       {p.variantAxes.map((axis) => (
         <fieldset key={axis.code}>
@@ -118,42 +111,34 @@ export function PurchasePanel({ product: p, onVariantImage }: { product: Product
         {!variant ? (
           <p className="font-medium text-danger">{t('unavailable')}</p>
         ) : (
-          <p className={cx('font-medium', variant.availability === 'out_of_stock' ? 'text-danger' : variant.availability === 'low_stock' ? 'text-warning' : 'text-success')}>
-            {variant.availability === 'low_stock' ? ta('onlyLeft', { count: variant.availableQuantity }) : ta(variant.availability)}
-            <span className="ml-2 font-normal text-muted">{t('sku', { sku: variant.sku })}</span>
-          </p>
+          <>
+            <p className={cx('font-semibold', variant.availability === 'out_of_stock' ? 'text-danger' : variant.availability === 'low_stock' ? 'text-warning' : 'text-success')}>
+              {variant.availability === 'low_stock' ? ta('onlyLeft', { count: variant.availableQuantity }) : ta(variant.availability)}
+            </p>
+            <p className="mt-0.5 text-xs text-muted">{t('sku', { sku: variant.sku })}</p>
+          </>
         )}
       </div>
 
-      <div ref={setBuyRow} className="flex flex-wrap items-center gap-3">
-        <Quantity value={qty} max={maxQty} onChange={setQty} disabled={!canBuy} />
-        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('drawer')} className="btn-primary min-w-40 flex-1">
-          {add.isPending ? t('adding') : t('addToCart')}
-        </button>
-      </div>
-      <div className="grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('checkout')} className="btn-gold col-span-2 sm:flex-1">
+      <div ref={setBuyRow} className="space-y-3">
+        <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('checkout')} className="btn-primary h-12 w-full">
           {t('buyNow')}
         </button>
-        <button type="button" onClick={() => wish.toggle(p.id)} aria-pressed={inWish} className="btn-secondary h-auto! min-h-11 px-3! py-1.5 text-center text-[13px]! leading-tight sm:px-5! sm:text-sm!">
-          <HeartIcon size={18} filled={inWish} className={cx('shrink-0', inWish && 'text-danger-soft')} /> {inWish ? t('wishlistRemove') : t('wishlistAdd')}
-        </button>
-        <button
-          type="button"
-          aria-pressed={inCompare}
-          onClick={() => toggleCompare(p.id, max) === 'full' && notify('info', tcmp('limit', { max }))}
-          className={cx('btn-secondary h-auto! min-h-11 px-3! py-1.5 text-center text-[13px]! leading-tight sm:px-5! sm:text-sm!', inCompare && 'ring-navy')}
-        >
-          <CompareIcon size={18} className="shrink-0" /> {inCompare ? tcard('inCompare') : tcard('addToCompare')}
-        </button>
+        <div className="flex items-center gap-3">
+          <Quantity value={qty} max={maxQty} onChange={setQty} disabled={!canBuy} />
+          <button type="button" disabled={!canBuy || add.isPending} onClick={() => addToCart('drawer')} className="btn-gold h-12 min-w-0 flex-1 px-3!">
+            <CartIcon size={18} className="shrink-0" /> {add.isPending ? t('adding') : t('addToCart')}
+          </button>
+        </div>
+      </div>
       </div>
 
-      <div className="rounded-lg bg-white p-4 ring-1 ring-line">
+      <div className="border-t border-line bg-snow p-4 sm:px-5">
         {p.delivery ? (
           <div className="flex gap-3 text-sm">
             <TruckIcon className="mt-0.5 shrink-0 text-slate" />
             <div className="space-y-1">
-              <p className="font-medium text-navy">{t('delivery', { from: formatDate(addBusinessDays(now, p.delivery.minDays), locale, { weekday: 'short', day: 'numeric', month: 'short' }), to: formatDate(addBusinessDays(now, p.delivery.maxDays), locale, { weekday: 'short', day: 'numeric', month: 'short' }) })}</p>
+              <p className="font-medium text-navy">{t('delivery', { from: formatDate(addBusinessDays(now, p.delivery.minDays), locale, day), to: formatDate(addBusinessDays(now, p.delivery.maxDays), locale, day) })}</p>
               <p className="text-muted">{t('deliveryFrom', { price: money(p.delivery.fromPrice, locale) })}{p.delivery.freeOver ? ` · ${t('deliveryFree', { price: money(p.delivery.freeOver, locale) })}` : ''}</p>
             </div>
           </div>

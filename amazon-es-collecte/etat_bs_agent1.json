@@ -1,0 +1,35 @@
+{
+  "agent": 1,
+  "status": "arrêté par l'utilisateur",
+  "browser": "Edge visible via Playwright channel msedge; headless=false",
+  "output": "fiches_bs_agent1.csv",
+  "config": "config_bs_agent1.json",
+  "validated_test_asins": [
+    "B0HGGBHF72",
+    "B099KMCT4X"
+  ],
+  "active_category": null,
+  "stop_reason": "Collecteur agent arrêté sur demande; 2 fiches desktops valides conservées.",
+  "categories": {
+    "desktops": {
+      "target_total": 37,
+      "remaining_at_start": 35,
+      "valid": 2,
+      "status": "en cours",
+      "reason": "",
+      "csv_files_read": 4,
+      "csv_rows_read": 0,
+      "known_asins_read": 5330,
+      "started_at": "2026-12-10T14:02:34+0100",
+      "errors": 1,
+      "ignored": {
+        "ASIN connu dans les fichiers historiques ou d'un autre agent": 3,
+        "erreur fiche: AttributeError: module 'collecte' has no attribute 'is_out_of_stock'": 1
+      }
+    }
+  },
+  "captcha": null,
+  "captcha_pause_seconds": 900,
+  "updated_at": "2026-12-10T14:10:41+0100",
+  "destination_confirmed": true
+}

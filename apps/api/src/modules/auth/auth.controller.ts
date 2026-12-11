@@ -10,11 +10,14 @@ import { ApiZodBody, ZBody } from '../../common/zod';
 import { CurrentUser, Public, type AppRequest, type AuthUser } from '../../common/request-context';
 import { AuthService } from './auth.service';
 import { AdminAccessService } from './admin-access.service';
+import { env } from '../../config/env';
 import { CART_COOKIE, REFRESH_COOKIE, clearAuthCookies, setAuthCookies } from './cookies';
 import { CartService } from '../cart/cart.service';
 import { WishlistService } from '../wishlist/wishlist.service';
+import { AnalyticsService } from '../analytics/analytics.service';
 
 const client = (req: AppRequest) => ({ ip: req.ip, userAgent: req.headers['user-agent'] });
+const googleSchema = z.object({ credential: z.string().min(100).max(5000) });
 const tokenSchema = z.object({ token: z.string().min(20).max(200) });
 const adminCodeSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/) });
 const mergeSchema = z.object({ guestWishlist: z.array(z.string().uuid()).max(200).optional() });
@@ -25,7 +28,13 @@ const authLimit = (n: number) => (process.env.NODE_ENV === 'test' ? n * 100 : n)
 @ApiTags('auth')
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly auth: AuthService, private readonly carts: CartService, private readonly wishlist: WishlistService, private readonly adminAccess: AdminAccessService) {}
+  constructor(private readonly auth: AuthService, private readonly carts: CartService, private readonly wishlist: WishlistService, private readonly adminAccess: AdminAccessService, private readonly analytics: AnalyticsService) {}
+
+  private async logAccess(userId: string, req: AppRequest) {
+    const me = await this.auth.me(userId);
+    await this.analytics.recordLogin({ ip: req.ip, userAgent: req.headers['user-agent'], cfCountry: req.headers['cf-ipcountry'] as string | undefined, userId, email: (me as { email?: string }).email });
+    return me;
+  }
 
   @Public()
   @Throttle({ default: { limit: authLimit(5), ttl: 60_000 } })
@@ -35,7 +44,7 @@ export class AuthController {
     const { userId, tokens } = await this.auth.register(body, client(req));
     setAuthCookies(res, tokens.access, tokens.refresh);
     await this.carts.mergeGuestCart(userId, req.cookies?.[CART_COOKIE], res);
-    return this.auth.me(userId);
+    return this.logAccess(userId, req);
   }
 
   @Public()
@@ -47,7 +56,26 @@ export class AuthController {
     const { userId, tokens } = await this.auth.login(body, client(req));
     setAuthCookies(res, tokens.access, tokens.refresh);
     await this.carts.mergeGuestCart(userId, req.cookies?.[CART_COOKIE], res);
-    return this.auth.me(userId);
+    return this.logAccess(userId, req);
+  }
+
+  /** Identifiant public à donner au bouton Google ; null tant que la connexion Google n'est pas configurée. */
+  @Public()
+  @Get('google/config')
+  googleConfig() {
+    return { clientId: env().GOOGLE_CLIENT_ID ?? null };
+  }
+
+  @Public()
+  @Throttle({ default: { limit: authLimit(10), ttl: 60_000 } })
+  @HttpCode(200)
+  @Post('google')
+  @ApiZodBody(googleSchema)
+  async google(@ZBody(googleSchema) body: z.infer<typeof googleSchema>, @Req() req: AppRequest, @Res({ passthrough: true }) res: Response) {
+    const { userId, tokens } = await this.auth.google(body.credential, client(req));
+    setAuthCookies(res, tokens.access, tokens.refresh);
+    await this.carts.mergeGuestCart(userId, req.cookies?.[CART_COOKIE], res);
+    return this.logAccess(userId, req);
   }
 
   @Public()
@@ -140,8 +168,7 @@ export class AuthController {
   @Post('password/forgot')
   @ApiZodBody(forgotPasswordSchema)
   async forgot(@ZBody(forgotPasswordSchema) body: z.infer<typeof forgotPasswordSchema>) {
-    await this.auth.forgotPassword(body.email);
-    return { ok: true };
+    return { ok: true, ...(await this.auth.forgotPassword(body.email)) };
   }
 
   @Public()
@@ -150,7 +177,7 @@ export class AuthController {
   @Post('password/reset')
   @ApiZodBody(resetPasswordSchema)
   reset(@ZBody(resetPasswordSchema) body: z.infer<typeof resetPasswordSchema>) {
-    return this.auth.resetPassword(body.token, body.newPassword);
+    return this.auth.resetPassword(body.email, body.code, body.newPassword);
   }
 
   @Public()

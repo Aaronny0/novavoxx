@@ -64,10 +64,15 @@
   --ease-arctic: cubic-bezier(0.22, 0.61, 0.36, 1);
   --animate-fade-up: fade-up 280ms var(--ease-arctic) both;
   --animate-slide-in: slide-in 260ms var(--ease-arctic) both;
+  --animate-slide-in-left: slide-in-left 260ms var(--ease-arctic) both;
 
   @keyframes fade-up {
     from { opacity: 0; transform: translateY(8px); }
     to { opacity: 1; transform: none; }
+  }
+  @keyframes slide-in-left {
+    from { transform: translateX(-100%); }
+    to { transform: none; }
   }
   @keyframes slide-in {
     from { transform: translateX(100%); }

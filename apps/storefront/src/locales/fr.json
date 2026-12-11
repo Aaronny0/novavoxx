@@ -76,6 +76,8 @@
     "searchIn": "Rechercher dans"
   },
   "nav": {
+    "allDepartments": "Tous les rayons",
+    "seeAll": "Voir tout",
     "allCategories": "Toutes les catégories",
     "new": "Nouveautés",
     "bestSellers": "Meilleures ventes",
@@ -148,6 +150,7 @@
     "heroPlay": "Reprendre le défilement"
   },
   "catalog": {
+    "applyPrice": "Appliquer le prix",
     "filters": "Filtres",
     "showFilters": "Afficher les filtres",
     "applyFilters": "Voir {count, plural, =0 {aucun résultat} one {# produit} other {# produits}}",
@@ -186,6 +189,7 @@
     "home": "Accueil"
   },
   "card": {
+    "goodDeal": "Bon plan",
     "addToCart": "Ajouter au panier",
     "chooseOptions": "Choisir les options",
     "added": "Ajouté",
@@ -206,6 +210,8 @@
     "categories": "Catégories",
     "brands": "Marques",
     "popular": "Recherches populaires",
+    "trending": "Tendances : les plus demandés",
+    "newArrivals": "Nouveautés à découvrir",
     "seeAllResults": "Voir tous les résultats pour « {q} »",
     "noResults": "Aucun résultat pour « {q} ».",
     "noResultsHint": "Vérifiez l’orthographe, utilisez des termes plus généraux ou parcourez les catégories.",
@@ -246,7 +252,24 @@
     "faqShippingAnswer": "Le délai estimé ci-dessus dépend de votre destination et du mode de livraison choisi à la commande.",
     "faqReturns": "Puis-je retourner ce produit ?",
     "faqReturnsAnswer": "Vous disposez de {days} jours après la livraison pour demander un retour depuis votre espace client.",
-    "sku": "SKU {sku}"
+    "sku": "SKU {sku}",
+    "offers": "Offres sur ce produit",
+    "goodDeal": "Bon plan",
+    "summary": "Résumé",
+    "seeAll": "Voir tout",
+    "showMore": "Afficher plus",
+    "showLess": "Afficher moins",
+    "share": "Partager",
+    "linkCopied": "Lien copié",
+    "favorite": "Favoris",
+    "compareShort": "Comparer",
+    "sections": "Sections de la fiche produit",
+    "alsoViewed": "Les clients ont aussi consulté",
+    "questions": "Questions et réponses",
+    "allSpecs": "Toutes les caractéristiques",
+    "allReviews": "Toutes les notes",
+    "goToBuy": "Aller au bloc d’achat",
+    "deliveryReturns": "Livraison et retours"
   },
   "reviews": {
     "summary": "{average} sur 5 · {count, plural, =0 {aucun avis} one {# avis} other {# avis}}",
@@ -479,7 +502,8 @@
     "registerTitle": "Créer un compte",
     "email": "Adresse e-mail",
     "password": "Mot de passe",
-    "passwordHint": "10 caractères minimum, avec lettres et chiffres.",
+    "passwordHint": "8 caractères minimum, avec lettres et chiffres.",
+    "google": "Continuer avec Google",
     "firstName": "Prénom",
     "lastName": "Nom",
     "login": "Se connecter",
@@ -489,9 +513,8 @@
     "haveAccount": "Déjà un compte ?",
     "forgot": "Mot de passe oublié ?",
     "forgotTitle": "Réinitialiser le mot de passe",
-    "forgotIntro": "Indiquez votre e-mail : si un compte existe, vous recevrez un lien valable 1 heure.",
-    "forgotSent": "Si un compte correspond à cette adresse, un e-mail vient d’être envoyé.",
-    "send": "Envoyer le lien",
+    "forgotIntro": "Indiquez votre e-mail : nous vous envoyons un code à 6 chiffres valable 10 minutes.",
+    "send": "Envoyer le code",
     "resetTitle": "Nouveau mot de passe",
     "reset": "Changer le mot de passe",
     "resetDone": "Mot de passe modifié. Vous pouvez vous connecter.",
@@ -505,7 +528,6 @@
     "marketing": "Je souhaite recevoir les offres NOVAVOX par e-mail.",
     "showPassword": "Afficher le mot de passe",
     "hidePassword": "Masquer le mot de passe",
-    "invalidLink": "Ce lien est incomplet.",
     "loginIntro": "Ravi de vous revoir. Connectez-vous pour retrouver vos commandes et vos favoris.",
     "asideEyebrow": "Espace client NOVAVOX",
     "asideTitle": "Tout votre shopping, au même endroit.",
@@ -518,7 +540,16 @@
     "secure": "Connexion sécurisée · vos données restent chiffrées",
     "emailStep": "Saisissez votre e-mail pour vous identifier.",
     "changeEmail": "Modifier",
-    "createAccount": "Créer votre compte"
+    "createAccount": "Créer votre compte",
+    "googleNotConfigured": "La connexion Google n’est pas encore activée. Utilisez votre e-mail.",
+    "code": "Code à 6 chiffres",
+    "codeHint": "Saisissez les 6 chiffres reçus.",
+    "codeSent": "Si un compte existe pour {email}, nous venons d’envoyer un code.",
+    "devCode": "Mode maquette : aucun e-mail n’est envoyé. Votre code est {code}.",
+    "newPassword": "Nouveau mot de passe",
+    "newCode": "Demander un nouveau code",
+    "googleNeedsPrivacy": "Cochez d’abord la case de la politique de confidentialité.",
+    "googleConsent": "En continuant avec Google, vous acceptez la <privacy>politique de confidentialité</privacy>."
   },
   "account": {
     "title": "Mon compte",
@@ -620,7 +651,7 @@
     "min": "Trop court.",
     "max": "Trop long.",
     "phone": "Numéro au format international (ex. +34…).",
-    "password": "10 caractères minimum, avec au moins une lettre et un chiffre.",
+    "password": "8 caractères minimum, avec au moins une lettre et un chiffre.",
     "terms": "Vous devez accepter les conditions générales.",
     "invalid": "Valeur invalide.",
     "taxIdEs": "DNI, NIE ou NIF invalide : vérifiez les chiffres et la lettre.",
@@ -640,7 +671,10 @@
       "email_taken": "Un compte existe déjà avec cet e-mail.",
       "account_disabled": "Ce compte est désactivé.",
       "token_invalid": "Lien invalide ou expiré.",
-      "invalid_password": "Mot de passe actuel incorrect."
+      "invalid_password": "Mot de passe actuel incorrect.",
+      "reset_code_invalid": "Code incorrect ou expiré.",
+      "google_invalid": "Connexion Google impossible.",
+      "google_unavailable": "La connexion Google n’est pas encore activée."
     },
     "stock": {
       "insufficient": "Stock insuffisant pour cette quantité.",

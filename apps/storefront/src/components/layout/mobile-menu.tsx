@@ -1,10 +1,10 @@
 'use client';
 import { useEffect, useState } from 'react';
 import Image from 'next/image';
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import type { CategoryNode } from '@novavox/shared';
 import { Link, usePathname } from '@/i18n/navigation';
-import { BagIcon, ChevronLeft, ChevronRight, CloseIcon, HeartIcon, UserIcon } from '@/components/ui/icons';
+import { BagIcon, ChevronDown, ChevronLeft, ChevronRight, CloseIcon, HeartIcon, UserIcon } from '@/components/ui/icons';
 import { Dialog } from '@/components/ui/dialog';
 
 type NavHref = '/new' | '/best-sellers' | '/promotions' | '/compare';
@@ -20,12 +20,14 @@ function Thumb({ c, onDark }: { c: CategoryNode; onDark?: boolean }) {
   );
 }
 
-/** Navigation tactile (mobile / tablette) : tiroir arrondi, raccourcis compte, catégories illustrées avec sous-niveaux en glissé. */
-export function MobileMenu({ categories, nav, market }: { categories: CategoryNode[]; nav: Array<{ href: NavHref; label: string }>; market?: React.ReactNode }) {
+/**
+ * Volet de navigation ouvert depuis la gauche : raccourcis compte, catégories illustrées avec sous-niveaux en glissé.
+ * Déclenché par l’icône menu (mobile / tablette) ou, avec `triggerLabel`, par le bouton « catégories » de l’ordinateur.
+ */
+export function MobileMenu({ categories, nav, market, triggerLabel }: { categories: CategoryNode[]; nav: Array<{ href: NavHref; label: string }>; market?: React.ReactNode; triggerLabel?: string }) {
   const t = useTranslations('nav');
   const th = useTranslations('header');
   const ta = useTranslations('account');
-  const locale = useLocale();
   const [open, setOpen] = useState(false);
   // Chemin parcouru dans l’arbre : le menu descend d’autant de niveaux qu’il en existe.
   const [path, setPath] = useState<CategoryNode[]>([]);
@@ -45,6 +47,11 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
 
   return (
     <>
+      {triggerLabel ? (
+        <button type="button" aria-haspopup="dialog" aria-expanded={open} onClick={() => setOpen(true)} className="flex max-w-[118px] items-center gap-1 rounded-md py-1 text-left text-[13px] leading-[1.15] text-stone transition-colors hover:text-black">
+          <span>{triggerLabel}</span> <ChevronDown size={16} className="shrink-0 -rotate-90" />
+        </button>
+      ) : (
       <button
         type="button"
         onClick={() => setOpen(true)}
@@ -56,6 +63,7 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
           <span className="h-[2px] w-[11px] rounded-full bg-black transition-all duration-200 group-hover:w-full" />
         </span>
       </button>
+      )}
       <Dialog open={open} onClose={() => setOpen(false)} side="left" label={t('menu')} className="w-[88%]! rounded-r-[28px]">
         {/* En-tête */}
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
@@ -149,25 +157,8 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
                 ))}
               </div>
 
-              {/* Destination (absente de l'en-tête sur les écrans les plus étroits) et langue */}
+              {/* Destination (absente de l'en-tête sur les écrans les plus étroits) */}
               {market ? <div className="mx-4 mt-7 min-[360px]:hidden">{market}</div> : null}
-              <div className="mx-4 mt-7 flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-black/[0.04] p-1.5 pl-4">
-                <span className="text-[13px] text-stone">{th('language')}</span>
-                <div className="flex gap-1">
-                  {(['fr', 'es'] as const).map((l) => (
-                    <Link
-                      key={l}
-                      href="/"
-                      locale={l}
-                      lang={l}
-                      aria-current={l === locale ? 'true' : undefined}
-                      className={`tap inline-flex items-center rounded-xl px-3 py-2 text-[13px] font-medium ${l === locale ? 'bg-carbon text-white' : 'text-stone hover:text-black'}`}
-                    >
-                      {l === 'fr' ? 'Français' : 'Español'}
-                    </Link>
-                  ))}
-                </div>
-              </div>
             </div>
           )}
         </nav>

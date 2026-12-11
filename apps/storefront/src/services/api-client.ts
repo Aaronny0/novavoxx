@@ -4,8 +4,8 @@ import { ApiError, toApiError } from './api-error';
 type Method = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 
 function currentLocale(): string {
-  if (typeof document === 'undefined') return 'fr';
-  return document.documentElement.lang || 'fr';
+  if (typeof document === 'undefined') return 'es';
+  return document.documentElement.lang || 'es';
 }
 
 let refreshing: Promise<boolean> | null = null;

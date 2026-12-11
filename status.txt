@@ -1,0 +1,24 @@
+raw files: 29
+products_p1.json
+products_p10.json
+products_p11.json
+products_p12.json
+products_p13.json
+products_p14.json
+products_p15.json
+products_p16.json
+products_p17.json
+products_p18.json
+products_p19.json
+products_p2.json
+products_p20.json
+products_p21.json
+products_p3.json
+products_p4.json
+products_p5.json
+products_p6.json
+products_p7.json
+products_p8.json
+products_p9.json
+inventaire.jsonl lines: 0
+raw dir files: collections.json, products_p1.json, products_p10.json, products_p11.json, products_p12.json, products_p13.json, products_p14.json, products_p15.json, products_p16.json, products_p17.json, products_p18.json, products_p19.json, products_p2.json, products_p20.json, products_p21.json, products_p3.json, products_p4.json, products_p5.json, products_p6.json, products_p7.json, products_p8.json, products_p9.json, sample_page.html, sitemap.xml, sitemap_products_1.xml, sitemap_products_2.xml, sitemap_products_3.xml, sitemap_products_4.xml, sitemap_products_5.xml

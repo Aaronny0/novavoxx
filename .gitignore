@@ -22,9 +22,33 @@ generated/
 /emag-ro-collecte/
 
 # Données de collecte : trop volumineuses ou non publiables (voir la sauvegarde)
+hf-collecte/data/
+apps/storefront/public/catalog/hf/
 amazon-es-collecte*/fiches*.csv
 amazon-es-collecte*/html/
 amazon-es-collecte*/images/
 amazon-es-collecte*/debug/
 __pycache__/
 *.pyc
+
+# Cache de compilation TypeScript
+*.tsbuildinfo
+
+# Photos importées par scripts/import-boutique.mjs (usage local uniquement)
+apps/storefront/public/catalog/boutique/
+# Archives sources
+boutique_partie*.zip
+
+# Collectes à usage privé (photos et données non versionnées)
+beautysuccess-collecte/
+gamecash-collecte/
+gamecash_top600.zip
+apps/storefront/public/catalog/beautysuccess/
+apps/storefront/public/catalog/gamecash/
+
+# Photos Tendance Parfums (usage local, non versionnées)
+apps/storefront/public/catalog/tendance/
+/Tendance Parfums/
+
+# Collecte HF (1,8 Go, laissée de côté)
+hf-collecte/

@@ -23,6 +23,12 @@ const envSchema = z.object({
   MAIL_FROM: z.string().optional(),
   /** Seuls ces e-mails peuvent ouvrir le back-office (séparés par des virgules). Vide = aucun accès admin. */
   ALLOWED_ADMIN_EMAILS: z.string().default('').transform((v) => v.split(',').map((e) => e.trim().toLowerCase()).filter(Boolean)),
+  /** Identifiant client OAuth (Google Cloud). Vide = connexion Google non proposée. */
+  GOOGLE_CLIENT_ID: z.string().optional().transform((v) => (v ? v : undefined)),
+  /** Notifications push du back-office (PWA) : paire de clés VAPID. Vides = pas de push, alertes visibles dans l'admin seulement. */
+  VAPID_PUBLIC_KEY: z.string().optional().transform((v) => (v ? v : undefined)),
+  VAPID_PRIVATE_KEY: z.string().optional().transform((v) => (v ? v : undefined)),
+  VAPID_SUBJECT: z.string().default('mailto:admin@novavox.local'),
   NOVAVOX_ENV: z.enum(['development', 'staging', 'production']).default('development'),
 }).superRefine((e, ctx) => {
   if (e.MAIL_TRANSPORT !== 'smtp') return;

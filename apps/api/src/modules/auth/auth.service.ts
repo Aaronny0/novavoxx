@@ -1,10 +1,11 @@
 import { HttpStatus, Injectable } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
 import * as argon2 from 'argon2';
+import { createPublicKey, randomInt, type webcrypto } from 'node:crypto';
 import type { LoginInput, RegisterInput, SessionUser, Locale } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { AppError, Unauthorized } from '../../common/errors';
-import { randomToken, sha256 } from '../../common/crypto';
+import { randomToken, safeEqual, sha256 } from '../../common/crypto';
 import { env } from '../../config/env';
 import { MailService } from '../mail/mail.service';
 import { AuditService } from '../audit/audit.service';
@@ -13,11 +14,21 @@ const ARGON = { type: argon2.argon2id, memoryCost: 19_456, timeCost: 2, parallel
 /** Hash factice pour égaliser le temps de réponse quand l'email n'existe pas (anti-énumération). */
 let dummyHash: string | null = null;
 
+const RESET_CODE_MINUTES = 10;
+const RESET_CODE_ATTEMPTS = 5;
+
+interface GoogleClaims { email?: string; email_verified?: boolean; given_name?: string; family_name?: string; name?: string }
+type GoogleKey = webcrypto.JsonWebKey & { kid: string };
+
 export interface IssuedTokens { access: string; refresh: string }
 interface ClientInfo { ip?: string; userAgent?: string }
 
 @Injectable()
 export class AuthService {
+  /** Essais ratés par code de réinitialisation. */
+  private readonly resetFailures = new Map<string, number>();
+  private googleKeys: GoogleKey[] = [];
+
   constructor(
     private readonly prisma: PrismaService,
     private readonly jwt: JwtService,
@@ -35,11 +46,12 @@ export class AuthService {
         firstName: input.firstName,
         lastName: input.lastName,
         locale: input.locale,
+        // Pas de vérification par e-mail : l'adresse est considérée comme acquise.
+        emailVerifiedAt: new Date(),
         marketingOptIn: input.marketingOptIn,
         wishlists: { create: { name: input.locale === 'es' ? 'Mis favoritos' : 'Mes favoris', isDefault: true } },
       },
     });
-    await this.sendVerification(user.id, user.email, input.locale);
     return { userId: user.id, tokens: await this.issue(user.id, user.email, user.isStaff, client) };
   }
 
@@ -103,28 +115,89 @@ export class AuthService {
     await this.revokeOtherSessions(userId, sessionId);
   }
 
-  /** Réponse identique que l'email existe ou non (anti-énumération). */
-  async forgotPassword(email: string) {
+  /**
+   * Envoie un code à 6 chiffres. Réponse identique que l'email existe ou non (anti-énumération).
+   * En développement sans envoi d'e-mails (transport « log »), le code est renvoyé pour pouvoir montrer le parcours.
+   */
+  async forgotPassword(email: string): Promise<{ devCode?: string }> {
     const user = await this.prisma.user.findUnique({ where: { email } });
-    if (!user || user.status !== 'ACTIVE') return;
-    const token = randomToken();
+    if (!user || user.status !== 'ACTIVE') return {};
+    const code = String(randomInt(0, 1_000_000)).padStart(6, '0');
+    await this.prisma.userToken.deleteMany({ where: { userId: user.id, type: 'PASSWORD_RESET' } });
     await this.prisma.userToken.create({
-      data: { userId: user.id, type: 'PASSWORD_RESET', tokenHash: sha256(token), expiresAt: new Date(Date.now() + 3_600_000) },
+      data: { userId: user.id, type: 'PASSWORD_RESET', tokenHash: sha256(`${user.id}:${code}`), expiresAt: new Date(Date.now() + RESET_CODE_MINUTES * 60_000) },
     });
-    const locale = (user.locale === 'es' ? 'es' : 'fr') as Locale;
-    await this.mail.send(user.email, 'reset_password', locale, { url: this.mail.localizedLink(locale, 'resetPassword', '', { token }) });
+    const locale = (user.locale === 'fr' ? 'fr' : 'es') as Locale;
+    await this.mail.send(user.email, 'reset_password', locale, { code, minutes: RESET_CODE_MINUTES });
+    return env().MAIL_TRANSPORT === 'log' && env().NODE_ENV === 'development' ? { devCode: code } : {};
   }
 
-  async resetPassword(token: string, newPassword: string) {
-    const rec = await this.prisma.userToken.findUnique({ where: { tokenHash: sha256(token) } });
-    if (!rec || rec.type !== 'PASSWORD_RESET' || rec.usedAt || rec.expiresAt < new Date()) {
-      throw new AppError('auth.token_invalid', 'Lien invalide ou expiré', HttpStatus.BAD_REQUEST);
+  async resetPassword(email: string, code: string, newPassword: string) {
+    const invalid = () => new AppError('auth.reset_code_invalid', 'Code incorrect ou expiré', HttpStatus.BAD_REQUEST);
+    const user = await this.prisma.user.findUnique({ where: { email } });
+    const rec = user
+      ? await this.prisma.userToken.findFirst({ where: { userId: user.id, type: 'PASSWORD_RESET', usedAt: null, expiresAt: { gt: new Date() } } })
+      : null;
+    if (!user || !rec) throw invalid();
+    if (!safeEqual(sha256(`${user.id}:${code}`), rec.tokenHash)) {
+      const failures = (this.resetFailures.get(rec.id) ?? 0) + 1;
+      this.resetFailures.set(rec.id, failures);
+      // Trop d'essais : le code est grillé, il faut en redemander un.
+      if (failures >= RESET_CODE_ATTEMPTS) await this.prisma.userToken.update({ where: { id: rec.id }, data: { usedAt: new Date() } });
+      throw invalid();
     }
+    this.resetFailures.delete(rec.id);
     await this.prisma.$transaction([
       this.prisma.userToken.update({ where: { id: rec.id }, data: { usedAt: new Date() } }),
       this.prisma.user.update({ where: { id: rec.userId }, data: { passwordHash: await argon2.hash(newPassword, ARGON) } }),
       this.prisma.session.updateMany({ where: { userId: rec.userId, revokedAt: null }, data: { revokedAt: new Date() } }),
     ]);
+  }
+
+  /** Connexion Google : le jeton signé par Google est vérifié, puis le compte est retrouvé par e-mail ou créé. */
+  async google(credential: string, client: ClientInfo) {
+    const claims = await this.verifyGoogle(credential);
+    const email = claims.email!.toLowerCase();
+    let user = await this.prisma.user.findUnique({ where: { email } });
+    user ??= await this.prisma.user.create({
+      data: {
+        email,
+        firstName: claims.given_name ?? claims.name ?? email.split('@')[0]!,
+        lastName: claims.family_name ?? '',
+        locale: 'es',
+        emailVerifiedAt: new Date(),
+        wishlists: { create: { name: 'Mis favoritos', isDefault: true } },
+      },
+    });
+    if (user.status !== 'ACTIVE') throw new AppError('auth.account_disabled', 'Compte désactivé', HttpStatus.FORBIDDEN);
+    if (user.isStaff) await this.audit.log({ actorId: user.id, action: 'admin.login', entity: 'user', entityId: user.id, ip: client.ip });
+    return { userId: user.id, tokens: await this.issue(user.id, user.email, user.isStaff, client) };
+  }
+
+  private async verifyGoogle(credential: string): Promise<GoogleClaims> {
+    const clientId = env().GOOGLE_CLIENT_ID;
+    if (!clientId) throw new AppError('auth.google_unavailable', 'Connexion Google non configurée', HttpStatus.SERVICE_UNAVAILABLE);
+    const invalid = () => new AppError('auth.google_invalid', 'Connexion Google refusée', HttpStatus.UNAUTHORIZED);
+    let kid: unknown;
+    try {
+      kid = JSON.parse(Buffer.from(credential.split('.')[0]!, 'base64url').toString()).kid;
+    } catch {
+      throw invalid();
+    }
+    // Les clés publiques de Google changent régulièrement : on ne les recharge que si la clé du jeton est inconnue.
+    if (!this.googleKeys.some((k) => k.kid === kid)) {
+      const res = await fetch('https://www.googleapis.com/oauth2/v3/certs');
+      if (!res.ok) throw invalid();
+      this.googleKeys = ((await res.json()) as { keys: GoogleKey[] }).keys;
+    }
+    const jwk = this.googleKeys.find((k) => k.kid === kid);
+    if (!jwk) throw invalid();
+    const pem = createPublicKey({ key: jwk, format: 'jwk' }).export({ type: 'spki', format: 'pem' }).toString();
+    const claims = await this.jwt
+      .verifyAsync<GoogleClaims>(credential, { secret: pem, algorithms: ['RS256'], audience: clientId, issuer: ['https://accounts.google.com', 'accounts.google.com'] })
+      .catch(() => { throw invalid(); });
+    if (!claims.email || claims.email_verified !== true) throw invalid();
+    return claims;
   }
 
   async sendVerification(userId: string, email: string, locale: Locale) {

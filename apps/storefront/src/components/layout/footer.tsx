@@ -3,6 +3,7 @@ import { getTranslations } from 'next-intl/server';
 import { Link } from '@/i18n/navigation';
 import { getCategories, getMarkets, getTrust } from '@/services/queries';
 import { PaymentMarks } from '@/components/ui/payment-marks';
+import { countryName } from '@/lib/format';
 import { Logo } from './logo';
 
 export async function Footer({ locale }: { locale: Locale }) {
@@ -50,30 +51,13 @@ export async function Footer({ locale }: { locale: Locale }) {
   return (
     <footer className="mt-16 bg-carbon px-3 py-10 sm:mt-24 sm:px-4 sm:py-16 md:px-8">
       <div className="mx-auto w-full max-w-[1171px] rounded-3xl border border-snow bg-white p-6 text-black shadow-[0_20px_50px_rgba(0,0,0,0.05)] sm:rounded-panel sm:p-8 md:p-12">
-        {/* Marque + langue */}
+        {/* Marque + pays livrés */}
         <div className="flex flex-col gap-6 md:flex-row md:items-start md:justify-between">
           <div className="max-w-sm">
             <Logo />
             <p className="mt-4 text-[14px] leading-relaxed text-stone sm:text-[15px]">{t('tagline')}</p>
           </div>
-          <div className="flex flex-col gap-2.5 md:items-end">
-            <span className="text-[13px] text-stone">{t('language')}</span>
-            <div className="flex gap-2">
-              {(['fr', 'es'] as const).map((l) => (
-                <Link
-                  key={l}
-                  href="/"
-                  locale={l}
-                  lang={l}
-                  aria-current={l === locale ? 'true' : undefined}
-                  className={`tap inline-flex items-center rounded-[10px] px-3.5 py-2 text-[13px] transition-colors ${l === locale ? 'bg-ash text-white' : 'bg-black/[0.04] text-stone hover:bg-black/[0.08] hover:text-black'}`}
-                >
-                  {l === 'fr' ? 'Français' : 'Español'}
-                </Link>
-              ))}
-            </div>
-            {markets.length ? <span className="text-[12px] text-stone">{t('deliveringTo', { markets: markets.map((m) => m.name).join(' · ') })}</span> : null}
-          </div>
+          {markets.length ? <span className="text-[12px] text-stone">{t('deliveringTo', { markets: markets.map((m) => countryName(m, locale)).join(' · ') })}</span> : null}
         </div>
 
         {/* Liens */}
@@ -102,7 +86,7 @@ export async function Footer({ locale }: { locale: Locale }) {
           </nav>
           <div className="flex flex-wrap items-center gap-2 md:justify-end">
             <span className="mr-1 text-[12px] text-stone">{t('payments')}</span>
-            <PaymentMarks marks={['visa', 'mastercard', 'amex']} />
+            <PaymentMarks marks={['visa', 'mastercard', 'maestro', 'cb', 'amex', 'paypal', 'stripe', 'applepay', 'googlepay', 'samsungpay', 'klarna', 'bizum']} className="max-w-full flex-wrap md:justify-end" />
           </div>
         </div>
       </div>

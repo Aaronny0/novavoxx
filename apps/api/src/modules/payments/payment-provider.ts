@@ -12,6 +12,8 @@ export interface ProviderPaymentRequest {
   email: string;
   locale: string;
   returnUrl: string;
+  /** Compte qui doit recevoir les fonds (configuré en administration). Jamais exposé au client. */
+  beneficiary?: { holderName: string; iban: string; bic?: string };
 }
 
 export interface ProviderPaymentInit {

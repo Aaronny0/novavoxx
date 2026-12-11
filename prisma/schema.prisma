@@ -1408,3 +1408,70 @@ model Setting {
 
   @@map("settings")
 }
+
+// ──────────────────────── ANALYTIQUE & NOTIFICATIONS ADMIN ───────────────────────
+
+enum SiteEventType {
+  PAGEVIEW
+  CLICK
+  LOGIN
+}
+
+/// Visites, clics et connexions. IP/pays/ville dérivés côté serveur. PAGEVIEW/CLICK : seulement après consentement.
+model SiteEvent {
+  id         String        @id @default(uuid()) @db.Uuid
+  createdAt  DateTime      @default(now()) @db.Timestamptz
+  type       SiteEventType
+  /// Identifiant anonyme du visiteur (aléatoire, stocké côté navigateur).
+  visitorId  String?
+  userId     String?       @db.Uuid
+  email      String?
+  ip         String?
+  country    String?       @db.Char(2)
+  region     String?
+  city       String?
+  browser    String?
+  os         String?
+  device     String?
+  userAgent  String?
+  path       String?
+  referrer   String?
+  /// Élément cliqué (texte/identifiant court).
+  target     String?
+  /// Vrai si le pays est connu et différent de l'Espagne.
+  foreign    Boolean       @default(false)
+
+  @@index([createdAt])
+  @@index([country, createdAt])
+  @@index([foreign, createdAt])
+  @@index([visitorId, createdAt])
+  @@map("site_events")
+}
+
+/// Alertes destinées à l'équipe admin (accès hors Espagne, nouveau paiement…). Lues/non lues pour toute l'équipe.
+model AdminNotification {
+  id        String    @id @default(uuid()) @db.Uuid
+  createdAt DateTime  @default(now()) @db.Timestamptz
+  type      String
+  title     String
+  body      String
+  link      String?
+  data      Json?
+  readAt    DateTime? @db.Timestamptz
+
+  @@index([readAt, createdAt])
+  @@map("admin_notifications")
+}
+
+/// Abonnement Web Push d'un appareil admin (PWA).
+model PushSubscription {
+  id        String   @id @default(uuid()) @db.Uuid
+  userId    String   @db.Uuid
+  endpoint  String   @unique
+  p256dh    String
+  auth      String
+  createdAt DateTime @default(now()) @db.Timestamptz
+
+  @@index([userId])
+  @@map("push_subscriptions")
+}

@@ -1,0 +1,12 @@
+{
+  "active_category": "car-seats",
+  "categories": {
+    "car-seats": {
+      "category": "car-seats",
+      "target": 90,
+      "valid": 0,
+      "state": "en cours"
+    }
+  },
+  "updated_at": "2026-12-10T12:14:14.239Z"
+}

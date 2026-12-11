@@ -1,14 +1,17 @@
 import { defineRouting } from 'next-intl/routing';
-import { LOCALES, DEFAULT_LOCALE } from '@novavox/shared';
+import { DEFAULT_LOCALE } from '@novavox/shared';
 
 /**
  * URLs localisées (SEO). Les clés sont les chemins internes (dossiers de `app/[locale]`),
  * les valeurs les chemins publics par langue. Ajouter une langue = ajouter une colonne ici + un fichier de messages.
  */
 export const routing = defineRouting({
-  locales: LOCALES,
+  // La boutique est publiée en espagnol uniquement (anciennes adresses /fr redirigées dans next.config.ts).
+  locales: [DEFAULT_LOCALE],
   defaultLocale: DEFAULT_LOCALE,
   localePrefix: 'always',
+  // L'adresse sans langue ouvre toujours l'espagnol, quelle que soit la langue du navigateur.
+  localeDetection: false,
   localeCookie: { name: 'NEXT_LOCALE', maxAge: 60 * 60 * 24 * 365 },
   pathnames: {
     '/': '/',

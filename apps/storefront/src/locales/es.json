@@ -68,7 +68,7 @@
     "cartCount": "Carrito, {count, plural, =0 {vacío} one {# artículo} other {# artículos}}",
     "market": "Enviar a",
     "language": "Idioma",
-    "marketDialog": "Destino e idioma",
+    "marketDialog": "Destino de envío",
     "marketHint": "Los precios, impuestos y modos de envío dependen del destino.",
     "apply": "Aplicar",
     "shopByCategory": "Comprar por categoría",
@@ -76,6 +76,8 @@
     "searchIn": "Buscar en"
   },
   "nav": {
+    "allDepartments": "Todas las secciones",
+    "seeAll": "Ver todo",
     "allCategories": "Todas las categorías",
     "new": "Novedades",
     "bestSellers": "Más vendidos",
@@ -148,6 +150,7 @@
     "heroPlay": "Reanudar el desplazamiento"
   },
   "catalog": {
+    "applyPrice": "Aplicar precio",
     "filters": "Filtros",
     "showFilters": "Mostrar filtros",
     "applyFilters": "Ver {count, plural, =0 {ningún resultado} one {# producto} other {# productos}}",
@@ -186,6 +189,7 @@
     "home": "Inicio"
   },
   "card": {
+    "goodDeal": "Oferta",
     "addToCart": "Añadir al carrito",
     "chooseOptions": "Elegir opciones",
     "added": "Añadido",
@@ -206,6 +210,8 @@
     "categories": "Categorías",
     "brands": "Marcas",
     "popular": "Búsquedas populares",
+    "trending": "Tendencias: lo más buscado",
+    "newArrivals": "Novedades que enamoran",
     "seeAllResults": "Ver todos los resultados para «{q}»",
     "noResults": "Ningún resultado para «{q}».",
     "noResultsHint": "Revise la ortografía, use términos más generales o explore las categorías.",
@@ -246,7 +252,24 @@
     "faqShippingAnswer": "El plazo estimado depende de su destino y del modo de envío elegido en el pedido.",
     "faqReturns": "¿Puedo devolver este producto?",
     "faqReturnsAnswer": "Dispone de {days} días tras la entrega para solicitar una devolución desde su cuenta.",
-    "sku": "SKU {sku}"
+    "sku": "SKU {sku}",
+    "offers": "Ofertas de este producto",
+    "goodDeal": "Oferta",
+    "summary": "Resumen",
+    "seeAll": "Ver todo",
+    "showMore": "Ver más",
+    "showLess": "Ver menos",
+    "share": "Compartir",
+    "linkCopied": "Enlace copiado",
+    "favorite": "Favoritos",
+    "compareShort": "Comparar",
+    "sections": "Secciones de la ficha de producto",
+    "alsoViewed": "Los clientes también han visto",
+    "questions": "Preguntas y respuestas",
+    "allSpecs": "Todas las características",
+    "allReviews": "Todas las valoraciones",
+    "goToBuy": "Ir al bloque de compra",
+    "deliveryReturns": "Envíos y devoluciones"
   },
   "reviews": {
     "summary": "{average} de 5 · {count, plural, =0 {sin opiniones} one {# opinión} other {# opiniones}}",
@@ -479,7 +502,8 @@
     "registerTitle": "Crear una cuenta",
     "email": "Correo electrónico",
     "password": "Contraseña",
-    "passwordHint": "Mínimo 10 caracteres, con letras y números.",
+    "passwordHint": "Mínimo 8 caracteres, con letras y números.",
+    "google": "Continuar con Google",
     "firstName": "Nombre",
     "lastName": "Apellidos",
     "login": "Iniciar sesión",
@@ -489,9 +513,8 @@
     "haveAccount": "¿Ya tiene cuenta?",
     "forgot": "¿Ha olvidado su contraseña?",
     "forgotTitle": "Restablecer la contraseña",
-    "forgotIntro": "Indique su correo: si existe una cuenta, recibirá un enlace válido durante 1 hora.",
-    "forgotSent": "Si existe una cuenta con esta dirección, acabamos de enviarle un correo.",
-    "send": "Enviar el enlace",
+    "forgotIntro": "Indique su correo: le enviaremos un código de 6 cifras válido durante 10 minutos.",
+    "send": "Enviar el código",
     "resetTitle": "Nueva contraseña",
     "reset": "Cambiar la contraseña",
     "resetDone": "Contraseña modificada. Ya puede iniciar sesión.",
@@ -505,7 +528,6 @@
     "marketing": "Deseo recibir las ofertas de NOVAVOX por correo.",
     "showPassword": "Mostrar la contraseña",
     "hidePassword": "Ocultar la contraseña",
-    "invalidLink": "Este enlace está incompleto.",
     "loginIntro": "Nos alegra volver a verte. Inicia sesión para ver tus pedidos y favoritos.",
     "asideEyebrow": "Área de cliente NOVAVOX",
     "asideTitle": "Todas tus compras, en un solo lugar.",
@@ -518,7 +540,16 @@
     "secure": "Conexión segura · tus datos permanecen cifrados",
     "emailStep": "Introduce tu e-mail para identificarte.",
     "changeEmail": "Cambiar",
-    "createAccount": "Crear tu cuenta"
+    "createAccount": "Crear tu cuenta",
+    "googleNotConfigured": "La conexión con Google aún no está activada. Use su correo.",
+    "code": "Código de 6 cifras",
+    "codeHint": "Escriba las 6 cifras recibidas.",
+    "codeSent": "Si existe una cuenta con {email}, acabamos de enviarle un código.",
+    "devCode": "Modo maqueta: no se envían correos. Su código es {code}.",
+    "newPassword": "Nueva contraseña",
+    "newCode": "Pedir un código nuevo",
+    "googleNeedsPrivacy": "Marque primero la casilla de la política de privacidad.",
+    "googleConsent": "Al continuar con Google acepta la <privacy>política de privacidad</privacy>."
   },
   "account": {
     "title": "Mi cuenta",
@@ -620,7 +651,7 @@
     "min": "Demasiado corto.",
     "max": "Demasiado largo.",
     "phone": "Número en formato internacional (p. ej. +34…).",
-    "password": "Mínimo 10 caracteres, con al menos una letra y un número.",
+    "password": "Mínimo 8 caracteres, con al menos una letra y un número.",
     "terms": "Debe aceptar las condiciones generales.",
     "invalid": "Valor no válido.",
     "taxIdEs": "DNI, NIE o NIF no válido: revisa los números y la letra.",
@@ -640,7 +671,10 @@
       "email_taken": "Ya existe una cuenta con este correo.",
       "account_disabled": "Esta cuenta está desactivada.",
       "token_invalid": "Enlace no válido o caducado.",
-      "invalid_password": "Contraseña actual incorrecta."
+      "invalid_password": "Contraseña actual incorrecta.",
+      "reset_code_invalid": "Código incorrecto o caducado.",
+      "google_invalid": "No se ha podido entrar con Google.",
+      "google_unavailable": "La conexión con Google aún no está activada."
     },
     "stock": {
       "insufficient": "Stock insuficiente para esta cantidad.",

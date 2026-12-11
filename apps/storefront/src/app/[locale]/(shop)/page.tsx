@@ -5,7 +5,6 @@ import { apiGet } from '@/services/api-server';
 import type { TrustView } from '@/services/queries';
 import { localizeContentUrl } from '@/lib/paths';
 import { Hero, type HeroCampaign } from '@/components/home/hero';
-import { CategoryGrid } from '@/components/home/category-grid';
 import { SectionHeader } from '@/components/home/section-header';
 import { Trust } from '@/components/home/trust';
 import { ProductRail } from '@/components/product/product-rail';
@@ -35,15 +34,13 @@ const SECTION_LINKS: Record<string, '/new' | '/best-sellers' | '/promotions'> = 
 export default async function HomePage({ params }: PageProps<'/[locale]'>) {
   const { locale } = (await params) as { locale: Locale };
   setRequestLocale(locale);
-  const [data, t, tc] = await Promise.all([apiGet<HomeData>('/content/home', { locale, revalidate: 60, tags: ['home'] }), getTranslations('home'), getTranslations('common')]);
+  const [data, tc] = await Promise.all([apiGet<HomeData>('/content/home', { locale, revalidate: 60, tags: ['home'] }), getTranslations('common')]);
   return (
     <>
       <JsonLd data={{ '@context': 'https://schema.org', '@type': 'WebSite', name: 'NOVAVOX', url: `${SITE_URL}/${locale}`, potentialAction: { '@type': 'SearchAction', target: `${SITE_URL}/${locale}/${locale === 'fr' ? 'recherche' : 'buscar'}?q={q}`, 'query-input': 'required name=q' } }} />
       <Hero
         campaigns={[...data.campaigns.map((c) => ({ ...c, primaryHref: localizeContentUrl(c.primaryUrl, locale), secondaryHref: localizeContentUrl(c.secondaryUrl, locale) })), ...IMAGE_SLIDES]}
       />
-
-      {data.categories.length ? <CategoryGrid title={t('categoriesTitle')} categories={data.categories} /> : null}
 
       {data.sections.map((s, i) => {
         if (!s.products.length) return null;

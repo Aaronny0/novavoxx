@@ -5,8 +5,8 @@ import { getCategories, getMarkets } from '@/services/queries';
 import { currentMarket } from '@/services/api-server';
 import { HeaderSearch } from './header-search';
 import { HeaderActions } from './header-actions';
-import { MegaMenu } from './mega-menu';
 import { MobileMenu } from './mobile-menu';
+import { DrillMenu } from './drill-menu';
 import { MarketSelector } from './market-selector';
 import { Logo } from './logo';
 import { SantaSleigh } from './santa-sleigh';
@@ -34,16 +34,15 @@ export async function Header({ locale }: { locale: Locale }) {
       <SantaSleigh />
       {/* Ligne principale : marque, catégories, recherche, actions */}
       <div className="container-page flex h-14 items-center gap-1.5 md:h-16 md:gap-3 lg:h-[84px] lg:gap-4 xl:gap-6">
-        <MobileMenu categories={categories} nav={nav} market={active ? <MarketSelector markets={markets} activeCode={active.code} variant="row" /> : null} />
+        <DrillMenu categories={categories} market={active ? <MarketSelector markets={markets} activeCode={active.code} variant="row" /> : null} />
         <Logo />
-        <div className="hidden self-stretch lg:flex">
-          <MegaMenu categories={categories} label={th('shopByCategory')} />
+        <div className="hidden lg:flex">
+          <MobileMenu categories={categories} nav={nav} triggerLabel={th('shopByCategory')} />
         </div>
         <div className="hidden min-w-0 flex-1 md:block">
           <HeaderSearch categories={scopes} />
         </div>
         <div className="ml-auto flex shrink-0 items-center sm:gap-1 md:ml-0 lg:gap-2">
-          {active ? <MarketSelector markets={markets} activeCode={active.code} /> : null}
           <HeaderActions />
         </div>
       </div>

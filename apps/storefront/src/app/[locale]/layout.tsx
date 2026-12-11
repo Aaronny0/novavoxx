@@ -6,6 +6,7 @@ import { getTranslations, setRequestLocale } from 'next-intl/server';
 import { routing } from '@/i18n/routing';
 import { Providers } from '@/components/providers/providers';
 import { Toaster } from '@/components/ui/toaster';
+import { AnalyticsConsent } from '@/components/analytics/tracker';
 import { SITE_URL } from '@/lib/paths';
 import '@/styles/globals.css';
 
@@ -40,6 +41,7 @@ export default async function LocaleLayout({ children, params }: LayoutProps<'/[
           <Providers>
             {children}
             <Toaster />
+            <AnalyticsConsent />
           </Providers>
         </NextIntlClientProvider>
         <Analytics />

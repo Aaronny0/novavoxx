@@ -48,7 +48,12 @@ export function ProductCard({ product: p, priority = false }: { product: Product
           {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes={PRODUCT_IMAGE_SIZES} className="hidden bg-white object-contain p-2 opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
         </Link>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
-          {p.price.discountPercent ? <span className="chip bg-danger-soft text-white">{t('off', { percent: p.price.discountPercent })}</span> : null}
+          {p.price.discountPercent ? (
+            <>
+              <span className="chip bg-danger uppercase text-white">{t('goodDeal')}</span>
+              <span className="chip bg-white text-danger ring-1 ring-danger-soft">{t('off', { percent: p.price.discountPercent })}</span>
+            </>
+          ) : null}
           {p.isDemo ? <span className="chip bg-white/90 text-muted ring-1 ring-line">{tc('demo')}</span> : null}
         </div>
         <button

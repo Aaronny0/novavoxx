@@ -9,7 +9,7 @@
 //
 // Idempotent : à relancer après chaque synchronisation (npm run catalog:sync-amazon le fait).
 // Rien n'est inventé : une information absente de la fiche collectée n'apparaît pas.
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -18,7 +18,7 @@ import pg from 'pg';
 import { cpuOf } from './lib/cpu.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
-const DIRS = ['amazon-es-collecte', 'amazon-es-collecte-antigravity'].map((d) => join(ROOT, d)).filter((d) => existsSync(join(d, 'fiches.csv')));
+const DIRS = ['amazon-es-collecte', 'amazon-es-collecte-antigravity'].map((d) => join(ROOT, d)).filter((d) => existsSync(d));
 
 const json = (s) => { try { return JSON.parse(s || '[]'); } catch { return []; } };
 const clean = (s) => String(s ?? '').replace(/[‎‏]/g, '').replace(/\s+/g, ' ').replace(/\s*:\s*$/, '').trim();
@@ -30,8 +30,10 @@ const fmt = (n, locale) => new Intl.NumberFormat(locale, { maximumFractionDigits
 // ── Fiches collectées, indexées par ASIN (dernière fiche « ok » retenue) ──────
 const fiches = new Map();
 for (const dir of DIRS) {
-  for (const f of parse(readFileSync(join(dir, 'fiches.csv'), 'utf8'), { columns: true, delimiter: ';', bom: true, relax_quotes: true, skip_empty_lines: true })) {
-    if (f.statut === 'ok') fiches.set(f.asin, { ...f, dir });
+  for (const name of readdirSync(dir).filter((n) => /^fiches(_bs_\w+)?\.csv$/.test(n))) {
+    for (const f of parse(readFileSync(join(dir, name), 'utf8'), { columns: true, delimiter: ';', bom: true, relax_quotes: true, skip_empty_lines: true })) {
+      if (f.statut === 'ok') fiches.set(f.asin, { ...f, dir });
+    }
   }
 }
 
@@ -217,7 +219,8 @@ const products = (await db.query(`
          (select name from category_translations where "categoryId"=c.id and locale='fr') cat_fr,
          (select name from category_translations where "categoryId"=c.id and locale='es') cat_es
   from products p join categories c on c.id=p."categoryId" left join brands b on b.id=p."brandId"
-  where p.reference like 'AMZ-%' and p.status <> 'ARCHIVED'`)).rows;
+  where p.reference like 'AMZ-%' and p.status <> 'ARCHIVED'
+    and ($1::text[] is null or p.reference = any($1))`, [process.env.ENRICH_REFS?.split(',') ?? null])).rows;
 
 const T = {
   fr: { colon: ' : ', screen: 'Écran', cpu: 'Processeur', ram: 'Mémoire vive', storage: 'Stockage', power: 'Puissance', capacity: 'Capacité', color: 'Couleur', material: 'Matière', weight: 'Poids', dims: 'Dimensions', model: 'Référence', inch: 'pouces',

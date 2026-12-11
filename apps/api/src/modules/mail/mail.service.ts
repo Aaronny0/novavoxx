@@ -22,8 +22,8 @@ const BODIES: Record<Template, Record<Locale, (p: Params) => string>> = {
     es: (p) => `Hola:\n\nConfirme su dirección de correo abriendo este enlace:\n${p.url}\n\nSi no ha creado una cuenta NOVAVOX, ignore este mensaje.`,
   },
   reset_password: {
-    fr: (p) => `Bonjour,\n\nPour choisir un nouveau mot de passe, ouvrez ce lien :\n${p.url}\n\nSi vous n’êtes pas à l’origine de cette demande, ignorez ce message.`,
-    es: (p) => `Hola:\n\nPara elegir una nueva contraseña, abra este enlace:\n${p.url}\n\nSi no ha solicitado este cambio, ignore este mensaje.`,
+    fr: (p) => `Bonjour,\n\nVotre code pour changer de mot de passe :\n\n${p.code}\n\nIl est valable ${p.minutes} minutes. Si vous n’êtes pas à l’origine de cette demande, ignorez ce message.`,
+    es: (p) => `Hola:\n\nSu código para cambiar la contraseña:\n\n${p.code}\n\nEs válido durante ${p.minutes} minutos. Si no ha solicitado este cambio, ignore este mensaje.`,
   },
   order_received: {
     fr: (p) => `Merci pour votre commande ${p.orderNumber}.\n\nSuivez-la ici :\n${p.url}`,

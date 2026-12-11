@@ -1,0 +1,675 @@
+{
+  "marketplace": "https://www.amazon.es",
+  "postal_code": "28001",
+  "max_search_pages": 20,
+  "captcha_pause_seconds": 900,
+  "start_delay_seconds": 0,
+  "categories": [
+    {
+      "code": "desktops",
+      "remaining": 35,
+      "department": "computers",
+      "best_sellers_path": "computers/937994031",
+      "query": "ordenadores de sobremesa"
+    },
+    {
+      "code": "tablets",
+      "remaining": 86,
+      "department": "computers",
+      "best_sellers_path": "computers",
+      "query": "tablet Android iPad"
+    },
+    {
+      "code": "printers",
+      "remaining": 90,
+      "department": "computers",
+      "best_sellers_path": "computers",
+      "query": "impresoras y escáneres"
+    },
+    {
+      "code": "components",
+      "remaining": 90,
+      "department": "computers",
+      "best_sellers_path": "computers",
+      "query": "componentes para PC"
+    },
+    {
+      "code": "storage",
+      "remaining": 90,
+      "department": "computers",
+      "best_sellers_path": "computers",
+      "query": "almacenamiento SSD discos duros"
+    },
+    {
+      "code": "networking",
+      "remaining": 91,
+      "department": "computers",
+      "best_sellers_path": "computers",
+      "query": "routers y equipos de red"
+    },
+    {
+      "code": "refurbished-computing",
+      "remaining": 83,
+      "department": "computers",
+      "best_sellers_path": "computers",
+      "query": "ordenador portátil reacondicionado"
+    },
+    {
+      "code": "phone-accessories",
+      "remaining": 90,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "accesorios para móvil fundas cargadores"
+    },
+    {
+      "code": "smartwatches",
+      "remaining": 90,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "relojes inteligentes smartwatch"
+    },
+    {
+      "code": "landline-phones",
+      "remaining": 90,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "teléfonos fijos inalámbricos"
+    },
+    {
+      "code": "refurbished-phones",
+      "remaining": 65,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "smartphone reacondicionado móvil"
+    },
+    {
+      "code": "home-cinema",
+      "remaining": 90,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "sistema home cinema receptor AV"
+    },
+    {
+      "code": "speakers",
+      "remaining": 92,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "altavoces Bluetooth altavoces hi-fi"
+    },
+    {
+      "code": "dj",
+      "remaining": 90,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "controlador DJ mesa de mezclas"
+    },
+    {
+      "code": "projectors",
+      "remaining": 91,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "proyectores de vídeo"
+    },
+    {
+      "code": "photo-video",
+      "remaining": 90,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "cámaras de fotos vídeo objetivos"
+    },
+    {
+      "code": "music-instruments",
+      "remaining": 91,
+      "department": "electronics",
+      "best_sellers_path": "electronics",
+      "query": "instrumentos musicales guitarra teclado"
+    },
+    {
+      "code": "nintendo",
+      "remaining": 91,
+      "department": "videogames",
+      "best_sellers_path": "videogames",
+      "query": "Nintendo Switch consola juegos accesorios"
+    },
+    {
+      "code": "merchandise",
+      "remaining": 90,
+      "department": "videogames",
+      "best_sellers_path": "videogames",
+      "query": "merchandising videojuegos"
+    },
+    {
+      "code": "refurbished-games",
+      "remaining": 90,
+      "department": "videogames",
+      "best_sellers_path": "videogames",
+      "query": "consolas y videojuegos reacondicionados"
+    },
+    {
+      "code": "vacuums",
+      "remaining": 90,
+      "department": "appliances",
+      "best_sellers_path": "appliances",
+      "query": "aspiradoras y limpiadores"
+    },
+    {
+      "code": "breakfast",
+      "remaining": 90,
+      "department": "kitchen",
+      "best_sellers_path": "kitchen",
+      "query": "cafeteras tostadoras desayuno"
+    },
+    {
+      "code": "small-kitchen-appliances",
+      "remaining": 90,
+      "department": "kitchen",
+      "best_sellers_path": "kitchen",
+      "query": "freidoras de aire robots de cocina"
+    },
+    {
+      "code": "personal-care",
+      "remaining": 90,
+      "department": "beauty",
+      "best_sellers_path": "beauty",
+      "query": "aparatos de cuidado personal belleza"
+    },
+    {
+      "code": "ironing-sewing",
+      "remaining": 90,
+      "department": "appliances",
+      "best_sellers_path": "appliances",
+      "query": "planchas y máquinas de coser"
+    },
+    {
+      "code": "appliance-parts",
+      "remaining": 89,
+      "department": "appliances",
+      "best_sellers_path": "appliances",
+      "query": "recambios y accesorios electrodomésticos"
+    },
+    {
+      "code": "decor",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "decoración para el hogar"
+    },
+    {
+      "code": "lighting",
+      "remaining": 91,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "lámparas e iluminación interior"
+    },
+    {
+      "code": "rugs",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "alfombras para el hogar"
+    },
+    {
+      "code": "home-linen",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "ropa de hogar toallas cortinas"
+    },
+    {
+      "code": "sofas",
+      "remaining": 91,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "sofás para salón"
+    },
+    {
+      "code": "chairs",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "sillas de comedor y oficina"
+    },
+    {
+      "code": "bedroom",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "muebles de dormitorio armarios"
+    },
+    {
+      "code": "bathroom-furniture",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "muebles de baño"
+    },
+    {
+      "code": "office-storage",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "escritorios estanterías almacenamiento oficina"
+    },
+    {
+      "code": "mattresses",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "colchones"
+    },
+    {
+      "code": "bed-bases",
+      "remaining": 91,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "somieres bases para cama"
+    },
+    {
+      "code": "duvets-pillows",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "edredones y almohadas"
+    },
+    {
+      "code": "bed-linen",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "sábanas y ropa de cama"
+    },
+    {
+      "code": "beds",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "camas para dormitorio"
+    },
+    {
+      "code": "mattress-toppers",
+      "remaining": 90,
+      "department": "home",
+      "best_sellers_path": "home",
+      "query": "sobrecolchones topper"
+    },
+    {
+      "code": "pools-spas",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "piscinas y spas"
+    },
+    {
+      "code": "barbecue",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "barbacoas y planchas de exterior"
+    },
+    {
+      "code": "garden-furniture",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "muebles de jardín"
+    },
+    {
+      "code": "garden-power-tools",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "herramientas eléctricas de jardín"
+    },
+    {
+      "code": "watering",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "riego de jardín mangueras"
+    },
+    {
+      "code": "shade",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "sombrillas y pérgolas"
+    },
+    {
+      "code": "gardening",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "herramientas de jardinería"
+    },
+    {
+      "code": "pets",
+      "remaining": 90,
+      "department": "pet-supplies",
+      "best_sellers_path": "pet-supplies",
+      "query": "productos para mascotas"
+    },
+    {
+      "code": "garden-sheds",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "casetas y cobertizos de jardín"
+    },
+    {
+      "code": "garden-decor",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "decoración de jardín"
+    },
+    {
+      "code": "outdoor-lighting",
+      "remaining": 90,
+      "department": "garden",
+      "best_sellers_path": "garden",
+      "query": "iluminación exterior jardín"
+    },
+    {
+      "code": "heating",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "calefactores y calefacción para el hogar"
+    },
+    {
+      "code": "air-conditioning",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "aire acondicionado y ventilación"
+    },
+    {
+      "code": "tools",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "herramientas de bricolaje"
+    },
+    {
+      "code": "site-equipment",
+      "remaining": 95,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "material de obra y construcción"
+    },
+    {
+      "code": "workshop",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "bancos de trabajo y equipamiento de taller"
+    },
+    {
+      "code": "joinery",
+      "remaining": 91,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "carpintería puertas ventanas"
+    },
+    {
+      "code": "smart-home",
+      "remaining": 91,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "domótica hogar inteligente"
+    },
+    {
+      "code": "bathroom-plumbing",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "grifería y fontanería de baño"
+    },
+    {
+      "code": "kitchen-plumbing",
+      "remaining": 91,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "grifería y fontanería de cocina"
+    },
+    {
+      "code": "electrical",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "material eléctrico enchufes interruptores"
+    },
+    {
+      "code": "paint-flooring",
+      "remaining": 90,
+      "department": "diy",
+      "best_sellers_path": "diy",
+      "query": "pintura y revestimientos de suelo"
+    },
+    {
+      "code": "outdoor-toys",
+      "remaining": 91,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "juguetes de exterior columpios"
+    },
+    {
+      "code": "construction-toys",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "juguetes de construcción bloques"
+    },
+    {
+      "code": "board-games",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "juegos de mesa y juegos educativos"
+    },
+    {
+      "code": "dolls-plush",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "muñecas y peluches"
+    },
+    {
+      "code": "pretend-play",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "disfraces cocinitas juegos de imitación"
+    },
+    {
+      "code": "creative-play",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "manualidades infantiles plastilina"
+    },
+    {
+      "code": "bar-games",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "juegos de mesa para bares futbolín dardos"
+    },
+    {
+      "code": "baby-toys",
+      "remaining": 90,
+      "department": "toys",
+      "best_sellers_path": "toys",
+      "query": "juguetes para bebé estimulación"
+    },
+    {
+      "code": "strollers",
+      "remaining": 91,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "cochecitos y sillas de paseo para bebé"
+    },
+    {
+      "code": "car-seats",
+      "remaining": 90,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "sillas de coche para bebé"
+    },
+    {
+      "code": "nursery",
+      "remaining": 90,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "muebles para habitación de bebé"
+    },
+    {
+      "code": "baby-feeding",
+      "remaining": 91,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "tronas biberones alimentación bebé"
+    },
+    {
+      "code": "baby-safety",
+      "remaining": 91,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "seguridad barreras protección bebé"
+    },
+    {
+      "code": "baby-bath",
+      "remaining": 90,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "bañeras y productos de higiene bebé"
+    },
+    {
+      "code": "baby-travel",
+      "remaining": 91,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "portabebés y accesorios de viaje bebé"
+    },
+    {
+      "code": "diapers",
+      "remaining": 90,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "pañales para bebé"
+    },
+    {
+      "code": "maternity",
+      "remaining": 90,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "ropa premamá y lactancia"
+    },
+    {
+      "code": "baby-clothes",
+      "remaining": 93,
+      "department": "baby",
+      "best_sellers_path": "baby",
+      "query": "ropa para bebé"
+    },
+    {
+      "code": "cycling",
+      "remaining": 90,
+      "department": "sports",
+      "best_sellers_path": "sports",
+      "query": "bicicletas y accesorios de ciclismo"
+    },
+    {
+      "code": "urban-mobility",
+      "remaining": 91,
+      "department": "sports",
+      "best_sellers_path": "sports",
+      "query": "patinetes eléctricos movilidad urbana"
+    },
+    {
+      "code": "jewelry",
+      "remaining": 95,
+      "department": "fashion",
+      "best_sellers_path": "fashion",
+      "query": "joyería y relojes"
+    },
+    {
+      "code": "luggage",
+      "remaining": 90,
+      "department": "fashion",
+      "best_sellers_path": "fashion",
+      "query": "maletas bolsos y equipaje"
+    },
+    {
+      "code": "car-parts",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "piezas y repuestos para coche"
+    },
+    {
+      "code": "tyres",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "neumáticos para coche"
+    },
+    {
+      "code": "vehicles",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "vehículos y accesorios de automoción"
+    },
+    {
+      "code": "car-care",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "limpieza y cuidado del coche"
+    },
+    {
+      "code": "roof-racks",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "barras de techo y portaequipajes para coche"
+    },
+    {
+      "code": "car-tools",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "herramientas para automóvil mecánica"
+    },
+    {
+      "code": "car-equipment",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "equipamiento y accesorios para coche"
+    },
+    {
+      "code": "moto-equipment",
+      "remaining": 92,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "equipamiento motorista casco chaqueta moto"
+    },
+    {
+      "code": "car-electronics",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "electrónica para coche cámara dashcam GPS"
+    },
+    {
+      "code": "camper",
+      "remaining": 90,
+      "department": "automotive",
+      "best_sellers_path": "automotive",
+      "query": "accesorios para autocaravana y caravana"
+    }
+  ],
+  "output_csv": "fiches_bs_agent1.csv"
+}

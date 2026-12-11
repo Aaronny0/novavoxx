@@ -47,6 +47,11 @@ import { AdminCatalogController } from './modules/admin/admin-catalog.controller
 import { AdminOpsController } from './modules/admin/admin-ops.controller';
 import { AdminContentController } from './modules/admin/admin-content.controller';
 import { AdminSettingsController } from './modules/admin/admin-settings.controller';
+import { AdminNotificationsModule } from './modules/analytics/admin-notifications.service';
+import { AnalyticsService } from './modules/analytics/analytics.service';
+import { AdminAnalyticsController, TrackController } from './modules/analytics/analytics.controller';
+import { BeneficiaryService } from './modules/payments/beneficiary.service';
+import { BeneficiaryController } from './modules/payments/beneficiary.controller';
 import { HealthController } from './health.controller';
 
 function paymentProviders(): Map<string, PaymentProvider> {
@@ -64,6 +69,7 @@ function paymentProviders(): Map<string, PaymentProvider> {
     AuditModule,
     MailModule,
     NotificationsModule,
+    AdminNotificationsModule,
     JwtModule.register({}),
     ThrottlerModule.forRoot([{ name: 'default', ttl: 60_000, limit: env().NODE_ENV === 'test' ? 10_000 : 300 }]),
   ],
@@ -71,6 +77,7 @@ function paymentProviders(): Map<string, PaymentProvider> {
     HealthController, AuthController, CatalogController, ContentController, CartController, CheckoutController, OrdersController,
     PaymentsController, WishlistController, ReviewsController, UsersController,
     AdminCatalogController, AdminOpsController, AdminContentController, AdminSettingsController,
+    TrackController, AdminAnalyticsController, BeneficiaryController,
   ],
   providers: [
     { provide: APP_FILTER, useClass: GlobalExceptionFilter },
@@ -81,7 +88,7 @@ function paymentProviders(): Map<string, PaymentProvider> {
     { provide: SEARCH_ENGINE, useExisting: PostgresSearchEngine },
     AuthService, AdminAccessService, MarketsService, CategoryTreeService, PricingService, SearchService, ProductsService, ContentService,
     InventoryService, ShippingService, CartService, OrdersService, PaymentsService, CheckoutService, WishlistService,
-    ReviewsService, ReturnsService, AdminProductsService, ImportsService,
+    ReviewsService, ReturnsService, AdminProductsService, ImportsService, AnalyticsService, BeneficiaryService,
   ],
 })
 export class AppModule implements NestModule {

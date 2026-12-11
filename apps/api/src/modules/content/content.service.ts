@@ -5,6 +5,28 @@ import { CategoryTreeService } from '../categories/category-tree.service';
 import { ProductsService } from '../catalog/products.service';
 import type { PricingContext } from '../pricing/pricing.service';
 
+/** Sélection d'accueil : nombre de places, et seuil des articles haut de gamme (centimes d'euro). */
+const SHOWCASE_SIZE = 12;
+const HIGH_END_MIN_AMOUNT = 100_000;
+
+/** Rangée « maison et jardin » de l'accueil : un article par rayon, dans cet ordre. `name` cible un type d'article dans un rayon mixte. */
+const HOME_GARDEN_PICKS: Array<{ slug: string; name?: string }> = [
+  { slug: 'aspiradoras-escoba', name: 'aspirad' },
+  { slug: 'herramientas-a-motor', name: 'motosierra' },
+  { slug: 'planchado-y-costura', name: 'planchado' },
+  { slug: 'robots-aspiradores', name: 'robot' },
+  { slug: 'cafeteras', name: 'cafetera' },
+  { slug: 'freidoras', name: 'freidora' },
+  { slug: 'herramientas-electricas', name: 'taladro' },
+  { slug: 'robots-de-cocina', name: 'robot' },
+  { slug: 'microondas', name: 'microondas' },
+  { slug: 'aspiradoras-de-trineo', name: 'aspirador' },
+  { slug: 'barbacoas-y-planchas', name: 'barbacoa' },
+  { slug: 'lavadoras', name: 'lavadora' },
+];
+/** Sous ce prix (centimes d'euro), on tombe surtout sur des accessoires. */
+const HOME_GARDEN_MIN_AMOUNT = 5_000;
+
 const activeWindow = (now: Date) => ({
   AND: [{ OR: [{ startsAt: null }, { startsAt: { lte: now } }] }, { OR: [{ endsAt: null }, { endsAt: { gt: now } }] }],
 });
@@ -66,6 +88,33 @@ export class ContentService {
     }
   }
 
+  private async homeGardenSection(ctx: PricingContext) {
+    const picks = await Promise.all(
+      HOME_GARDEN_PICKS.map(async ({ slug, name }) => {
+        const category = await this.tree.bySlug(slug, 'es');
+        if (!category) return null;
+        return this.prisma.product.findFirst({
+          where: {
+            status: 'PUBLISHED',
+            categoryId: { in: await this.tree.descendantIds(category.node.id) },
+            variants: { some: { status: 'PUBLISHED', priceAmount: { gte: HOME_GARDEN_MIN_AMOUNT } } },
+            ...(name ? { translations: { some: { locale: 'es', name: { contains: name, mode: 'insensitive' as const } } } } : {}),
+          },
+          orderBy: [{ salesCount: 'desc' }, { ratingCount: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }],
+          select: { id: true },
+        });
+      }),
+    );
+    return {
+      key: 'home_garden',
+      source: 'HOME_GARDEN',
+      title: ctx.locale === 'es' ? 'Para tu casa y jardín' : 'Pour la maison et le jardin',
+      subtitle: undefined,
+      collectionSlug: undefined,
+      products: await this.products.cardsByIds(picks.flatMap((p) => p?.id ?? []), ctx),
+    };
+  }
+
   async home(ctx: PricingContext) {
     const now = new Date();
     const sections = await this.prisma.homeSection.findMany({ where: { isVisible: true, ...activeWindow(now) }, orderBy: { position: 'asc' }, include: { collection: true } });
@@ -76,20 +125,25 @@ export class ContentService {
         return { key: s.key, source: s.source, title: t?.title ?? s.key, subtitle: t?.subtitle, collectionSlug: s.collection?.slug, products };
       }),
     );
+    // La moitié des places va aux articles à 1 000 € et plus, qui ouvrent la rangée.
     // Un seul article par marque, pour que la sélection reste variée.
-    const showcaseIds = (await this.prisma.product.findMany({
-      where: { status: 'PUBLISHED', variants: { some: { status: 'PUBLISHED', priceAmount: { gte: PREMIUM_MIN_AMOUNT, lte: PREMIUM_SHOWCASE_MAX_AMOUNT } } } },
-      orderBy: [{ salesCount: 'desc' }, { ratingCount: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }],
-      distinct: ['brandId'],
-      take: 12,
-      select: { id: true },
-    })).map((r) => r.id);
+    const pickShowcase = (priceAmount: { gte: number; lt?: number }, take: number, skipBrandIds: string[] = []) =>
+      this.prisma.product.findMany({
+        where: { status: 'PUBLISHED', variants: { some: { status: 'PUBLISHED', priceAmount } }, ...(skipBrandIds.length ? { brandId: { notIn: skipBrandIds } } : {}) },
+        orderBy: [{ salesCount: 'desc' }, { ratingCount: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }],
+        distinct: ['brandId'],
+        take,
+        select: { id: true, brandId: true },
+      });
+    const highEnd = await pickShowcase({ gte: HIGH_END_MIN_AMOUNT }, SHOWCASE_SIZE / 2);
+    const others = await pickShowcase({ gte: PREMIUM_MIN_AMOUNT, lt: HIGH_END_MIN_AMOUNT }, SHOWCASE_SIZE - highEnd.length, highEnd.flatMap((r) => r.brandId ?? []));
+    const showcaseIds = [...highEnd, ...others].map((r) => r.id);
     const showcase = { key: 'premium', source: 'PREMIUM', title: ctx.locale === 'es' ? 'Selección premium' : 'Sélection premium', subtitle: undefined, collectionSlug: undefined, products: await this.products.cardsByIds(showcaseIds, ctx) };
     return {
       campaigns: await this.campaigns(ctx.locale),
       categories: await this.tree.homeCategories(ctx.locale),
       // Une section vide n'est pas affichée : jamais de contenu de remplissage.
-      sections: [showcase, ...built].filter((s) => s.products.length > 0),
+      sections: [showcase, await this.homeGardenSection(ctx), ...built].filter((s) => s.products.length > 0),
       trust: await this.trust(ctx),
     };
   }
@@ -125,14 +179,14 @@ export class ContentService {
     return null;
   }
 
-  /** Actualités. Hors production, les brouillons sont visibles (relecture locale). */
-  private visibleArticles() {
-    return process.env.NODE_ENV === 'production' ? { status: 'PUBLISHED' as const } : { status: { not: 'ARCHIVED' as const } };
+  /** Actualités, uniquement dans la langue du visiteur. Hors production, les brouillons sont visibles (relecture locale). */
+  private visibleArticles(locale: Locale) {
+    return process.env.NODE_ENV === 'production' ? { locale, status: 'PUBLISHED' as const } : { locale, status: { not: 'ARCHIVED' as const } };
   }
 
-  async articles(page: number) {
+  async articles(page: number, locale: Locale) {
     const pageSize = 24;
-    const where = this.visibleArticles();
+    const where = this.visibleArticles(locale);
     const [total, rows] = await Promise.all([
       this.prisma.article.count({ where }),
       this.prisma.article.findMany({ where, orderBy: [{ publishedAt: 'desc' }, { slug: 'asc' }], skip: (page - 1) * pageSize, take: pageSize, select: { slug: true, title: true, imageUrl: true, publishedAt: true, status: true } }),
@@ -140,8 +194,8 @@ export class ContentService {
     return { items: rows, page, totalPages: Math.max(1, Math.ceil(total / pageSize)), total };
   }
 
-  article(slug: string) {
-    return this.prisma.article.findFirst({ where: { slug, ...this.visibleArticles() }, select: { slug: true, title: true, body: true, imageUrl: true, publishedAt: true, status: true } });
+  article(slug: string, locale: Locale) {
+    return this.prisma.article.findFirst({ where: { slug, ...this.visibleArticles(locale) }, select: { slug: true, title: true, body: true, imageUrl: true, publishedAt: true, status: true } });
   }
 
   async collections(locale: Locale) {

@@ -1,0 +1,7 @@
+1412: FAIL Command failed: taskkill /PID 1412 /F /T
+16056: FAIL Command failed: taskkill /PID 16056 /F /T
+12488: FAIL Command failed: taskkill /PID 12488 /F /T
+11948: FAIL Command failed: taskkill /PID 11948 /F /T
+RESTE:
+14952
+

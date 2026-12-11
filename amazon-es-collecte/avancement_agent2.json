@@ -1,0 +1,25 @@
+{
+  "active_category": "appliance-parts",
+  "categories": {
+    "appliance-parts": {
+      "category": "appliance-parts",
+      "target": 89,
+      "valid": 0,
+      "state": "test initial bloqué: 2 produits ouverts, 0 valides",
+      "reason": "[{\"asin\":\"B079Z9PTT7\",\"reason\":\"Aucun prix affiché (HTTP 200; page: Rayen | Cubre Tendedero con Calefactor, Funda, Extensible, Secado Rápido | Cuida la Ropa Delicada, Protege del Polvo, Ahorro Energético, Templa la Habitación, 105-180x56x106cm : Amazon.es: Grandes electrodomésticos)\"},{\"asin\":\"B0DB5KDB38\",\"reason\":\"Aucun prix affiché (HTTP 200; page: NIUXX Kit de Unión Universal para Lavadoras y Secadoras | Kit Apilado Universal con Cuerda de Trinquete-para Lavadora y Secadora-Marco Intermedio Ajustable para Lavadoras de 46-66 cm : Amazon.es: Grandes electrodomésticos)\"}]",
+      "processed": 2,
+      "sources": [
+        "los-mas-vendidos",
+        "novedades",
+        "busqueda-p1",
+        "busqueda-p2",
+        "busqueda-p3",
+        "busqueda-p4",
+        "busqueda-p5",
+        "busqueda-p6",
+        "busqueda-p7"
+      ]
+    }
+  },
+  "updated_at": "2026-12-10T12:13:57.496Z"
+}

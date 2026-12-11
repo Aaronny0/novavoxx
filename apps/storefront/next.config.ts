@@ -33,6 +33,10 @@ const config: NextConfig = {
   async rewrites() {
     return [{ source: '/api/v1/:path*', destination: API_MISSING ? '/api/snapshot/:path*' : `${API_INTERNAL_URL}/:path*` }];
   },
+  // Le français n'est plus proposé : ses anciennes adresses renvoient à l'accueil en espagnol.
+  async redirects() {
+    return [{ source: '/fr/:path*', destination: '/es', permanent: false }];
+  },
   async headers() {
     return [
       {

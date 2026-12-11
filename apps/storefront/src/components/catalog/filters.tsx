@@ -153,25 +153,37 @@ function PriceRange({ facet }: { facet: FacetView }) {
     setMin(params.get('priceMin') ? String(Number(params.get('priceMin')) / factor) : '');
     setMax(params.get('priceMax') ? String(Number(params.get('priceMax')) / factor) : '');
   }, [params, factor]);
-  const apply = () => set({ priceMin: min ? String(Math.round(Number(min) * factor)) : null, priceMax: max ? String(Math.round(Number(max) * factor)) : null });
+  const apply = () => {
+    const toParam = (v: string) => (v ? String(Math.round(Number(v) * factor)) : null);
+    const priceMin = toParam(min);
+    const priceMax = toParam(max);
+    if (priceMin === params.get('priceMin') && priceMax === params.get('priceMax')) return;
+    set({ priceMin, priceMax });
+  };
   return (
     <form
-      className="flex items-end gap-2"
       onSubmit={(e) => {
         e.preventDefault();
         apply();
       }}
+      // Appliqué quand on quitte le formulaire, pas en passant du minimum au maximum (la saisie serait effacée).
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget)) apply();
+      }}
     >
-      <label className="flex-1 text-xs text-muted">
-        {t('min')}
-        <input type="number" inputMode="decimal" min={0} step="1" value={min} placeholder={String(Math.floor(facet.min! / factor))} onChange={(e) => setMin(e.target.value)} onBlur={apply} className="field mt-1 h-9 text-sm" />
-      </label>
-      <span className="pb-2 text-muted">–</span>
-      <label className="flex-1 text-xs text-muted">
-        {t('max')}
-        <input type="number" inputMode="decimal" min={0} step="1" value={max} placeholder={String(Math.ceil(facet.max! / factor))} onChange={(e) => setMax(e.target.value)} onBlur={apply} className="field mt-1 h-9 text-sm" />
-      </label>
-      <span className="pb-2 text-xs text-muted">{facet.unit}</span>
+      <div className="flex items-end gap-2">
+        <label className="flex-1 text-xs text-muted">
+          {t('min')}
+          <input type="number" inputMode="decimal" min={0} step="1" value={min} placeholder={String(Math.floor(facet.min! / factor))} onChange={(e) => setMin(e.target.value)} className="field mt-1 h-9 text-sm" />
+        </label>
+        <span className="pb-2 text-muted">–</span>
+        <label className="flex-1 text-xs text-muted">
+          {t('max')}
+          <input type="number" inputMode="decimal" min={0} step="1" value={max} placeholder={String(Math.ceil(facet.max! / factor))} onChange={(e) => setMax(e.target.value)} className="field mt-1 h-9 text-sm" />
+        </label>
+        <span className="pb-2 text-xs text-muted">{facet.unit}</span>
+      </div>
+      <button type="submit" className="btn-secondary btn-sm mt-3 w-full">{t('applyPrice')}</button>
     </form>
   );
 }

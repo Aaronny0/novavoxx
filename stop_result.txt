@@ -1,0 +1,12 @@
+killed 1412
+killed 16056
+killed 12488
+killed 11948
+fail 1412 : Impossible de trouver un processus assorti de l'identificateur 1412.
+fail 16056 : Impossible de trouver un processus assorti de l'identificateur 16056.
+fail 12488 : Impossible de trouver un processus assorti de l'identificateur 12488.
+fail 11948 : Impossible de trouver un processus assorti de l'identificateur 11948.
+fail 1412 : Impossible de trouver un processus assorti de l'identificateur 1412.
+fail 16056 : Impossible de trouver un processus assorti de l'identificateur 16056.
+fail 12488 : Impossible de trouver un processus assorti de l'identificateur 12488.
+fail 11948 : Impossible de trouver un processus assorti de l'identificateur 11948.

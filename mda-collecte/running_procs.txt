@@ -1,0 +1,14 @@
+[
+    {
+        "ProcessId":  13836,
+        "CommandLine":  "\"C:\\Program Files\\nodejs\\node.exe\" mda-collecte\\collecte.mjs"
+    },
+    {
+        "ProcessId":  18460,
+        "CommandLine":  "\"C:\\Program Files\\nodejs\\node.exe\" C:/mda/c.mjs"
+    },
+    {
+        "ProcessId":  18796,
+        "CommandLine":  "\"C:\\Program Files\\nodejs\\node.exe\" mda-collecte/check-procs.mjs"
+    }
+]

@@ -45,13 +45,13 @@ export class ContentController {
   }
 
   @Get('articles')
-  articles(@Query('page') page?: string) {
-    return this.content.articles(Math.min(1000, Math.max(1, Math.trunc(Number(page)) || 1)));
+  articles(@Lang() locale: Locale, @Query('page') page?: string) {
+    return this.content.articles(Math.min(1000, Math.max(1, Math.trunc(Number(page)) || 1)), locale);
   }
 
   @Get('articles/:slug')
-  async article(@Param('slug') slug: string) {
-    const a = await this.content.article(slug);
+  async article(@Param('slug') slug: string, @Lang() locale: Locale) {
+    const a = await this.content.article(slug, locale);
     if (!a) throw NotFound('article');
     return a;
   }

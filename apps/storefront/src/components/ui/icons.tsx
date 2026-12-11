@@ -27,6 +27,7 @@ export const TruckIcon = (p: P) => (<Base {...p}><path d="M3 7h11v9H3zM14 10h3.5
 export const ShieldIcon = (p: P) => (<Base {...p}><path d="M12 3.5 5 6v5.5c0 4.2 2.9 7.6 7 9 4.1-1.4 7-4.8 7-9V6Z" /><path d="m9 12 2 2 4-4" /></Base>);
 export const ReturnIcon = (p: P) => (<Base {...p}><path d="M9 8H5V4" /><path d="M5.6 8A7.5 7.5 0 1 1 4.5 13" /></Base>);
 export const ChatIcon = (p: P) => (<Base {...p}><path d="M5 18.5V6.5A1.5 1.5 0 0 1 6.5 5h11A1.5 1.5 0 0 1 19 6.5v8a1.5 1.5 0 0 1-1.5 1.5H8Z" /></Base>);
+export const ShareIcon = (p: P) => (<Base {...p}><path d="M12 15V4M8 7.5 12 3.5l4 4M7 11H5.5v9h13v-9H17" /></Base>);
 export const CompareIcon = (p: P) => (<Base {...p}><path d="M8 4v16M16 4v16M4 8h8M12 16h8" /></Base>);
 export const MailIcon = (p: P) => (<Base {...p}><rect x="3.5" y="5.5" width="17" height="13" rx="2" /><path d="m4.5 7 7.5 6 7.5-6" /></Base>);
 export const LockIcon = (p: P) => (<Base {...p}><rect x="5" y="10.5" width="14" height="9.5" rx="2" /><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5" /></Base>);
