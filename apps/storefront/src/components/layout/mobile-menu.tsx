@@ -27,13 +27,14 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
   const ta = useTranslations('account');
   const locale = useLocale();
   const [open, setOpen] = useState(false);
-  const [currentId, setCurrentId] = useState<string | null>(null);
+  // Chemin parcouru dans l’arbre : le menu descend d’autant de niveaux qu’il en existe.
+  const [path, setPath] = useState<CategoryNode[]>([]);
   const pathname = usePathname();
   useEffect(() => setOpen(false), [pathname]);
   useEffect(() => {
-    if (!open) setCurrentId(null);
+    if (!open) setPath([]);
   }, [open]);
-  const current = categories.find((c) => c.id === currentId) ?? null;
+  const current = path.at(-1) ?? null;
 
   const shortcuts = [
     { href: '/account' as const, label: th('account'), Icon: UserIcon },
@@ -59,7 +60,7 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
         {/* En-tête */}
         <div className="flex h-16 shrink-0 items-center justify-between px-5">
           {current ? (
-            <button type="button" onClick={() => setCurrentId(null)} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full py-2 pl-1 pr-3 text-sm font-semibold text-black hover:bg-black/[0.05]">
+            <button type="button" onClick={() => setPath((p) => p.slice(0, -1))} className="-ml-2 inline-flex min-h-11 items-center gap-1 rounded-full py-2 pl-1 pr-3 text-sm font-semibold text-black hover:bg-black/[0.05]">
               <ChevronLeft size={18} /> {t('back')}
             </button>
           ) : (
@@ -85,19 +86,16 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
               <ul>
                 {current.children.map((s) => (
                   <li key={s.id} className="border-b border-black/[0.05] last:border-0">
-                    <Link href={catHref(s.slug)} className={row}>
-                      <span className="flex-1">{s.name}</span>
-                      <ChevronRight size={16} className="text-fog" />
-                    </Link>
                     {s.children.length ? (
-                      <div className="flex flex-wrap gap-2 px-3 pb-3">
-                        {s.children.map((leaf) => (
-                          <Link key={leaf.id} href={catHref(leaf.slug)} className="tap inline-flex items-center justify-center rounded-full bg-black/[0.05] px-3.5 py-1.5 text-[13px] text-ink hover:bg-black/[0.09]">
-                            {leaf.name}
-                          </Link>
-                        ))}
-                      </div>
-                    ) : null}
+                      <button type="button" onClick={() => setPath((p) => [...p, s])} className={row}>
+                        <span className="flex-1">{s.name}</span>
+                        <ChevronRight size={16} className="text-fog" />
+                      </button>
+                    ) : (
+                      <Link href={catHref(s.slug)} className={row}>
+                        <span className="flex-1">{s.name}</span>
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
@@ -122,7 +120,7 @@ export function MobileMenu({ categories, nav, market }: { categories: CategoryNo
                 {categories.map((c) => (
                   <li key={c.id}>
                     {c.children.length ? (
-                      <button type="button" onClick={() => setCurrentId(c.id)} className={row}>
+                      <button type="button" onClick={() => setPath([c])} className={row}>
                         <Thumb c={c} />
                         <span className="flex-1">{c.name}</span>
                         <ChevronRight size={18} className="text-fog" />

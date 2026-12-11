@@ -38,6 +38,7 @@ export async function Footer({ locale }: { locale: Locale }) {
       links: [
         { label: t('about'), href: page('about') },
         { label: t('newArrivals'), href: '/new' },
+        { label: t('news'), href: '/news' },
         { label: t('terms'), href: page('terms') },
         { label: t('legalNotice'), href: page('legal') },
         { label: t('privacy'), href: page('privacy') },

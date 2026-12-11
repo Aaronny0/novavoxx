@@ -176,7 +176,7 @@ export function HeaderSearch({ categories: scopes = [] }: { categories?: Array<{
             const i = idx;
             return (
               <Link key={p.id} id={optId(i)} role="option" aria-selected={active === i} href={{ pathname: '/product/[slug]', params: { slug: p.slug } }} onClick={() => setOpen(false)} className={`flex items-center gap-3 rounded-md px-3 py-2 ${active === i ? 'bg-frost' : 'hover:bg-snow'}`}>
-                <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-snow">{p.image ? <Image src={p.image.url} alt="" fill sizes="44px" className="object-cover" /> : null}</span>
+                <span className="relative size-11 shrink-0 overflow-hidden rounded-md bg-snow">{p.image ? <Image src={p.image.url} alt="" fill sizes="44px" className="bg-white object-contain" /> : null}</span>
                 <span className="min-w-0 flex-1">
                   <span className="block truncate text-sm font-medium text-navy">{p.name}</span>
                   {p.brand ? <span className="block text-xs text-muted">{p.brand.name}</span> : null}

@@ -1339,6 +1339,26 @@ model ContentPage {
   @@map("content_pages")
 }
 
+/// Article d'actualité. Les brouillons ne sont visibles que hors production.
+model Article {
+  id          String            @id @default(uuid()) @db.Uuid
+  slug        String            @unique
+  /// URL d'origine quand l'article est importé : clé d'idempotence de l'import.
+  sourceUrl   String?           @unique
+  locale      String            @default("fr")
+  title       String
+  /// Markdown.
+  body        String
+  imageUrl    String?
+  publishedAt DateTime          @db.Date
+  status      PublicationStatus @default(DRAFT)
+  createdAt   DateTime          @default(now()) @db.Timestamptz
+  updatedAt   DateTime          @updatedAt @db.Timestamptz
+
+  @@index([status, publishedAt])
+  @@map("articles")
+}
+
 // ───────────────────────────── RECHERCHE ─────────────────────────────
 
 model SearchSynonym {

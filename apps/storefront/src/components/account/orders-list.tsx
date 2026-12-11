@@ -26,7 +26,7 @@ export function OrdersList() {
             <Link href={{ pathname: '/account/orders/[number]', params: { number: o.orderNumber } }} className="card flex flex-wrap items-center gap-4 p-4 hover:ring-navy">
               <span className="flex -space-x-2">
                 {o.lines.slice(0, 4).map((l, i) => (
-                  <span key={i} className="relative size-11 overflow-hidden rounded-full bg-snow ring-2 ring-white">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="44px" className="object-cover" /> : null}</span>
+                  <span key={i} className="relative size-11 overflow-hidden rounded-full bg-snow ring-2 ring-white">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="44px" className="bg-white object-contain" /> : null}</span>
                 ))}
               </span>
               <span className="min-w-0">

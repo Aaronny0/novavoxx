@@ -1,5 +1,5 @@
 import { Injectable } from '@nestjs/common';
-import { pickI18n, type Locale } from '@novavox/shared';
+import { pickI18n, PREMIUM_MIN_AMOUNT, PREMIUM_SHOWCASE_MAX_AMOUNT, type Locale } from '@novavox/shared';
 import { PrismaService } from '../../database';
 import { CategoryTreeService } from '../categories/category-tree.service';
 import { ProductsService } from '../catalog/products.service';
@@ -37,15 +37,22 @@ export class ContentService {
     const published = { status: 'PUBLISHED' as const };
     switch (s.source) {
       case 'BEST_SELLERS':
-        return (await this.prisma.product.findMany({ where: { ...published, salesCount: { gt: 0 } }, orderBy: [{ salesCount: 'desc' }], take, select: { id: true } })).map((r) => r.id);
+        return this.products.premiumFirstIds({ ...published, salesCount: { gt: 0 } }, [{ salesCount: 'desc' }], 0, take);
       case 'NEW_ARRIVALS':
-        return (await this.prisma.product.findMany({ where: { ...published, publishedAt: { gte: new Date(Date.now() - 60 * 86_400_000) } }, orderBy: { publishedAt: 'desc' }, take, select: { id: true } })).map((r) => r.id);
+        // Un seul article par rayon : sinon un gros arrivage (ex. des sièges) occupe toute la rangée.
+        return (await this.prisma.product.findMany({
+          where: { ...published, publishedAt: { gte: new Date(Date.now() - 60 * 86_400_000) }, variants: { some: { status: 'PUBLISHED', priceAmount: { gte: PREMIUM_MIN_AMOUNT, lte: PREMIUM_SHOWCASE_MAX_AMOUNT } } } },
+          orderBy: [{ publishedAt: 'desc' }, { id: 'asc' }],
+          distinct: ['categoryId'],
+          take,
+          select: { id: true },
+        })).map((r) => r.id);
       case 'TOP_RATED':
-        return (await this.prisma.product.findMany({ where: { ...published, ratingCount: { gte: 1 } }, orderBy: [{ ratingAverage: 'desc' }, { ratingCount: 'desc' }], take, select: { id: true } })).map((r) => r.id);
+        return this.products.premiumFirstIds({ ...published, ratingCount: { gte: 1 } }, [{ ratingAverage: 'desc' }, { ratingCount: 'desc' }], 0, take);
       case 'TRENDING': {
         // Produits les plus consultés sur 14 jours (historique réel des consultations clients).
-        const rows = await this.prisma.productView.groupBy({ by: ['productId'], where: { viewedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } }, _count: { productId: true }, orderBy: { _count: { productId: 'desc' } }, take });
-        return rows.map((r) => r.productId);
+        const rows = await this.prisma.productView.groupBy({ by: ['productId'], where: { viewedAt: { gte: new Date(Date.now() - 14 * 86_400_000) } }, _count: { productId: true }, orderBy: { _count: { productId: 'desc' } }, take: take * 10 });
+        return this.products.premiumFirstIds({ ...published, id: { in: rows.map((r) => r.productId) } }, [{ viewCount: 'desc' }], 0, take);
       }
       case 'PROMOTIONS': {
         const list = await this.products.list({ page: 1, pageSize: take, sort: 'promotions', onSale: 'true' }, ctx);
@@ -69,11 +76,20 @@ export class ContentService {
         return { key: s.key, source: s.source, title: t?.title ?? s.key, subtitle: t?.subtitle, collectionSlug: s.collection?.slug, products };
       }),
     );
+    // Un seul article par marque, pour que la sélection reste variée.
+    const showcaseIds = (await this.prisma.product.findMany({
+      where: { status: 'PUBLISHED', variants: { some: { status: 'PUBLISHED', priceAmount: { gte: PREMIUM_MIN_AMOUNT, lte: PREMIUM_SHOWCASE_MAX_AMOUNT } } } },
+      orderBy: [{ salesCount: 'desc' }, { ratingCount: 'desc' }, { publishedAt: 'desc' }, { id: 'asc' }],
+      distinct: ['brandId'],
+      take: 12,
+      select: { id: true },
+    })).map((r) => r.id);
+    const showcase = { key: 'premium', source: 'PREMIUM', title: ctx.locale === 'es' ? 'Selección premium' : 'Sélection premium', subtitle: undefined, collectionSlug: undefined, products: await this.products.cardsByIds(showcaseIds, ctx) };
     return {
       campaigns: await this.campaigns(ctx.locale),
       categories: await this.tree.homeCategories(ctx.locale),
       // Une section vide n'est pas affichée : jamais de contenu de remplissage.
-      sections: built.filter((s) => s.products.length > 0),
+      sections: [showcase, ...built].filter((s) => s.products.length > 0),
       trust: await this.trust(ctx),
     };
   }
@@ -107,6 +123,25 @@ export class ContentService {
       }
     }
     return null;
+  }
+
+  /** Actualités. Hors production, les brouillons sont visibles (relecture locale). */
+  private visibleArticles() {
+    return process.env.NODE_ENV === 'production' ? { status: 'PUBLISHED' as const } : { status: { not: 'ARCHIVED' as const } };
+  }
+
+  async articles(page: number) {
+    const pageSize = 24;
+    const where = this.visibleArticles();
+    const [total, rows] = await Promise.all([
+      this.prisma.article.count({ where }),
+      this.prisma.article.findMany({ where, orderBy: [{ publishedAt: 'desc' }, { slug: 'asc' }], skip: (page - 1) * pageSize, take: pageSize, select: { slug: true, title: true, imageUrl: true, publishedAt: true, status: true } }),
+    ]);
+    return { items: rows, page, totalPages: Math.max(1, Math.ceil(total / pageSize)), total };
+  }
+
+  article(slug: string) {
+    return this.prisma.article.findFirst({ where: { slug, ...this.visibleArticles() }, select: { slug: true, title: true, body: true, imageUrl: true, publishedAt: true, status: true } });
   }
 
   async collections(locale: Locale) {

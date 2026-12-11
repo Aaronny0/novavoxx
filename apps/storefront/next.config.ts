@@ -17,6 +17,8 @@ const config: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ['@novavox/shared'],
   images: {
+    // 90 pour les photos produits (75 les rend floues).
+    qualities: [75, 90],
     // Visuels de démonstration en SVG local ; médias distants à déclarer ici (voir QUESTIONS.md).
     dangerouslyAllowSVG: true,
     contentDispositionType: 'attachment',

@@ -28,6 +28,8 @@ export const routing = defineRouting({
     '/order/[number]': { fr: '/suivi/[number]', es: '/seguimiento/[number]' },
     '/page/[slug]': { fr: '/page/[slug]', es: '/pagina/[slug]' },
     '/contact': { fr: '/contact', es: '/contacto' },
+    '/news': { fr: '/actualites', es: '/noticias' },
+    '/news/[slug]': { fr: '/actualites/[slug]', es: '/noticias/[slug]' },
     '/login': { fr: '/connexion', es: '/iniciar-sesion' },
     '/register': { fr: '/inscription', es: '/registro' },
     '/forgot-password': { fr: '/mot-de-passe-oublie', es: '/recuperar-contrasena' },

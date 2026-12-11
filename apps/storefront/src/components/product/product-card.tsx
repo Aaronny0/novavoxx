@@ -36,16 +36,16 @@ export function ProductCard({ product: p, priority = false }: { product: Product
 
   return (
     <article className="@container group relative flex flex-col overflow-hidden rounded-lg bg-white ring-1 ring-line transition-shadow duration-300 hover:shadow-card">
-      <div className="relative aspect-square overflow-hidden bg-frost">
+      <div className="relative aspect-square overflow-hidden bg-white">
         <Link href={href} tabIndex={-1} aria-hidden className="absolute inset-0">
           {p.image ? (
-            <Image src={p.image.url} alt="" fill priority={priority} sizes={PRODUCT_IMAGE_SIZES} className={cx('object-cover transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
+            <Image src={p.image.url} alt="" fill quality={90} priority={priority} sizes={PRODUCT_IMAGE_SIZES} className={cx('object-contain p-2 transition-opacity duration-300', p.secondaryImage && 'md:group-hover:opacity-0')} />
           ) : (
             <span className="flex size-full items-center justify-center text-line-strong">
               <SnowflakeIcon size={40} />
             </span>
           )}
-          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes={PRODUCT_IMAGE_SIZES} className="hidden object-cover opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
+          {p.secondaryImage ? <Image src={p.secondaryImage.url} alt="" fill sizes={PRODUCT_IMAGE_SIZES} className="hidden bg-white object-contain p-2 opacity-0 transition-opacity duration-300 md:block md:group-hover:opacity-100" /> : null}
         </Link>
         <div className="pointer-events-none absolute left-2.5 top-2.5 flex flex-col items-start gap-1">
           {p.price.discountPercent ? <span className="chip bg-danger-soft text-white">{t('off', { percent: p.price.discountPercent })}</span> : null}

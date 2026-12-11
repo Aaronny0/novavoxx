@@ -108,7 +108,7 @@ export function OrderDetail({ order, token, owner }: { order: Order; token?: str
           <ul className="divide-y divide-line">
             {order.lines.map((l) => (
               <li key={l.id} className="flex gap-3 py-4 sm:gap-4">
-                <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-snow">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="64px" className="object-cover" /> : null}</span>
+                <span className="relative size-16 shrink-0 overflow-hidden rounded-md bg-snow">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="64px" className="bg-white object-contain" /> : null}</span>
                 <div className="min-w-0 flex-1 text-sm">
                   <p className="font-medium text-navy">{l.name}</p>
                   <p className="text-xs text-muted">{[l.variantLabel, l.sku].filter(Boolean).join(' · ')}</p>

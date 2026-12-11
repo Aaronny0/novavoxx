@@ -18,7 +18,7 @@ export function CartLines({ lines, compact = false, cards = false }: { lines: Ca
       {lines.map((l) => (
         <li key={l.variantId} className={`flex gap-3 sm:gap-4 ${cards ? 'rounded-2xl bg-black/[0.04] p-3' : 'py-4'}`}>
           <Link href={{ pathname: '/product/[slug]', params: { slug: l.slug } }} className={`relative shrink-0 overflow-hidden rounded-md bg-snow ${cards ? 'size-16 sm:size-20' : compact ? 'size-20' : 'size-20 sm:size-28'}`}>
-            {l.image ? <Image src={l.image.url} alt={l.image.alt} fill sizes="112px" className="object-cover" /> : null}
+            {l.image ? <Image src={l.image.url} alt={l.image.alt} fill sizes="112px" className="bg-white object-contain" /> : null}
           </Link>
           <div className="@container flex min-w-0 flex-1 flex-col">
             {/* Prix sous le nom quand la ligne est étroite, à droite sinon. */}

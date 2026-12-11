@@ -340,7 +340,7 @@ function ReturnForm({ onDone }: { onDone: () => void }) {
           <ul className="space-y-2">
             {order.data.lines.map((l) => (
               <li key={l.id} className="flex flex-wrap items-center gap-3 text-sm">
-                {l.imageUrl ? <span className="relative size-10 overflow-hidden rounded bg-white"><Image src={l.imageUrl} alt="" fill sizes="40px" className="object-cover" /></span> : null}
+                {l.imageUrl ? <span className="relative size-10 overflow-hidden rounded bg-white"><Image src={l.imageUrl} alt="" fill sizes="40px" className="bg-white object-contain" /></span> : null}
                 <span className="min-w-0 flex-1">{l.name}{l.variantLabel ? ` · ${l.variantLabel}` : ''}</span>
                 <label className="flex items-center gap-2 text-xs text-muted">
                   {tc('quantity')}

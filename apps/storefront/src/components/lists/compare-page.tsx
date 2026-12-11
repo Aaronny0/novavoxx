@@ -70,7 +70,7 @@ export function ComparePage() {
                     </button>
                     <Link href={{ pathname: '/product/[slug]', params: { slug: p.slug } }} className="group block">
                       <span className="relative block aspect-square overflow-hidden rounded-md bg-snow">
-                        {p.image ? <Image src={p.image.url} alt={p.image.alt} fill sizes="220px" className="object-cover" /> : null}
+                        {p.image ? <Image src={p.image.url} alt={p.image.alt} fill sizes="220px" className="bg-white object-contain" /> : null}
                       </span>
                       <span className="mt-3 block font-semibold text-navy group-hover:underline">{p.name}</span>
                     </Link>

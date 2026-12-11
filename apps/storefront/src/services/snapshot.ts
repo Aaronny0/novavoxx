@@ -3,6 +3,8 @@
  * les lectures sont servies depuis une capture compressée du catalogue (src/data/catalog-snapshot.json.gz),
  * enregistrée en local avec `pnpm --filter @novavox/storefront snapshot`.
  */
+import { PREMIUM_MIN_AMOUNT, PREMIUM_SHOWCASE_MAX_AMOUNT } from '@novavox/shared';
+
 type Snapshot = Record<string, unknown>;
 
 let data: Promise<Snapshot> | null = null;
@@ -27,6 +29,9 @@ export function snapshotKey(path: string, params: URLSearchParams, locale: strin
 export async function snapshotLookup(path: string, params: URLSearchParams, locale: string): Promise<{ found: true; body: unknown } | { found: false }> {
   const snap = await load();
   const exact = snapshotKey(path, params, locale);
+  if (path === '/content/home' && exact in snap) return { found: true, body: premiumHome(snap, snap[exact] as Home, locale) };
+  // Tri par défaut : la liste est recalculée pour que les articles premium passent devant.
+  if (path === '/products' && isDefaultSort(params) && !params.get('ids') && `${locale}:#cards` in snap) return { found: true, body: productList(snap, params, locale) };
   if (exact in snap) return { found: true, body: snap[exact] };
   if (path === '/products') return { found: true, body: productList(snap, params, locale) };
   const bare = `${locale}:${path}`;
@@ -47,6 +52,27 @@ interface List {
   pageSize: number;
   totalPages: number;
   facets: unknown[];
+}
+
+const isDefaultSort = (params: URLSearchParams) => !params.get('q') && (params.get('sort') ?? 'relevance') === 'relevance';
+const isPremium = (i: Item) => i.price.current.amount >= PREMIUM_MIN_AMOUNT;
+const premiumFirst = <T extends Item>(items: T[]) => [...items].sort((a, b) => Number(isPremium(b)) - Number(isPremium(a)));
+
+interface Home {
+  sections: Array<{ key: string; source: string; title: string; products: Item[] }>;
+}
+
+/** Accueil capturé, précédé d'une « Sélection premium » : un article par marque, pris à intervalles réguliers dans le catalogue. */
+function premiumHome(snap: Snapshot, home: Home, locale: string): Home {
+  const pool = ((snap[`${locale}:#cards`] as Item[] | undefined) ?? []).filter(
+    (i) => isPremium(i) && i.price.current.amount <= PREMIUM_SHOWCASE_MAX_AMOUNT && i.availability !== 'out_of_stock',
+  );
+  const perBrand = [...new Map(pool.map((i) => [i.brand?.slug ?? i.id, i])).values()];
+  const step = Math.max(1, Math.floor(perBrand.length / 12));
+  const products = perBrand.filter((_, n) => n % step === 0).slice(0, 12);
+  const sections = home.sections.filter((s) => s.key !== 'premium').map((s) => ({ ...s, products: premiumFirst(s.products) }));
+  if (!products.length) return { ...home, sections };
+  return { ...home, sections: [{ key: 'premium', source: 'PREMIUM', title: locale === 'es' ? 'Selección premium' : 'Sélection premium', products }, ...sections] };
 }
 
 const norm = (s: string) => s.normalize('NFD').replace(/\p{Diacritic}/gu, '').toLowerCase();
@@ -74,6 +100,7 @@ function productList(snap: Snapshot, params: URLSearchParams, locale: string): L
   if (brands?.length) items = items.filter((i) => i.brand && brands.includes(i.brand.slug));
   if (params.get('inStock') === 'true') items = items.filter((i) => i.availability !== 'out_of_stock');
   const sort = params.get('sort');
+  if (isDefaultSort(params)) items = premiumFirst(items);
   if (sort === 'price_asc') items.sort((a, b) => a.price.current.amount - b.price.current.amount);
   if (sort === 'price_desc') items.sort((a, b) => b.price.current.amount - a.price.current.amount);
 

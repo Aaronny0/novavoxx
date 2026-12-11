@@ -123,7 +123,8 @@
     "wishlist": "Lista de deseos",
     "warranty": "Garantías y servicio técnico",
     "securePayment": "Pago seguro",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "news": "Noticias"
   },
   "home": {
     "heroNav": "Campañas",
@@ -722,5 +723,13 @@
     "cart": "Cesta",
     "delivery": "Envío",
     "payment": "Pago"
+  },
+  "news": {
+    "title": "Noticias",
+    "draft": "Borrador",
+    "previous": "Más recientes",
+    "next": "Más antiguas",
+    "empty": "No hay noticias por ahora.",
+    "back": "Todas las noticias"
   }
 }

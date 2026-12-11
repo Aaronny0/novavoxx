@@ -1,5 +1,5 @@
 import { Inject, Injectable } from '@nestjs/common';
-import { pickI18n, type Availability, type FacetView, type Locale, type ProductCardView, type ProductDetailView, type ProductListView, type VariantView } from '@novavox/shared';
+import { pickI18n, MID_RANGE_MIN_AMOUNT, PREMIUM_MIN_AMOUNT, type Availability, type FacetView, type Locale, type ProductCardView, type ProductDetailView, type ProductListView, type VariantView } from '@novavox/shared';
 import { PrismaService, Prisma } from '../../database';
 import { NotFound } from '../../common/errors';
 import { paginate } from '../../common/pagination';
@@ -228,18 +228,41 @@ export class ProductsService {
       scored.sort(cmp[query.sort] ?? cmp['relevance']);
       pageIds = scored.slice((page - 1) * pageSize, page * pageSize).map((s) => s.id);
     } else {
+      // Hors tri par prix, les articles les plus chers passent devant (voir premiumFirstIds).
       const orderBy: Prisma.ProductOrderByWithRelationInput[] =
         query.sort === 'newest' ? [{ publishedAt: 'desc' }]
         : query.sort === 'best_sellers' ? [{ salesCount: 'desc' }, { publishedAt: 'desc' }]
         : query.sort === 'top_rated' ? [{ ratingAverage: 'desc' }, { ratingCount: 'desc' }]
         : [{ salesCount: 'desc' }, { ratingCount: 'desc' }, { publishedAt: 'desc' }];
-      const rows = await this.prisma.product.findMany({ where, orderBy: [...orderBy, { id: 'asc' }], skip: (page - 1) * pageSize, take: pageSize, select: { id: true } });
-      pageIds = rows.map((r) => r.id);
+      pageIds = await this.premiumFirstIds(where, orderBy, (page - 1) * pageSize, pageSize);
     }
 
     const items = await this.cardsByIds(pageIds, ctx);
     const facets = await this.facets({ AND: base }, categoryId, ctx);
     return { ...paginate(items, total, page, pageSize), facets, didYouMean };
+  }
+
+  /** Identifiants paginés par palier de prix (premium, milieu de gamme, petits prix), chaque palier trié par `orderBy`. */
+  async premiumFirstIds(where: Prisma.ProductWhereInput, orderBy: Prisma.ProductOrderByWithRelationInput[], skip: number, take: number): Promise<string[]> {
+    const atLeast = (amount: number): Prisma.ProductWhereInput => ({ variants: { some: { status: 'PUBLISHED', priceAmount: { gte: amount } } } });
+    const tiers: Prisma.ProductWhereInput[] = [
+      atLeast(PREMIUM_MIN_AMOUNT),
+      { AND: [atLeast(MID_RANGE_MIN_AMOUNT), { NOT: atLeast(PREMIUM_MIN_AMOUNT) }] },
+      { NOT: atLeast(MID_RANGE_MIN_AMOUNT) },
+    ];
+    const ids: string[] = [];
+    let offset = skip;
+    for (const tier of tiers) {
+      if (ids.length >= take) break;
+      const tierWhere: Prisma.ProductWhereInput = { AND: [where, tier] };
+      const count = await this.prisma.product.count({ where: tierWhere });
+      if (offset < count) {
+        const rows = await this.prisma.product.findMany({ where: tierWhere, orderBy: [...orderBy, { id: 'asc' }], skip: offset, take: take - ids.length, select: { id: true } });
+        ids.push(...rows.map((r) => r.id));
+      }
+      offset = Math.max(0, offset - count);
+    }
+    return ids;
   }
 
   // ────────────────────────────── FACETTES ──────────────────────────────

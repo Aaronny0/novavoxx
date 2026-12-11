@@ -123,7 +123,8 @@
     "wishlist": "Liste de souhaits",
     "warranty": "Garanties et SAV",
     "securePayment": "Paiement sécurisé",
-    "cookies": "Cookies"
+    "cookies": "Cookies",
+    "news": "Actualités"
   },
   "home": {
     "heroNav": "Campagnes",
@@ -722,5 +723,13 @@
     "cart": "Panier",
     "delivery": "Livraison",
     "payment": "Paiement"
+  },
+  "news": {
+    "title": "Actualités",
+    "draft": "Brouillon",
+    "previous": "Plus récentes",
+    "next": "Plus anciennes",
+    "empty": "Aucune actualité pour le moment.",
+    "back": "Toutes les actualités"
   }
 }

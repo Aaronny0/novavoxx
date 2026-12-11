@@ -39,15 +39,15 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
           <ul className="flex shrink-0 gap-2 overflow-x-auto p-0.5 md:max-h-[560px] md:flex-col md:overflow-y-auto" aria-label={t('gallery')}>
             {images.map((im, idx) => (
               <li key={im.id}>
-                <button type="button" onClick={() => setI(idx)} aria-current={idx === i} aria-label={t('image', { index: idx + 1, total: images.length })} className={cx('relative block size-16 shrink-0 overflow-hidden rounded-md bg-frost ring-2 transition md:size-20', idx === i ? 'ring-navy' : 'ring-transparent hover:ring-line-strong')}>
-                  <Image src={im.url} alt="" fill sizes="80px" className="object-cover" />
+                <button type="button" onClick={() => setI(idx)} aria-current={idx === i} aria-label={t('image', { index: idx + 1, total: images.length })} className={cx('relative block size-16 shrink-0 overflow-hidden rounded-md bg-white ring-2 transition md:size-20', idx === i ? 'ring-navy' : 'ring-transparent hover:ring-line-strong')}>
+                  <Image src={im.url} alt="" fill sizes="80px" className="object-contain p-1" />
                 </button>
               </li>
             ))}
           </ul>
         ) : null}
         <div
-          className="relative aspect-square w-full min-w-0 self-start overflow-hidden rounded-lg bg-frost md:w-auto md:flex-1"
+          className="relative aspect-square w-full min-w-0 self-start overflow-hidden rounded-lg bg-white md:w-auto md:flex-1"
           onTouchStart={(e) => (touch.current = e.touches[0]?.clientX ?? null)}
           onTouchEnd={(e) => {
             if (touch.current == null) return;
@@ -61,8 +61,9 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
             alt={img.alt}
             fill
             priority
+            quality={90}
             sizes="(min-width:980px) 50vw, 100vw"
-            className="object-cover"
+            className="object-contain p-3"
           />
           <p className="sr-only" aria-live="polite">{t('image', { index: i + 1, total: images.length })}</p>
           <button type="button" onClick={() => setFull(true)} className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-white/90 text-navy shadow-sm ring-1 ring-line hover:bg-white" aria-label={t('fullscreen')}>
@@ -78,7 +79,7 @@ export function Gallery({ images, activeId }: { images: GalleryImage[]; activeId
       </div>
       <Dialog open={full} onClose={() => setFull(false)} label={t('gallery')} className="!max-w-5xl !bg-navy">
         <div className="relative h-[min(90dvh,calc(100vw-2rem))] w-full sm:h-[min(88dvh,calc((100vw-2rem)*0.75),48rem)]" onKeyDown={onKey}>
-          <Image src={img.url} alt={img.alt} fill sizes="100vw" className="object-contain" />
+          <Image src={img.url} alt={img.alt} fill quality={90} sizes="100vw" className="object-contain" />
           <button type="button" onClick={() => setFull(false)} className="absolute right-3 top-3 inline-flex size-11 items-center justify-center rounded-full bg-white text-navy" aria-label={t('closeFullscreen')}><CloseIcon /></button>
           {images.length > 1 ? (
             <>

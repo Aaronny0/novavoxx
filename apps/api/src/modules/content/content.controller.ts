@@ -1,4 +1,4 @@
-import { Controller, Get, HttpCode, Param, Post } from '@nestjs/common';
+import { Controller, Get, HttpCode, Param, Post, Query } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { Throttle } from '@nestjs/throttler';
 import { contactSchema, type Locale } from '@novavox/shared';
@@ -42,6 +42,18 @@ export class ContentController {
     const p = await this.content.page(slug, locale);
     if (!p) throw NotFound('page');
     return p;
+  }
+
+  @Get('articles')
+  articles(@Query('page') page?: string) {
+    return this.content.articles(Math.min(1000, Math.max(1, Math.trunc(Number(page)) || 1)));
+  }
+
+  @Get('articles/:slug')
+  async article(@Param('slug') slug: string) {
+    const a = await this.content.article(slug);
+    if (!a) throw NotFound('article');
+    return a;
   }
 
   @Throttle({ default: { limit: 3, ttl: 60_000 } })

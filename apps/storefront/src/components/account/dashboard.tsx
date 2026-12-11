@@ -49,7 +49,7 @@ export function AccountDashboard() {
                 <Link href={{ pathname: '/account/orders/[number]', params: { number: o.orderNumber } }} className="flex flex-wrap items-center gap-4 py-3.5 text-sm hover:bg-snow">
                   <span className="flex -space-x-2">
                     {(o.lines ?? []).slice(0, 3).map((l, i) => (
-                      <span key={i} className="relative size-9 overflow-hidden rounded-full bg-snow ring-2 ring-white">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="36px" className="object-cover" /> : null}</span>
+                      <span key={i} className="relative size-9 overflow-hidden rounded-full bg-snow ring-2 ring-white">{l.imageUrl ? <Image src={l.imageUrl} alt="" fill sizes="36px" className="bg-white object-contain" /> : null}</span>
                     ))}
                   </span>
                   <span className="font-medium text-navy">{o.orderNumber}</span>
