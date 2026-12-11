@@ -7,6 +7,8 @@ const API_INTERNAL_URL = process.env.API_INTERNAL_URL ?? 'http://localhost:4000/
 const API_MISSING = Boolean(process.env.NOVAVOX_FORCE_SNAPSHOT || ((process.env.NETLIFY || process.env.VERCEL) && !process.env.API_INTERNAL_URL));
 
 const config: NextConfig = {
+  // Dossier de compilation séparé pour les tests e2e (évite le conflit avec un `next dev` en cours).
+  distDir: process.env.NEXT_DIST_DIR ?? '.next',
   // Netlify sans API configurée : la boutique affiche « catalogue bientôt disponible » au lieu d'une erreur.
   env: {
     NOVAVOX_API_MISSING: API_MISSING ? '1' : '',

@@ -8,7 +8,7 @@
     "start": "next start -p 3000",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
-    "e2e": "playwright test",
+    "e2e": "node scripts/e2e.mjs",
     "dev:snapshot": "node scripts/dev-snapshot.mjs",
     "snapshot": "node scripts/snapshot.mjs",
     "dev:readonly": "node scripts/dev-snapshot.mjs readonly"

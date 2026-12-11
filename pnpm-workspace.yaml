@@ -15,3 +15,8 @@ allowBuilds:
   '@scarf/scarf': false
   '@parcel/watcher': false
   '@embedded-postgres/linux-x64': true
+
+# Correctif de sécurité GHSA-7589-6fvf-x4pw (ReDoS dans effect <= 3.22.0).
+# @prisma/config fige effect@3.20.0 ; on force la version corrigée (même branche 3.x).
+overrides:
+  effect: 3.22.6
